@@ -13,7 +13,30 @@ on:
 permissions: {}
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-test.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install -r requirements-test.txt
+
+      - name: Run the test suite (release gate)
+        run: python -m pytest -q
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,12 +63,19 @@ jobs:
           beastxpy --version
           beastxpy capabilities >/dev/null
 
+      - name: Record distribution hashes
+        run: |
+          (cd dist && sha256sum * > ../SHA256SUMS)
+          (cd dist-core && sha256sum * >> ../SHA256SUMS)
+          cat SHA256SUMS
+
       - uses: actions/upload-artifact@v4
         with:
           name: distributions
           path: |
             dist/
             dist-core/
+            SHA256SUMS
           if-no-files-found: error
 
   publish-pypi:
@@ -83,4 +113,5 @@ jobs:
             artifacts/dist/beastxpy-*.tar.gz
             artifacts/dist/beastxpy-*.whl
             artifacts/dist-core/beastxpy_core-*.whl
+            artifacts/SHA256SUMS
           generate_release_notes: true

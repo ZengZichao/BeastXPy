@@ -55,6 +55,8 @@ error: refusing to generate: fragment 'root-height-stat': anchor ambiguous -- 3 
 
 拼接后的文档在溯源记录中标记为 `custom`，并且**必须**通过官方 BEAST jar 的 Gate 3。校验失败则拒绝生成——`--allow-unvalidated` 不能覆盖这一点。
 
+`beastxpy run` 在把 XML 交给 BEAST 之前应用同一段配置和同一个 `--allow-custom-fragments` 命令行开关：片段要么被拼进实际执行的文档，要么因为你没有显式开启而完全不出现；运行路径不会静默丢弃配置中的片段，溯源记录写入每个种子目录 `run_meta.json` 的 `custom_fragments` 字段并带 `requires_gate3: true`。
+
 ## 一句警告
 
 白名单让片段保持“惰性”：可以声明分类单元、参数、统计量与独立分布，但不能悄悄替换 BeastXPy 自己的机制。如果你需要的东西不在名单上，诚实的答案是另写一份 BEAST XML，而不是用片段。

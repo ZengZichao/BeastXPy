@@ -14,7 +14,7 @@ This page states what BeastXPy does not do. It is the most important page here.
 ## Validation
 
 * Gate 3 proves that the official parser accepts a document and can build the model graph. It does not prove the analysis is scientifically sound.
-* The `parse` and `java-core` modes use a BeastXPy-supplied likelihood parser (see [validation](validation.md)). Only `beagle` mode uses the stock parser set.
+* The `parse` and `java-core` modes use a BeastXPy-supplied `treeLikelihood` parser (see [validation](validation.md)). `instantiate` and `beagle` use the stock parser set; only `beagle` requires a native hmsbeagle library and therefore guarantees a native initial likelihood.
 * Validation covers the two BEAST versions in the manifest, on the platforms in the CI matrix.
 
 ## Blocked analyses

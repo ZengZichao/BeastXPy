@@ -75,7 +75,7 @@ Tree-prior aliases (`birth-death`, `constant`, `exponential`, `bayesian_skyline`
 
 Per-model parameters:
 
-* `hky`: `kappa`; `tn93`: `kappa1`, `kappa2`; `gtr`: `rates` (6 values, `{mode: estimated|fixed, value: [...]}`) and `frequencies`.
+* `hky`: `kappa`; `tn93`: `kappa1`, `kappa2`; `gtr`: `rates` (6 values, `{mode: estimated|fixed, value: [...]}`); the sixth value is the fixed base rate `rateGT` and must be 1.0 — the five free `rateXX` parameters are written, `rateGT` is emitted as fixed 1.0 and any other sixth value is rejected at Gate 0; plus `frequencies`.
 * `frequencies`: `{mode: estimated|empirical|fixed, value: [...], dimension: 4}`. Amino-acid models accept only `mode: empirical`. `mode: empirical` counts bases over the partition's own `from`/`to` window (the same window used by `<patterns>`), not over the entire alignment; for a single-partition analysis the two are the same. `<patterns>` uses the same window, so the model and the data stay aligned when the partition covers a subset of sites. Non-ACGT characters are ignored and the four frequencies are normalised to sum to 1.
 * `strict`: `clock_rate`; `ucln`: `ucld_mean`, `ucld_stdev`; `uce`: `exponential_mean`; `rlc`: `rlc_indicators` (>= 2).
 * Tree priors carry their own parameters (`birth_rate`, `population_size`, `growth_rate`, `t50`, `skyline_groups`, ...); using a parameter that does not belong to the chosen prior is an error.
@@ -106,7 +106,7 @@ Distribution parameter rules that most often bite:
 
 | Type | Parameters | Notes |
 |---|---|---|
-| `lognormal` | `mean`, `stdev`, optional `meanInRealSpace` | `mean` must be **> 0** even on the log scale |
+| `lognormal` | `mean`, `stdev`, optional `meanInRealSpace` | `mean` must be **> 0** only when `meanInRealSpace: true`; a log-space mean may be zero or negative |
 | `uniform` | `lower`, `upper` | |
 | `exponential` | `mean` (or `rate`, stored as `1/rate`) | |
 | `gamma` | `shape`, `scale` | aliases `alpha`/`beta` |
@@ -159,6 +159,8 @@ When `parameter_priors` does not name a parameter, `ModelAssembler` emits a defa
 | any other unconstrained parameter | lognormal (log mean 1, log sd 1.25) | BeastXPy fallback, deliberately weakly informative |
 
 The BEAUti-attributed rows were checked against the 1.10.4 code paths that write the XML templates. The BeastXPy-convention rows are deliberate choices, not BEAUti defaults; the generated XML comment and Gate 2 name the same provenance. The fallback should be replaced for a real analysis.
+
+**Proper and improper defaults.** Most rows above are proper densities. The exception is `oneOnX` (a density proportional to 1/x), which is *improper*: its integral diverges, so the posterior is proper only because the likelihood and the remaining priors confine it. BeastXPy uses it for clock rates, `ucld.mean`, `populationMean` and any parameter bounded below but not above, which is a deliberate convention shared with BEAUti's `popSize` template - not a claim that it is weakly informative. Treat an `AUTO_PRIOR` message naming `oneOnX` as an assumption to confirm against your data, not as a validation result, and override it with `parameter_priors` when you need an explicit proper prior.
 
 Automatic priors are visible at every stage:
 

@@ -69,8 +69,9 @@ def _summary(version: str, manifest: dict) -> List[str]:
         )
     lines.append(
         "A 'supported' cell means the XML is generated and accepted by the "
-        "official BEAST parsers in java-core mode (construct-only; project "
-        "TreeLikelihood shim, no likelihood evaluation). Cite --mode beagle "
+        "official BEAST parsers in java-core mode (project TreeLikelihood shim "
+        "evaluates a legacy Java initial posterior; no native BEAGLE likelihood). "
+        "Cite --mode beagle "
         "(native BEAGLE) for a full-parser, real-likelihood check. This is not "
         "a convergence or model-selection claim."
     )

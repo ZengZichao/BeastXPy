@@ -1,0 +1,210 @@
+<?xml version="1.0" standalone="yes"?>
+<beast>
+    <taxa id="taxa">
+        <taxon id="TaxA"/>
+        <taxon id="TaxB"/>
+        <taxon id="TaxC"/>
+        <taxon id="TaxD"/>
+        <taxon id="TaxE"/>
+    </taxa>
+    <extendedDataType id="dolloDataType">
+        <extantState code="1"/>
+        <deathState code="0"/>
+        <ambiguity code="U"/>
+    </extendedDataType>
+    <alignment id="nuc" dataType="binary">
+        <sequence>
+            <taxon idref="TaxA"/>
+            00000
+        </sequence>
+        <sequence>
+            <taxon idref="TaxB"/>
+            00001
+        </sequence>
+        <sequence>
+            <taxon idref="TaxC"/>
+            11100
+        </sequence>
+        <sequence>
+            <taxon idref="TaxD"/>
+            00010
+        </sequence>
+        <sequence>
+            <taxon idref="TaxE"/>
+            01001
+        </sequence>
+    </alignment>
+    <patterns id="dolloPatterns.all" from="1">
+        <alignment idref="nuc"/>
+    </patterns>
+    <ascertainedPatterns id="dolloPatterns" from="1">
+        <alignment idref="nuc"/>
+    </ascertainedPatterns>
+    <constantSize id="startingTree.constantSize" units="substitutions">
+        <populationSize>
+            <parameter id="startingTree.constantSize.popSize" value="1"/>
+        </populationSize>
+    </constantSize>
+    <coalescentTree id="startingTree">
+        <taxa idref="taxa"/>
+        <constantSize idref="startingTree.constantSize"/>
+    </coalescentTree>
+    <treeModel id="treeModel">
+        <coalescentTree idref="startingTree"/>
+        <rootHeight>
+            <parameter id="treeModel.rootHeight"/>
+        </rootHeight>
+        <nodeHeights internalNodes="true">
+            <parameter id="treeModel.internalNodeHeights"/>
+        </nodeHeights>
+        <nodeHeights internalNodes="true" rootNode="true">
+            <parameter id="treeModel.allInternalNodeHeights"/>
+        </nodeHeights>
+    </treeModel>
+    <yuleModel id="yule" units="substitutions">
+        <birthRate>
+            <parameter id="yule.birthRate" value="1" lower="0" upper="1000"/>
+        </birthRate>
+    </yuleModel>
+    <HKYModel id="hky">
+        <frequencies>
+            <frequencyModel dataType="nucleotide">
+                <frequencies>
+                    <parameter id="frequencies" value="0.166666666667 0.20303030303 0.29696969697 0.333333333333" dimension="4"/>
+                </frequencies>
+            </frequencyModel>
+        </frequencies>
+        <kappa>
+            <parameter id="kappa" value="2" lower="0" upper="100"/>
+        </kappa>
+    </HKYModel>
+    <strictClockBranchRates id="branchRates">
+        <rate>
+            <parameter id="clock.rate" value="1" lower="0" upper="100"/>
+        </rate>
+    </strictClockBranchRates>
+    <speciationLikelihood id="speciation">
+        <model>
+            <yuleModel idref="yule"/>
+        </model>
+        <speciesTree>
+            <treeModel idref="treeModel"/>
+        </speciesTree>
+    </speciationLikelihood>
+    <siteModel id="dolloSiteModel">
+        <substitutionModel>
+            <mutationDeathModel id="dolloModel">
+                <parameter id="dollo.death" value="1" lower="0"/>
+                <extendedDataType idref="dolloDataType"/>
+            </mutationDeathModel>
+        </substitutionModel>
+        <mutationRate>
+            <parameter id="dollo.mu" value="1"/>
+        </mutationRate>
+    </siteModel>
+    <operators id="operators">
+        <randomWalkOperator windowSize="10" weight="1">
+            <parameter idref="yule.birthRate"/>
+        </randomWalkOperator>
+        <randomWalkOperator windowSize="1" weight="1">
+            <parameter idref="clock.rate"/>
+        </randomWalkOperator>
+        <subtreeSlide weight="15" size="1.7" gaussian="true">
+            <treeModel idref="treeModel"/>
+        </subtreeSlide>
+        <narrowExchange weight="15">
+            <treeModel idref="treeModel"/>
+        </narrowExchange>
+        <wideExchange weight="3">
+            <treeModel idref="treeModel"/>
+        </wideExchange>
+        <wilsonBalding weight="3">
+            <treeModel idref="treeModel"/>
+        </wilsonBalding>
+        <scaleOperator scaleFactor="0.75" weight="3">
+            <parameter idref="treeModel.rootHeight"/>
+        </scaleOperator>
+        <uniformOperator weight="30">
+            <parameter idref="treeModel.internalNodeHeights"/>
+        </uniformOperator>
+        <upDownOperator scaleFactor="0.75" weight="3">
+            <up>
+                <parameter idref="clock.rate"/>
+            </up>
+            <down>
+                <parameter idref="treeModel.allInternalNodeHeights"/>
+            </down>
+        </upDownOperator>
+        <scaleOperator scaleFactor="0.75" weight="1">
+            <parameter idref="dollo.death"/>
+        </scaleOperator>
+    </operators>
+    <treeLikelihood id="dolloLikelihood" useAmbiguities="true">
+        <patterns idref="dolloPatterns"/>
+        <treeModel idref="treeModel"/>
+        <siteModel idref="dolloSiteModel"/>
+        <strictClockBranchRates idref="branchRates"/>
+    </treeLikelihood>
+    <mcmc id="mcmc" chainLength="20000" autoOptimize="true">
+        <posterior id="posterior">
+            <prior id="prior">
+                <!-- BXP auto prior (BEAUti-1.10.4 convention): parameter=yule.birthRate; distribution=logNormalPrior(mean=2, stdev=1.5, offset=0.0, meanInRealSpace=false); override under parameter_priors -->
+                <logNormalPrior mean="2" stdev="1.5" offset="0.0" meanInRealSpace="false">
+                    <parameter idref="yule.birthRate"/>
+                </logNormalPrior>
+                <!-- BXP auto prior (BeastXPy convention): parameter=clock.rate; distribution=oneOnXPrior; override under parameter_priors -->
+                <oneOnXPrior>
+                    <parameter idref="clock.rate"/>
+                </oneOnXPrior>
+                <speciationLikelihood idref="speciation"/>
+                <gammaPrior shape="0.5" scale="2.0" offset="0.0">
+                    <parameter idref="dollo.death"/>
+                </gammaPrior>
+            </prior>
+            <likelihood id="likelihood">
+                <treeLikelihood idref="dolloLikelihood"/>
+            </likelihood>
+        </posterior>
+        <operators idref="operators"/>
+        <log id="screenLog" logEvery="2000">
+            <column label="Posterior" dp="4" width="12">
+                <posterior idref="posterior"/>
+            </column>
+            <column label="Prior" dp="4" width="12">
+                <prior idref="prior"/>
+            </column>
+            <column label="Likelihood" dp="4" width="12">
+                <likelihood idref="likelihood"/>
+            </column>
+            <column label="rootHeight" sf="6" width="12">
+                <parameter idref="treeModel.rootHeight"/>
+            </column>
+            <column label="clock.rate" sf="6" width="12">
+                <parameter idref="clock.rate"/>
+            </column>
+            <column label="dollo.death" sf="6" width="12">
+                <parameter idref="dollo.death"/>
+            </column>
+        </log>
+        <log id="fileLog" logEvery="1000" fileName="cov_dollo.log" overwrite="false">
+            <posterior idref="posterior"/>
+            <prior idref="prior"/>
+            <likelihood idref="likelihood"/>
+            <parameter idref="treeModel.rootHeight"/>
+            <parameter idref="yule.birthRate"/>
+            <parameter idref="clock.rate"/>
+            <speciationLikelihood idref="speciation"/>
+            <parameter idref="dollo.death"/>
+        </log>
+        <logTree id="treeFileLog" logEvery="1000" nexusFormat="true" fileName="cov_dollo.trees" sortTranslationTable="true">
+            <treeModel idref="treeModel"/>
+            <strictClockBranchRates idref="branchRates"/>
+            <posterior idref="posterior"/>
+        </logTree>
+    </mcmc>
+    <report>
+        <property name="timer">
+            <mcmc idref="mcmc"/>
+        </property>
+    </report>
+</beast>

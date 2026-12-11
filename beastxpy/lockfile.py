@@ -101,6 +101,7 @@ TRACKED_FIELDS: Tuple[str, ...] = (
     "beagle.available",
     "beagle.expected_version",
     "beagle.observed_version",
+    "beagle.threads",
     "beagle.library_name",
     "beagle.library_sha256",
     "dependencies.pyyaml",
@@ -413,11 +414,78 @@ def resolve_lock_beast_version(config: Any, requested: Optional[str]) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _run_evidence_seeds(workdir: Any, expected_content_fingerprint: str) -> List[int]:
+    """Read real seeds and run identities from ``<workdir>/<seed>/run_meta.json``.
+
+    A run-level lock may only claim the seeds that actually ran.  Every
+    metadata file must describe the configuration being locked; a foreign or
+    mixed run directory is refused instead of being averaged into the lock.
+    """
+    root = Path(workdir).expanduser()
+    if not root.is_dir():
+        raise LockError(
+            f"run workdir not found: {C.display_path(root)}",
+            fix="Pass the workdir used by 'beastxpy run' (it contains <seed>/run_meta.json).",
+        )
+    seeds: List[int] = []
+    jar_hashes: set = set()
+    problems: List[str] = []
+    for child in sorted(root.iterdir(), key=lambda item: item.name):
+        if not child.is_dir() or not child.name.isdigit():
+            continue
+        meta_path = child / "run_meta.json"
+        if not meta_path.is_file():
+            problems.append(f"{child.name}: run_meta.json is missing")
+            continue
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            problems.append(f"{child.name}: run_meta.json is unreadable ({exc})")
+            continue
+        seed = meta.get("seed")
+        if seed != int(child.name):
+            problems.append(
+                f"{child.name}: run_meta.json records seed {seed!r}, not the directory name"
+            )
+            continue
+        recorded = meta.get("content_fingerprint")
+        if recorded != expected_content_fingerprint:
+            problems.append(
+                f"{child.name}: content fingerprint {recorded!r} does not match "
+                f"this configuration ({expected_content_fingerprint!r})"
+            )
+            continue
+        jar = meta.get("jar_sha256")
+        if jar:
+            jar_hashes.add(str(jar))
+        seeds.append(int(child.name))
+    if problems:
+        raise LockError(
+            "run evidence cannot be locked: " + "; ".join(problems),
+            fix=(
+                "Lock only a workdir produced by 'beastxpy run' from this "
+                "configuration, or pass --seeds explicitly."
+            ),
+        )
+    if not seeds:
+        raise LockError(
+            f"no <seed>/run_meta.json under {C.display_path(root)}",
+            fix="Run 'beastxpy run --seeds ...' first, or pass --seeds explicitly.",
+        )
+    if len(jar_hashes) > 1:
+        raise LockError(
+            "the run directory mixes different BEAST jars: " + ", ".join(sorted(jar_hashes)),
+            fix="Re-run all seeds with one jar before locking.",
+        )
+    return sorted(set(seeds))
+
+
 def collect_lock_document(
     config_path: Any,
     *,
     beast_version: Optional[str] = None,
     seeds: Optional[Sequence[int]] = None,
+    workdir: Optional[Any] = None,
     beagle_dir: Optional[str] = None,
     beagle_threads: int = 1,
 ) -> Dict[str, Any]:
@@ -433,12 +501,19 @@ def collect_lock_document(
     version = resolve_lock_beast_version(config, beast_version)
     environment = probe_beagle_environment(version, beagle_dir=beagle_dir, threads=beagle_threads)
     resolved_seeds: List[int]
+    seed_scope: str
     if seeds:
         resolved_seeds = [int(s) for s in seeds]
+        seed_scope = "explicit"
+    elif workdir is not None:
+        resolved_seeds = _run_evidence_seeds(workdir, content_fingerprint(config))
+        seed_scope = "run_evidence"
     elif config.control.seed is not None:
         resolved_seeds = [int(config.control.seed)]
+        seed_scope = "config"
     else:
-        resolved_seeds = [1]
+        resolved_seeds = []
+        seed_scope = "unverified"
 
     document: Dict[str, Any] = {
         "lock_version": LOCK_VERSION,
@@ -455,6 +530,7 @@ def collect_lock_document(
         "dependencies": dependency_versions(),
         "config": _config_facts(path, config),
         "seeds": resolved_seeds,
+        "seed_scope": seed_scope,
         "redaction": {
             "policy": REDACTION_POLICY,
             "absolute_paths": "none",
@@ -497,6 +573,7 @@ def build_lock(
     *,
     beast_version: Optional[str] = None,
     seeds: Optional[Sequence[int]] = None,
+    workdir: Optional[Any] = None,
     beagle_dir: Optional[str] = None,
     beagle_threads: int = 1,
 ) -> Dict[str, Any]:
@@ -505,6 +582,7 @@ def build_lock(
         config_path,
         beast_version=beast_version,
         seeds=seeds,
+        workdir=workdir,
         beagle_dir=beagle_dir,
         beagle_threads=beagle_threads,
     )
@@ -650,24 +728,69 @@ def current_environment(
     }
 
 
+def _lock_threads(document: Dict[str, Any], override: Optional[int]) -> int:
+    """Thread count to probe/replay: explicit override, else the locked value."""
+    if override is not None:
+        return int(override)
+    recorded = get_path(document, "beagle.threads")
+    try:
+        return int(recorded) if recorded is not None else 1
+    except (TypeError, ValueError):
+        return 1
+
+
+def _abi_series_parts(value: Any) -> Optional[tuple]:
+    """Return ``(major, minor)`` for a BEAGLE version or ABI-series label."""
+    if value is None:
+        return None
+    text = str(value).strip().lower()
+    parts = text.split(".")
+    if len(parts) < 2:
+        return None
+    try:
+        return (int(parts[0]), int(parts[1]))
+    except ValueError:
+        return None
+
+
+def _values_match(name: str, expected: Any, observed: Any) -> bool:
+    """Compare one recorded field, tolerating the ABI-series spelling.
+
+    ``beagle.expected_version`` records the pairing rule, not the runtime
+    build: a lock written before the field became an ABI label stores
+    ``4.0.1``/``3.1.0``, while the current probe reports ``4.0.x``/``3.1.x``.
+    Both name the same pairing, and the exact build still has to match through
+    ``beagle.observed_version`` and the library digest, so treating them as
+    equal avoids a spurious mismatch on an otherwise identical environment.
+    """
+    if expected == observed:
+        return True
+    if name == "beagle.expected_version":
+        left = _abi_series_parts(expected)
+        right = _abi_series_parts(observed)
+        return left is not None and left == right
+    return False
+
+
 def check_lock(
     document: Dict[str, Any],
     *,
     config_path: Optional[Any] = None,
     beagle_dir: Optional[str] = None,
-    beagle_threads: int = 1,
+    beagle_threads: Optional[int] = None,
 ) -> ReproduceReport:
     """Compare the current environment against a sealed lock document."""
     report = ReproduceReport(mode="check", lock=document)
     beast_version = str(get_path(document, "beast.version") or "1.10.4")
+    threads = _lock_threads(document, beagle_threads)
     actual = current_environment(
-        beast_version=beast_version, beagle_dir=beagle_dir, beagle_threads=beagle_threads
+        beast_version=beast_version, beagle_dir=beagle_dir, beagle_threads=threads
     )
     for name in TRACKED_FIELDS:
         expected = get_path(document, name)
         observed = get_path(actual, name)
         record = {"field": name, "expected": expected, "actual": observed}
-        if expected == observed:
+        if _values_match(name, expected, observed):
             report.matches.append(record)
         else:
             report.mismatches.append(record)
@@ -747,7 +870,7 @@ def run_from_lock(
     config_path: Any,
     workdir: Any,
     beagle_dir: Optional[str] = None,
-    beagle_threads: int = 1,
+    beagle_threads: Optional[int] = None,
     timeout: int = 86400,
     force: bool = True,
     log: Any = None,
@@ -767,10 +890,20 @@ def run_from_lock(
 
     path = C.resolve_existing(config_path, what="configuration")
     beast_version = str(get_path(document, "beast.version") or "1.10.4")
-    seeds = [int(s) for s in (document.get("seeds") or [1])]
-    environment = probe_beagle_environment(
-        beast_version, beagle_dir=beagle_dir, threads=beagle_threads
-    )
+    seeds = [int(s) for s in (document.get("seeds") or [])]
+    if not seeds or document.get("seed_scope") == "unverified":
+        report.verdict = "mismatch"
+        report.reason = (
+            "the lock does not record the seeds that actually ran "
+            "(seed_scope is unverified); replaying would invent a seed"
+        )
+        report.fix = (
+            "Regenerate the lock with --workdir <run workdir> or --seeds and "
+            "re-run the reproduction."
+        )
+        return report
+    threads = _lock_threads(document, beagle_threads)
+    environment = probe_beagle_environment(beast_version, beagle_dir=beagle_dir, threads=threads)
     extra = beagle_runtime_environment(environment)
     saved: Dict[str, Optional[str]] = {key: os.environ.get(key) for key in extra} if extra else {}
     target = Path(workdir)

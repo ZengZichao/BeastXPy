@@ -17,16 +17,17 @@ rejections on purpose, and no compatibility shim is described as official
 BEAST support.
 
 ``requires_native_beagle`` marks the rows whose *execution* (not their XML
-generation) needs a native hmsbeagle JNI library: BEAGLE 3.1.0 for BEAST
-1.10.4 and BEAGLE 4.0.1 for BEAST X 10.5.0, with ``--beagle-threads 1`` on
+generation) needs a native hmsbeagle JNI library: the 3.1.x ABI series for
+BEAST 1.10.4 and the 4.0.x series for BEAST X 10.5.0, with ``--beagle-threads 1`` on
 Windows.  ``java-core`` validation never needs it.
 
 Evidence modes (what "validated" means)
 ---------------------------------------
 * ``java-core`` (the default for every row below): BeastXPy's XML is parsed
   and instantiated by the official BEAST parser classes, using the project's
-  small ``TreeLikelihood`` parser shim because the pure-Java BEAGLE cannot
-  evaluate a likelihood.  The document is constructed, not evaluated.
+  ``TreeLikelihood`` parser shim.  The shim evaluates a legacy pure-Java
+  initial posterior; it does not exercise the official ``treeLikelihood``
+  parser, native BEAGLE likelihoods or ``branchModel`` semantics.
 * ``beagle``: the full official parser set plus a real likelihood evaluation
   through a native hmsbeagle library.  This is the strongest evidence and is
   the mode that should be cited as "official validation".
@@ -521,8 +522,9 @@ def format_table(
     lines.append("+beagle: executing this feature needs a native hmsbeagle JNI library")
     lines.append(
         "evidence: supported/partial = XML generated and accepted by the official "
-        "BEAST parsers in java-core mode (construct-only; TreeLikelihood shim, no "
-        "likelihood evaluation). Cite --mode beagle (native BEAGLE) for a "
+        "BEAST parsers in java-core mode (project TreeLikelihood shim evaluates a "
+        "legacy Java initial posterior; no native BEAGLE likelihood and no "
+        "branchModel coverage). Cite --mode beagle (native BEAGLE) for a "
         "full-parser, real-likelihood check."
     )
     provenance = xml_spec_provenance()

@@ -14,6 +14,16 @@ prints JSON with exactly three keys: `fingerprint` (`BXP-<hash12>-<tool version>
 
 The payload deliberately excludes non-science metadata, logger file names and provenance notes; it includes `control.seed` and the fingerprint embedding switch, because those change the analysis.
 
+### Fingerprint schema and migration
+
+The canonical payload is versioned: `fingerprint_schema` (currently **2**) is hashed together with the scientific fields, and `generate` writes it into `*.fingerprint.json`. Schema 2 added the fields schema 1 did not cover - tip dates (value, direction, units), the `analysis` block, `custom_fragments` and the RLC indicator count - so a fingerprint from an earlier schema is **not** comparable with a current one, even where the model, data and seed look unchanged.
+
+Migration is therefore explicit rather than implicit:
+
+* a sidecar without `fingerprint_schema` was produced by schema 1; treat it as a historical artefact and regenerate with the current version before comparing;
+* `reproduce --check` compares the recorded `config.analysis_fingerprint` and `config.content_fingerprint`, so recalculating a schema-1 lock with the current code reports a **mismatch** instead of silently declaring the environments equivalent;
+* the bundled `examples/empirical/results-0.1.0-historical/` directory keeps the pre-schema-2 outputs for comparison and is never presented as current evidence.
+
 `methods` writes the LaTeX paragraph cited above and embeds a `\citep` command for every model the analysis uses (substitution model, clock, tree prior, calibration densities, MCMC scheme), plus a trailing LaTeX comment listing the full reference for each key - see [references](references.md).
 
 ## Lock
@@ -25,11 +35,11 @@ beastxpy lock --config demo.yaml --output beastxpy.lock --seeds 1,2
 ```
 lock: beastxpy.lock
   BEAST 1.10.4 jar 0f6eb4fdf7832c51 (reference-install)
-  Java 17.0.20.1 64-bit (JAVA_HOME)
-  native BEAGLE 3.1.0 7fcbc7d572bdcde0 threads=1
+  Java 17.0.20 64-bit (JAVA_HOME)
+  native BEAGLE 3.1.x (expected pairing) 7fcbc7d572bdcde0 threads=1
   dependencies: 6 recorded
   config demo.yaml sha256 8e831900a5682404
-  seeds: [1, 2]
+  seeds: [1, 2] (scope: explicit)
   the lock records basenames and digests only; no paths or credentials
 ```
 
@@ -75,4 +85,4 @@ A lock pins versions and file identities. It cannot pin the operating system's m
 Two known boundaries are recorded explicitly:
 
 * **Java** is identified by the launcher executable's SHA-256 plus the reported version, vendor and architecture. The rest of the JRE (modules, shared libraries, the bundled trust store) is not hashed; a repackaged JRE that keeps the launcher and version string would not be detected.
-* **BEAGLE** records both the expected (configuration) and observed (runtime) version, plus the JNI library SHA-256. `reproduce --check` compares the observed version as well, so an unannounced BEAGLE upgrade is reported as a field mismatch even when the library digest is unchanged.
+* **BEAGLE** records both the expected version and the observed version, plus the JNI library SHA-256. `expected_version` is the **ABI series** that pairs with the BEAST version (`3.1.x` for 1.10.4, `4.0.x` for 10.5.0), not an exact release: any build in the series loads, and `observed_version` is the exact version BEAST printed at runtime (the submitted evidence used 3.1.2 and 4.0.1). `reproduce --check` compares the observed version, so an unannounced BEAGLE upgrade is reported as a field mismatch even when the library digest is unchanged. The expected pairing is compared by ABI series, so a lock written before the series label existed (for example `4.0.1`) still matches the current `4.0.x`; the exact build is checked through `observed_version` and the library SHA-256.

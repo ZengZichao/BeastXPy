@@ -1,4 +1,4 @@
-# BeastXPy 0.1.1
+# BeastXPy 0.1.2
 
 [English](index.md) | [中文](../zh/index.md)
 

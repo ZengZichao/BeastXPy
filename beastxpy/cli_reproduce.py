@@ -70,9 +70,9 @@ def register(sub: Any) -> None:
     p.add_argument(
         "--beagle-threads",
         type=int,
-        default=1,
+        default=None,
         metavar="N",
-        help="BEAGLE thread count (use 1 on Windows)",
+        help="BEAGLE thread count (default: the value recorded in the lock)",
     )
     p.add_argument(
         "--timeout",

@@ -75,6 +75,8 @@ thresholds: burnin=0.1 ess=200.0 psrf=1.01 operator=[0.01, 0.95]
 beastxpy assess runs/demo --burnin 0.1 --ess 200 --psrf 1.01 --html report.html
 ```
 
+`--burnin auto` 采用**首个通过点**规则：返回第一个使所有可计算的 Geweke |z| 均不超过 2 的比例（0.0、0.05、……），并且不再检查更靠后的比例；因此一条先通过、随后又漂移的链会保留这个答案。它只是诊断的起点筛查，绝不是平稳性检验。
+
 `--burnin` 是从每条链开头丢弃的比例（0..1）；`--burnin auto` 使用与 `beastxpy trace --burnin auto` 相同的 Geweke 自动 burn-in，并按链记录有效比例。若没有可计算的 Geweke 分数（样本少于 100，或所有参数恒定），该次运行标记为 `burnin_status: not_computable`，产生一条 warning 发现项，并把判定降级为 `warn`；此时 burn-in 0 只是因为无法丢弃样本，明确不是收敛估计。请改传显式比例。两者的默认值是刻意不同的：`trace` 只分析单个日志并默认使用自动探测，而 `assess` 默认固定 0.1，因此每个种子都以相同比例丢弃，且这一选择仅从 JSON 就能复现。想要跨种子使用自动探测时，请传 `--burnin auto`。`--html` 在 JSON 旁生成一个自包含摘要页，并打印实际使用的阈值，以免把 `pass` 误读成独立于设置的收敛证明。JSON 信封（`beastxpy.assessment/v1`）始终携带 [`CONTRACT.md` §7](../../CONTRACT.md) 列出的那些顶层键：`schema_version`、`generated_at`、`tool_version`、`workdir`、`verdict`、`strict`、`thresholds`、`counts`、`chains`、`multichain`、`reasons` 和 `limitations`；其中 `counts` 是 `reasons` 的发现项计数（`error`、`warning`、`info`）。
 
 ## 与参考实现的一致性
@@ -82,6 +84,9 @@ beastxpy assess runs/demo --burnin 0.1 --ess 200 --psrf 1.01 --html report.html
 `tests/golden/reference_diagnostics/` 中两组固定模拟数据把数值行为钉在社区工具上（由 `tests/test_reference_diagnostics.py` 验证）：
 
 * **ArviZ 0.23.4**（`rank` R-hat、`bulk`/`tail` ESS）：在四条固定 AR(1) 链上，秩归一化分半链 R-hat、bulk ESS 与分半链 tail ESS 与 ArviZ 在打印精度内一致（相对差 < 1e-9）。ESS 刻意**不封顶于 `m*n`**：存储的反相关夹具只有 1,000 个抽样，但 BeastXPy 与 ArviZ 都给出 ESS 3,000，因为反相关抽样可以比独立抽样携带更多信息。这是参考实现的行为，不是上界声明。
+对一份真实的 12 列 BEAST 日志，缓存中的 Tracer 对照（`BeastXPy-测试缓存/validation_study/tools/comparison_demo1.json`）给出更大的差异——ESS 最大约 54%、HPD 下界最大约 23%——原因是该脚本没有归一化 Tracer 以状态数计的 ACT，且两者的 HPD 算法不同。应把它视为已知分歧：一致性只在固定夹具、固定定义下声明。
+该夹具通过只含一条输入链的多链估计器计算，这与 ArviZ 的 `ess_bulk` 是同一计算；公开的单链入口刻意返回 `not_computable`，而不是把一条链劈成两半来伪造第二条链，因此读者不应期望 `beastxpy trace` 对单链输出 ESS 3,000。
+
 * **Tracer 1.7.2**（固定 BEAST 风格日志）：均值与 95% HPD 端点相对差 < 1e-9，ESS 与 ACT 相对差 < 0.1%，中位数绝对差 < 0.002（Tracer 的中位数插值不同）。ACT 以抽样数计；Tracer 以记录状态数计，比较前需先把 Tracer 的 ACT 除以记录间隔。
 
 95% HPD 是包含 `ceil((1-alpha) * n)` 个观测的最短窗口。小样本时 Tracer 可能选择相差一个顺序统计量的窗口；该差异被记录而不是隐藏。单链 ACT 保留无偏 `n/(n-lag)` 自协方差修正；在固定夹具上与 Tracer 的差在 0.06% 以内。多链 ESS 采用 Vehtari et al. (2021) 边际方差分解所需的有偏自协方差。

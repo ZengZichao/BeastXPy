@@ -1,0 +1,137 @@
+<?xml version="1.0" standalone="yes"?>
+<beast>
+    <parameter id="mds.residual.precision" value="1" lower="1e-09"/>
+    <parameter id="mds.fitted.mean.1" value="0"/>
+    <parameter id="mds.fitted.precision.1" value="1" lower="1e-09"/>
+    <parameter id="mds.fitted.mean.2" value="0"/>
+    <parameter id="mds.fitted.precision.2" value="1" lower="1e-09"/>
+    <matrixParameter id="locations">
+        <parameter id="TaxA" value="-1.980430798 -0.4956091354" dimension="2"/>
+        <parameter id="TaxB" value="-1.230827664 0.1057099091" dimension="2"/>
+        <parameter id="TaxC" value="-0.2249953498 0.4915781989" dimension="2"/>
+        <parameter id="TaxD" value="0.9123369602 0.3004361352" dimension="2"/>
+        <parameter id="TaxE" value="2.523916851 -0.4021151078" dimension="2"/>
+    </matrixParameter>
+    <maskedParameter id="locations.1" from="1" every="2">
+        <matrixParameter idref="locations"/>
+    </maskedParameter>
+    <maskedParameter id="locations.2" from="2" every="2">
+        <matrixParameter idref="locations"/>
+    </maskedParameter>
+    <normalDistributionModel id="normalDistribution.1">
+        <mean>
+            <parameter idref="mds.fitted.mean.1"/>
+        </mean>
+        <precision>
+            <parameter idref="mds.fitted.precision.1"/>
+        </precision>
+    </normalDistributionModel>
+    <normalDistributionModel id="normalDistribution.2">
+        <mean>
+            <parameter idref="mds.fitted.mean.2"/>
+        </mean>
+        <precision>
+            <parameter idref="mds.fitted.precision.2"/>
+        </precision>
+    </normalDistributionModel>
+    <distributionLikelihood id="hierarchicalPrior.1">
+        <distribution>
+            <normalDistributionModel idref="normalDistribution.1"/>
+        </distribution>
+        <data>
+            <maskedParameter idref="locations.1"/>
+        </data>
+    </distributionLikelihood>
+    <distributionLikelihood id="hierarchicalPrior.2">
+        <distribution>
+            <normalDistributionModel idref="normalDistribution.2"/>
+        </distribution>
+        <data>
+            <maskedParameter idref="locations.2"/>
+        </data>
+    </distributionLikelihood>
+    <multiDimensionalScalingLikelihood id="mdsLikelihood" fileName="mds_distances.txt" mdsDimension="2">
+        <locations>
+            <matrixParameter idref="locations"/>
+        </locations>
+        <mdsPrecision>
+            <parameter idref="mds.residual.precision"/>
+        </mdsPrecision>
+    </multiDimensionalScalingLikelihood>
+    <gammaPrior id="prior.residual" shape="1" scale="385.7388856" offset="0.0">
+        <parameter idref="mds.residual.precision"/>
+    </gammaPrior>
+    <gammaPrior id="prior.precision.1" shape="1.0" scale="0.3940054191" offset="0.0">
+        <parameter idref="mds.fitted.precision.1"/>
+    </gammaPrior>
+    <gammaPrior id="prior.precision.2" shape="1.0" scale="6.663019269" offset="0.0">
+        <parameter idref="mds.fitted.precision.2"/>
+    </gammaPrior>
+    <operators id="operators">
+        <randomWalkOperator windowSize="1.0" weight="20">
+            <parameter idref="locations"/>
+        </randomWalkOperator>
+        <scaleOperator scaleFactor="0.75" weight="1">
+            <parameter idref="mds.residual.precision"/>
+        </scaleOperator>
+        <normalGammaPrecisionGibbsOperator weight="1">
+            <likelihood>
+                <distributionLikelihood idref="hierarchicalPrior.1"/>
+            </likelihood>
+            <prior>
+                <gammaPrior idref="prior.precision.1"/>
+            </prior>
+        </normalGammaPrecisionGibbsOperator>
+        <normalGammaPrecisionGibbsOperator weight="1">
+            <likelihood>
+                <distributionLikelihood idref="hierarchicalPrior.2"/>
+            </likelihood>
+            <prior>
+                <gammaPrior idref="prior.precision.2"/>
+            </prior>
+        </normalGammaPrecisionGibbsOperator>
+    </operators>
+    <mcmc id="mcmc" chainLength="20000" autoOptimize="true">
+        <posterior id="posterior">
+            <prior id="prior">
+                <gammaPrior idref="prior.residual"/>
+                <gammaPrior idref="prior.precision.1"/>
+                <distributionLikelihood idref="hierarchicalPrior.1"/>
+                <gammaPrior idref="prior.precision.2"/>
+                <distributionLikelihood idref="hierarchicalPrior.2"/>
+            </prior>
+            <likelihood id="likelihood">
+                <multidimensionalScalingLikelihood idref="mdsLikelihood"/>
+            </likelihood>
+        </posterior>
+        <operators idref="operators"/>
+        <log id="screenLog" logEvery="2000">
+            <column label="Posterior" dp="4" width="12">
+                <posterior idref="posterior"/>
+            </column>
+            <column label="Prior" dp="4" width="12">
+                <prior idref="prior"/>
+            </column>
+            <column label="Likelihood" dp="4" width="12">
+                <likelihood idref="likelihood"/>
+            </column>
+            <column label="MDSPrecision" sf="6" width="12">
+                <parameter idref="mds.residual.precision"/>
+            </column>
+        </log>
+        <log id="fileLog" logEvery="1000" fileName="cov_mds.log">
+            <posterior idref="posterior"/>
+            <prior idref="prior"/>
+            <likelihood idref="likelihood"/>
+            <parameter idref="mds.residual.precision"/>
+            <parameter idref="mds.fitted.precision.1"/>
+            <parameter idref="mds.fitted.precision.2"/>
+            <matrixParameter idref="locations"/>
+        </log>
+    </mcmc>
+    <report>
+        <property name="timer">
+            <object idref="mcmc"/>
+        </property>
+    </report>
+</beast>

@@ -234,7 +234,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             ),
             {0},
         ),
-        (_cli("lock", "--config", str(config), "--output", str(lock)), {0}),
+        (
+            _cli("lock", "--config", str(config), "--workdir", str(run_dir), "--output", str(lock)),
+            {0},
+        ),
     ]
     for index, (command, allowed) in enumerate(plan, start=1):
         step = _run(command, env=env, cwd=ROOT)

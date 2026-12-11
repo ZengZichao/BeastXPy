@@ -26,18 +26,18 @@ The Gate-3 mode is always recorded and shown in the CLI output:
 | Mode | Likelihood |
 |---|---|
 | `parse` | not evaluated (project `treeLikelihood` shim) |
-| `instantiate` | not evaluated |
-| `java-core` | not evaluated (construct-only shim) |
-| `beagle` | evaluated by the native official parser set |
+| `instantiate` | initial posterior read by the core BEAST selects (native hmsbeagle when loadable, otherwise the bundled Java core) |
+| `java-core` | legacy Java initial posterior through the project shim; the official `treeLikelihood` parser and `branchModel` are not covered |
+| `beagle` | native initial likelihood/posterior, required (full official parser set) |
 
-Only `beagle` is full official validation. Claims in the README, `beastxpy capabilities` and reports name the mode when it is not `beagle`.
+Only `beagle` combines the full official parser set with a required native likelihood. Claims in the README, `beastxpy capabilities` and reports name the mode when it is not `beagle`.
 
 ## §5 F1 -- assessment honesty rules
 
 `beastxpy assess` is diagnostics only. The following are hard requirements:
 
 1. With fewer than two usable chains, PSRF and ASDSF are reported as `status: "not_computable"` with a plain-language reason. No value is fabricated, imputed or carried over from another run.
-2. A statistic whose input column is absent is `not_computable` and names the missing column. It is never replaced by a guessed number.
+2. A multichain statistic whose input column is absent from any usable chain is `not_computable`, names the missing column and records `n_present`/`n_chains` with the missing chain indices; it is never computed from a subset of chains or replaced by a guessed number. A parameter with non-finite samples also makes ESS/ACT `not_computable` (the series is not compressed), and non-finite likelihood/posterior/prior samples produce an error-level finding.
 3. Bulk/tail ESS require at least two input chains. A single chain is not split in half to manufacture a second chain; single-chain runs use the Geyer ESS.
 4. Automatic burn-in returns `not_computable` when no Geweke score exists; it never silently treats an unassessed chain as having zero burn-in.
 5. A `pass` verdict means "no configured threshold was crossed", not "the chain converged". The report says so in every language.

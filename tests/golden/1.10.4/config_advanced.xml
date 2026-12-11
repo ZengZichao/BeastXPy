@@ -73,9 +73,9 @@
       <parameter id="startingTree.constantSize.popSize" value="1" />
     </populationSize>
   </constantSize>
-  <coalescentSimulator height="27.5625" id="startingTree">
-    <coalescentSimulator height="26.25">
-      <coalescentSimulator height="16">
+  <coalescentSimulator height="29.104195919882" id="startingTree">
+    <coalescentSimulator height="27.718281828459045">
+      <coalescentSimulator height="17.718281828459045">
         <coalescentSimulator height="7">
           <taxa idref="Homininae" />
           <constantSize idref="startingTree.constantSize" />

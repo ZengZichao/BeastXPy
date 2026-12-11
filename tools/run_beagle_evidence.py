@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import platform
+import shlex
 import shutil
 import subprocess
 import sys
@@ -172,14 +173,21 @@ def _environment(lib_dir: Path, version: str) -> Dict[str, str]:
     return env
 
 
-def _matrix(
-    out: Path, versions: List[str], lib_dir: Path, run: bool, chain_length: int | None
-) -> Tuple[int, int]:
+def evidence_command(
+    tool: str,
+    *,
+    out: Path,
+    versions: List[str],
+    lib_dir: Path,
+    run: bool,
+    chain_length: int | None,
+) -> List[str]:
+    """Return the exact command the evidence run executes (and records)."""
+    script = "official_validate.py" if tool == "official_validate" else "validate_coverage.py"
+    outdir = out / ("validation" if tool == "official_validate" else "coverage")
     command = [
         sys.executable,
-        str(ROOT / "tools" / "official_validate.py"),
-        "--matrix",
-        "examples/config_*.yaml",
+        str(ROOT / "tools" / script),
         "--mode",
         "beagle",
         "--versions",
@@ -187,12 +195,28 @@ def _matrix(
         "--beagle-lib",
         str(lib_dir),
         "--out",
-        str(out / "validation"),
+        str(outdir),
     ]
+    if tool == "official_validate":
+        command[2:2] = ["--matrix", "examples/config_*.yaml"]
     if run:
         command.append("--run")
     if chain_length is not None:
         command += ["--chain-length", str(chain_length)]
+    return command
+
+
+def _matrix(
+    out: Path, versions: List[str], lib_dir: Path, run: bool, chain_length: int | None
+) -> Tuple[int, int]:
+    command = evidence_command(
+        "official_validate",
+        out=out,
+        versions=versions,
+        lib_dir=lib_dir,
+        run=run,
+        chain_length=chain_length,
+    )
     env = _environment(lib_dir, versions[0])
     try:
         _run(command, env=env)
@@ -210,22 +234,14 @@ def _matrix(
 def _coverage(
     out: Path, versions: List[str], lib_dir: Path, run: bool, chain_length: int | None
 ) -> Tuple[int, int]:
-    command = [
-        sys.executable,
-        str(ROOT / "tools" / "validate_coverage.py"),
-        "--mode",
-        "beagle",
-        "--versions",
-        *versions,
-        "--beagle-lib",
-        str(lib_dir),
-        "--out",
-        str(out / "coverage"),
-    ]
-    if run:
-        command.append("--run")
-    if chain_length is not None:
-        command += ["--chain-length", str(chain_length)]
+    command = evidence_command(
+        "validate_coverage",
+        out=out,
+        versions=versions,
+        lib_dir=lib_dir,
+        run=run,
+        chain_length=chain_length,
+    )
     env = _environment(lib_dir, versions[0])
     try:
         _run(command, env=env)
@@ -258,6 +274,12 @@ def main(argv: List[str] | None = None) -> int:
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
     if args.beagle_lib:
+        if len(versions) > 1:
+            raise SystemExit(
+                "--beagle-lib supplies one native library, but BEAST 1.10.4 and "
+                "10.5.0 need different BEAGLE ABIs; run this script once per "
+                "version, or omit --beagle-lib to build the paired releases."
+            )
         lib_dir = Path(args.beagle_lib).expanduser().resolve()
         if not lib_dir.is_dir():
             raise SystemExit(f"--beagle-lib is not a directory: {lib_dir}")
@@ -286,6 +308,23 @@ def main(argv: List[str] | None = None) -> int:
         raise SystemExit(f"no hmsbeagle library in {lib_dir}")
 
     jars = {version: lookup_jar_details(version) for version in versions}
+    library_hashes = {lib.name: _sha256(lib) for lib in libs}
+    matrix_command = evidence_command(
+        "official_validate",
+        out=out,
+        versions=versions,
+        lib_dir=lib_dir,
+        run=args.run,
+        chain_length=args.chain_length,
+    )
+    coverage_command = evidence_command(
+        "validate_coverage",
+        out=out,
+        versions=versions,
+        lib_dir=lib_dir,
+        run=args.run,
+        chain_length=args.chain_length,
+    )
     matrix_passed, matrix_total = _matrix(out, versions, lib_dir, args.run, args.chain_length)
     coverage_passed = coverage_total = 0
     if not args.skip_coverage:
@@ -302,6 +341,7 @@ def main(argv: List[str] | None = None) -> int:
         },
         "beagle": build_record,
         "beagle_library_sha256": _sha256(libs[0]),
+        "beagle_libraries": library_hashes,
         "beast": {
             "versions": versions,
             "jars": {
@@ -315,10 +355,8 @@ def main(argv: List[str] | None = None) -> int:
         "matrix": {"passed": matrix_passed, "total": matrix_total},
         "coverage": {"passed": coverage_passed, "total": coverage_total},
         "commands": {
-            "official_validate": "python tools/official_validate.py --matrix 'examples/config_*.yaml' "
-            f"--mode beagle --versions {' '.join(versions)} --beagle-lib {lib_dir}",
-            "validate_coverage": "python tools/validate_coverage.py --mode beagle "
-            f"--versions {' '.join(versions)} --beagle-lib {lib_dir}",
+            "official_validate": shlex.join(matrix_command),
+            "validate_coverage": shlex.join(coverage_command),
         },
     }
     (out / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")

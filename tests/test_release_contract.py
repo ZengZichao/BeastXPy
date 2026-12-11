@@ -139,7 +139,7 @@ def test_ci_workflow_matrix_and_steps():
     job = workflow["jobs"]["test"]
     matrix = job["strategy"]["matrix"]
     assert matrix["os"] == ["ubuntu-latest", "windows-latest", "macos-latest"]
-    assert matrix["python"] == ["3.10", "3.11"]
+    assert matrix["python"] == ["3.10", "3.11", "3.12"]
     assert matrix["beast"] == ["1.10.4", "10.5.0"]
 
     steps_text = "\n".join(json.dumps(step, ensure_ascii=False) for step in job["steps"])

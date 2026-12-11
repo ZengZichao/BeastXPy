@@ -892,7 +892,8 @@ class ConfigParser:
                     if not isinstance(value, (list, tuple)) or len(value) != 6:
                         errors.append(
                             f"{where}.rates.value: must be a list of exactly six "
-                            "relative rates (BEAST drops one to normalise the matrix)"
+                            "relative rates (the sixth is the fixed base rate and "
+                            "must be 1.0)"
                         )
                     else:
                         parsed = [
@@ -900,17 +901,28 @@ class ConfigParser:
                             for j, v in enumerate(value)
                         ]
                         if all(v is not None for v in parsed):
-                            default = [float(v) for v in parsed if v is not None]
+                            parsed_values = [float(v) for v in parsed if v is not None]
+                            if abs(parsed_values[5] - 1.0) > 1e-12:
+                                errors.append(
+                                    f"{where}.rates.value[5]: rateGT is the fixed "
+                                    f"base rate and must be 1.0, got {parsed_values[5]}; "
+                                    "BeastXPy emits five free rateXX parameters and "
+                                    "fixes rateGT=1, so a different sixth value "
+                                    "would be silently dropped by BEAST"
+                                )
+                            else:
+                                default = parsed_values
                 params = []
                 for name, init in zip(
                     ("rateAC", "rateAG", "rateAT", "rateCG", "rateCT", "rateGT"), default
                 ):
+                    is_base = name == "rateGT"
                     params.append(
                         RealParameter(
-                            value=init,
+                            value=1.0 if is_base else float(init),
                             lower=0.0,
                             upper=100.0,
-                            estimate=(mode != "fixed"),
+                            estimate=False if is_base else (mode != "fixed"),
                         )
                     )
                 substitution_model["rates"] = {"mode": mode, "params": params}
@@ -1586,6 +1598,18 @@ class ConfigParser:
                             parameters=hyper.parameters,
                             offset=hyper.offset,
                         )
+                if (
+                    hyperpriors
+                    and distribution.type == "poisson"
+                    and float(distribution.offset or 0.0) != 0.0
+                ):
+                    errors.append(
+                        f"{where}.hyperpriors: a Poisson calibration with a "
+                        "non-zero offset cannot be expressed as a BEAST "
+                        "hyperprior (poissonDistributionModel has no offset); "
+                        "set num_expected_subs/offset to 0 or replace the "
+                        "hyperprior with an explicit parameter prior"
+                    )
         return CalibrationPoint(
             name=str(name),
             taxa=taxa,
@@ -1707,8 +1731,15 @@ class ConfigParser:
             value = canonical.get(param_name)
             if isinstance(value, float) and value <= 0:
                 errors.append(f"{where}.parameters.{param_name}: must be > 0, got {value}")
-        if dist_type == "lognormal" and canonical.get("mean", 1.0) <= 0:
-            errors.append(f"{where}.parameters.mean: must be > 0 for lognormal")
+        if dist_type == "lognormal":
+            mean_value = canonical.get("mean", 1.0)
+            mean_in_real_space = bool(canonical.get("meanInRealSpace", False))
+            if mean_in_real_space and isinstance(mean_value, float) and mean_value <= 0:
+                errors.append(
+                    f"{where}.parameters.mean: must be > 0 when "
+                    "meanInRealSpace is true (a real-space mean); a log-space "
+                    "mean may be zero or negative"
+                )
         if dist_type == "uniform":
             lower = canonical.get("lower")
             upper = canonical.get("upper")

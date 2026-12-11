@@ -178,16 +178,19 @@ SENSITIVITY_XML = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 class TestTraceFiniteAndChains:
-    def test_one_nan_does_not_reset_ess(self):
+    def test_one_nan_makes_ess_not_computable(self):
         chain = _ar1(0.9, 20000)
         chain[100] = np.nan
         result = compute_trace_stats({"x": chain}, burnin=0)
         col = result["columns"][0]
         assert col["n_nonfinite"] == 1
         assert col["n"] == 19999
-        # True ACT ~19 / ESS ~1053.  A single NaN must not give ACT=1.
-        assert 12.0 < col["act"] < 30.0, col
-        assert 600.0 < col["ess"] < 1600.0, col
+        # The review contract: never compute autocorrelation on a series with
+        # dropped rows (it compresses the lag structure).  Summary statistics
+        # still use the finite samples.
+        assert math.isnan(col["act"])
+        assert math.isnan(col["ess"])
+        assert col["mean"] is not None
         assert any("non-finite" in warning for warning in result["warnings"])
 
     def test_all_non_finite_is_not_a_perfect_chain(self):

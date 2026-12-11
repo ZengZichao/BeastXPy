@@ -427,29 +427,16 @@ class BeastXPy:
         header_comments: Optional[List[str]],
         gate1_sink: List[Any],
     ) -> tuple:
-        from .reproducibility import fingerprint_comment
+        from .assembly import AssemblyError, assemble_document
 
-        assembler = ModelAssembler(config)
-        root = assembler.assemble()
-        auto_priors = dict(assembler.params.auto_priors)
-        sidecars = dict(assembler.sidecar_files)
-        comments = list(header_comments or [])
-        if config.output.embed_fingerprint is not False:
-            comments.append(fingerprint_comment(config))
-        xml_str = write_xml(
-            root,
-            beast_version=version,
-            header_comments=comments,
-        )
-        findings = validate_xml_string(xml_str, beast_version=version, strict=config.control.strict)
-        gate1_sink.extend(findings)
-        errors = [f for f in findings if f.severity == "error"]
-        if errors:
-            raise GateError(
-                "1",
-                findings,
-                "gate 1 failed: " + "; ".join(f.message for f in errors),
+        try:
+            xml_str, auto_priors, sidecars, findings = assemble_document(
+                config, version, header_comments
             )
+        except AssemblyError as exc:
+            gate1_sink.extend(exc.findings)
+            raise GateError("1", exc.findings, exc.message) from exc
+        gate1_sink.extend(findings)
         return xml_str, auto_priors, sidecars
 
     def _write_documents(self, config, documents: List[GeneratedDocument], output: str) -> None:
@@ -1242,7 +1229,8 @@ class BeastXPy:
                     "that contains libhmsbeagle-jni.so (Linux), "
                     "libhmsbeagle-jni.jnilib (macOS) or hmsbeagle64.dll (Windows). "
                     "See docs/en/native-beagle.md. Without it Gate 3 falls back "
-                    "to java-core (construct-only, likelihood not evaluated) and "
+                    "to java-core (project TreeLikelihood shim; legacy Java initial posterior, "
+                    "no native BEAGLE likelihood) and "
                     "`run`/`compare` are refused."
                 )
         report["ok"] = not report["missing"]

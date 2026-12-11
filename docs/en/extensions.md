@@ -55,6 +55,8 @@ Fragments may declare taxa and taxon sets, numeric `parameter` elements, read-on
 
 A spliced document is marked `custom` in the provenance record and **must** pass Gate 3 against the official BEAST jars. If validation fails, generation is refused - and `--allow-unvalidated` does not override this.
 
+`beastxpy run` applies the same block and the same `--allow-custom-fragments` flag before it hands the XML to BEAST: the fragment is either spliced into the document that is executed, or absent because you did not opt in. A run never drops a configured fragment silently, and the provenance record is written to each seed's `run_meta.json` under `custom_fragments` with `requires_gate3: true`.
+
 ## A warning
 
 The allow-list keeps fragments inert: they may declare taxa, parameters, statistics and standalone distributions, but nothing that silently replaces BeastXPy's own machinery. If what you need is not on the list, the honest answer is a BEAST XML of your own, not a fragment.

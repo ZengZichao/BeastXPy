@@ -1,0 +1,37 @@
+metadata:
+  analysis_name: recovery_stdev_0.3
+alignments:
+  - id: alignment1
+    file: simulated.fasta
+    data_type: nucleotide
+partitions:
+  - id: gene1
+    alignment_id: alignment1
+    site_model:
+      substitution_model:
+        type: jc69
+        frequencies: {mode: uniform}
+      gamma_categories: 4
+      gamma_shape: {value: 0.5, lower: 0.0, estimate: true}
+    clock_model:
+      type: ucln
+      ucld_mean: {value: 1.0, lower: 0.01, upper: 10.0, estimate: false}
+      ucld_stdev: {value: 0.3, lower: 0.0, upper: 2.0, estimate: true}
+tree_prior:
+  type: yule
+  birth_rate: {value: 5.0, lower: 0.0, estimate: true}
+calibrations:
+  - name: root_age
+    taxa: [A, B, C, D, E, F, G, H]
+    monophyletic: true
+    distribution:
+      type: normal
+      parameters: {mean: 1.05, stdev: 0.15}
+mcmc:
+  chain_length: 1000000
+loggers:
+  trace_log: {file_name: recovery.log, log_every: 250}
+  tree_log: {file_name: recovery.trees, log_every: 250}
+control:
+  beast_version: "10.5.0"
+  seed: 1

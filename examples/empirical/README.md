@@ -3,9 +3,17 @@
 [English](README.md) | [中文](README.zh-CN.md)
 
 This directory runs the complete BeastXPy workflow on the shipped
-`examples/primates.fasta` alignment (12 taxa, 898 bp). Those sequences are a
-short published/reference tutorial alignment already part of this repository;
-no new empirical data were generated or downloaded.
+`examples/primates.fasta` alignment (12 taxa, 898 aligned sites). The sequences
+are BEAST's bundled `examples/Data/Primates_two_partition.nex` (BEAST
+1.10.4 / BEAST X 10.5.0 distributions, charsets 1-449 and 450-898) converted to
+FASTA: all twelve sequences are character-identical, gaps included, and no new
+empirical data were generated or downloaded.
+
+The two calibrations (Catarrhini 25-30 Ma, Homininae 6-8 Ma) are demonstration
+bounds chosen to exercise the calibration path; the config labels them
+`fossil`/`literature` as provenance metadata, but they are **not** a reviewed
+palaeontological constraint set. Do not reuse them as biological dating
+constraints.
 
 **Intended use.** A workflow and reproducibility demonstration. It is not a
 biological inference about primate divergence times, and it is not a
@@ -18,7 +26,7 @@ thresholds were not crossed.
 
 | File | Content |
 |---|---|
-| `config_primates_reference.yaml` | two partitions (HKY+G each), strict clock, Yule tree prior, two fossil calibrations |
+| `config_primates_reference.yaml` | two partitions (HKY+G each), strict clock, Yule tree prior, two demonstration calibrations |
 | `results/config.yaml` | exact configuration used for the recorded run |
 | `results/generated.xml` | BEAST XML produced by `generate --beast-validate` |
 | `results/generated.fingerprint.json` | Gate-3 record for that document (`status=passed`, `mode=beagle`) |
@@ -27,12 +35,17 @@ thresholds were not crossed.
 | `results/assessment.json` | `assess` envelope (ESS, PSRF, ASDSF, verdict) |
 | `results/report.html`, `results/report.json` | self-contained report and its machine-readable envelope |
 | `results/case_study_summary.json` | commands, exit codes, timings and the assessment summary |
+| `results/raw/seed_<n>/` | raw trace log, tree log, run.log and run_meta.json for every seed (current evidence) |
+| `results-0.1.0-historical/` | the superseded 0.1.0 outputs, preserved for comparison |
 
-**Path note.** `results/config.yaml` is the exact configuration used for the
-recorded run, so its `file: ../primates.fasta` path is relative to
-`examples/empirical/`. Run it from that directory (or copy it there); running
-it from `results/` directly will fail Gate 0 because `../primates.fasta` then
-points to a nonexistent file.
+**Path note.** `results/config.yaml` is a verbatim copy of
+`examples/empirical/config_primates_reference.yaml` (the configuration used for
+the recorded run). Alignment paths are resolved relative to the configuration
+file, and its `file: ../primates.fasta` is written for the
+`examples/empirical/` location. Invoke the canonical file in
+`examples/empirical/` (as `tools/run_reference_case.py` does) rather than the
+copy under `results/`: from there, `../primates.fasta` would resolve to a
+missing `examples/empirical/primates.fasta`.
 
 `results/` is produced by:
 
@@ -48,22 +61,28 @@ The script refuses to invent diagnostics: if a statistic is not computable,
 the assessment JSON records `not_computable` with a reason, and the summary
 copies that value.
 
-## Recorded result (2026-10-22)
+## Recorded result (2026-12-11)
 
-BEAST X 10.5.0, BEAGLE 4.0.1, Temurin JDK 17.0.20.1, Linux x86_64; four seeds
+BeastXPy 0.1.2, BEAST X 10.5.0, BEAGLE 4.0.1, JDK 17.0.20, macOS arm64; four seeds
 in parallel, 2,000,000 steps, two partitions (HKY+G), strict clock, Yule prior
-and two fossil calibrations.
+and two demonstration calibrations.
 
 | Metric | Result |
 |---|---|
 | `assess` verdict | `pass` (ESS 200, PSRF 1.01 thresholds) |
-| minimum ESS per chain | 698.7 / 775.4 / 748.9 / 767.0 |
-| max rank-normalized split R-hat | 1.00145 |
-| ASDSF | 0.000115 |
-| root height | median 49.83, 95% HPD [42.86, 60.19] |
-| Catarrhini tmrca | median 26.10, 95% HPD [25.29, 27.85] |
-| Homininae tmrca | median 7.56, 95% HPD [7.17, 8.07] |
-| MCMC wall time / total | 192.8 s / 216.0 s |
+| samples / burn-in | 2,001 recorded per chain; 200 discarded (10%); 1,801 retained |
+| minimum ESS per chain | 716.9 / 733.1 / 618.9 / 708.8 |
+| max classic split R-hat | 1.00101 (all parameters) |
+| max rank-normalized split R-hat | 1.00126 (all parameters) |
+| ASDSF | 0.0000796 |
+| root height (seed 1) | median 49.97, 95% HPD [41.88, 58.62] |
+| Catarrhini tmrca (seed 1) | median 26.13, 95% HPD [25.21, 27.80] |
+| Homininae tmrca (seed 1) | median 7.56, 95% HPD [7.19, 8.06] |
+| MCMC wall time / total | 70.25 s / 74.6 s |
+
+The numbers come from `results/assessment.json` and
+`results/case_study_summary.json`; the four chains were run with seeds 1--4 and
+the lock records that seed set from each seed's `run_meta.json`.
 
 This is a reference-data workflow demonstration, not a biological dating
 result.

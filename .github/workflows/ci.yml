@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.10", "3.11"]
+        python: ["3.10", "3.11", "3.12"]
         beast: ["1.10.4", "10.5.0"]
     env:
       PIP_DISABLE_PIP_VERSION_CHECK: "1"
@@ -130,7 +130,7 @@ jobs:
         shell: bash
         run: |
           if [ "${BEAST_INSTALLED:-0}" != "1" ]; then
-            echo "::warning::Skipping official BEAST ${{ matrix.beast }} validation: no BEAST home secret and the public release asset was unavailable."
+            echo "::warning::Skipping official BEAST ${{ matrix.beast }} validation: no BEAST home secret and the public release asset was unavailable. This compatibility step may skip; the fail-not-skip beagle-evidence job is the release evidence."
             exit 0
           fi
           python tools/official_validate.py \
@@ -152,6 +152,7 @@ jobs:
             ${{ runner.temp }}/pytest.log
             ${{ runner.temp }}/junit.xml
             ${{ runner.temp }}/validation_*/
+            ${{ runner.temp }}/coverage_*/
           if-no-files-found: warn
 
   quality:

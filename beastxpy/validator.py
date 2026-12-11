@@ -62,6 +62,12 @@ GATE3_STATUSES = (
     GATE3_ENVIRONMENT_MISSING,
 )
 
+#: The four Gate 3 evidence modes, strongest last.  They are *not* a cumulative
+#: ladder (see docs/en/validation.md): each row covers different dimensions.
+#: Kept as a tuple so documentation, figures and tests read one list instead of
+#: re-spelling the names.
+GATE3_MODES = ("parse", "instantiate", "java-core", "beagle")
+
 _OPERATOR_EXTRA_TAGS = {
     "deltaExchange",
     "subtreeSlide",

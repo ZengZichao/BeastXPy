@@ -370,10 +370,14 @@ def auto_burnin(
     """Return an automatic burn-in (number of samples), or ``None``.
 
     For every parameter column the Geweke z-score is evaluated at burn-in
-    fractions 0.0, 0.05, ..., up to ``max_frac``; the largest fraction at
-    which any column still exceeds |z| > 2 stabilises is chosen.  When the
-    trace consists of several chains the burn-in is computed per chain and the
-    largest count is returned (it is applied inside every chain).
+    fractions 0.0, 0.05, ..., up to ``max_frac`` and the **first** fraction at
+    which every computed score satisfies |z| <= 2 is returned.  This is a
+    "first passing point" rule, not a stationarity proof: later fractions are
+    not re-checked, so a trace that passes here and then drifts again keeps
+    this answer.  Treat the value as a starting point for diagnostics, not as
+    evidence that the chain converged.  When the trace consists of several
+    chains the burn-in is computed per chain and the largest count is returned
+    (it is applied inside every chain).
 
     ``None`` means **not computable** (a chain is shorter than 100 samples,
     or no parameter column yields a Geweke score).  ``None`` must not be
@@ -550,7 +554,8 @@ def compute_trace_stats(
         truncated_chains: List[int] = []
         for chain_index, ((start, end), keep) in enumerate(zip(chain_ranges, chain_burnins)):
             piece = full[start + keep : end]
-            total_nonfinite += int((~np.isfinite(piece)).sum())
+            chain_nonfinite = int((~np.isfinite(piece)).sum())
+            total_nonfinite += chain_nonfinite
             finite = piece[np.isfinite(piece)]
             if finite.size:
                 pieces.append(finite)
@@ -560,12 +565,13 @@ def compute_trace_stats(
                 "end": int(end),
                 "burnin": int(keep),
                 "n": int(finite.size),
+                "n_nonfinite": chain_nonfinite,
                 "act": float("nan"),
                 "ess": float("nan"),
                 "act_max_lag": 0,
                 "act_truncated": False,
             }
-            if finite.size >= 3:
+            if chain_nonfinite == 0 and finite.size >= 3:
                 info = act_estimate(finite, return_info=True)
                 act_i = info["act"]
                 chain_truncated = bool(info["truncated"])
@@ -583,10 +589,6 @@ def compute_trace_stats(
                 )
                 if chain_truncated:
                     truncated_chains.append(chain_index)
-            elif finite.size:
-                # Too short for an ACT estimate: treat as independent.
-                chains_ess += float(finite.size)
-                chain_stats.update({"act": 1.0, "ess": float(finite.size)})
             per_chain.append(chain_stats)
 
         stats["n_nonfinite"] = total_nonfinite
@@ -603,9 +605,15 @@ def compute_trace_stats(
             continue
 
         stats.update(_summary_stats(finite_all))
-        if usable_chains == 0 and finite_all.size > 0 and len(chain_ranges) == 1:
-            stats["act"] = 1.0 if finite_all.size >= 2 else float("nan")
-            stats["ess"] = float(finite_all.size) if finite_all.size >= 2 else float("nan")
+        if total_nonfinite:
+            # Never compute autocorrelation on a series with dropped rows: the
+            # removed rows compress the lag structure, so ESS/ACT would be a
+            # made-up number.  Summary statistics above still use finite rows.
+            stats["ess"] = float("nan")
+            stats["act"] = float("nan")
+        elif usable_chains == 0:
+            stats["ess"] = float("nan")
+            stats["act"] = float("nan")
         elif chains_ess <= 0 or not math.isfinite(chains_ess):
             stats["ess"] = float("nan")
             stats["act"] = float("nan")
@@ -619,13 +627,15 @@ def compute_trace_stats(
 
         if total_nonfinite:
             warnings_list.append(
-                f"{name}: {total_nonfinite} non-finite value(s) excluded from "
-                f"statistics; ACT/ESS use {int(finite_all.size)} finite sample(s)"
+                f"{name}: {total_nonfinite} non-finite value(s) present; ESS/ACT "
+                f"are not computable from a series with dropped rows "
+                f"({int(finite_all.size)} finite sample(s) remain)"
             )
-        if finite_all.size < 2:
+        if finite_all.size < 3:
             warnings_list.append(
-                f"{name}: only {int(finite_all.size)} finite sample(s); ESS/ACT "
-                f"and the 95% interval are not estimable (reported as n/a)"
+                f"{name}: only {int(finite_all.size)} finite sample(s); ACT/ESS "
+                f"need at least 3 and the 95% interval is not estimable "
+                f"(reported as n/a)"
             )
         elif finite_all.size < 20:
             warnings_list.append(
@@ -1026,18 +1036,37 @@ def compute_multichain_psrf(
 
     values: Dict[str, Any] = {}
     for name in names:
+        missing = [i for i, mapping in enumerate(values_by_chain) if name not in mapping]
         present = [
             np.asarray(mapping[name], dtype=float).ravel()
             for mapping in values_by_chain
             if name in mapping
         ]
-        if len(present) < 2:
+        if missing:
             values[name] = {
                 "psrf": None,
                 "ok": None,
+                "n_present": len(present),
+                "n_chains": n_chains,
+                "missing_chains": missing,
                 "reason": (
                     f"column {name!r} is present in {len(present)} of "
-                    f"{n_chains} chains; PSRF needs it in at least 2"
+                    f"{n_chains} chains; a multichain statistic is reported only "
+                    "when every usable chain has the column (missing chain(s): "
+                    f"{', '.join(str(i) for i in missing)})"
+                ),
+            }
+            continue
+        if any(not np.all(np.isfinite(arr)) for arr in present):
+            values[name] = {
+                "psrf": None,
+                "ok": None,
+                "n_present": len(present),
+                "n_chains": n_chains,
+                "missing_chains": [],
+                "reason": (
+                    f"column {name!r} contains non-finite samples; PSRF is not "
+                    "computed from a series with dropped rows"
                 ),
             }
             continue
@@ -1046,6 +1075,9 @@ def compute_multichain_psrf(
             values[name] = {
                 "psrf": None,
                 "ok": None,
+                "n_present": len(present),
+                "n_chains": n_chains,
+                "missing_chains": [],
                 "reason": (
                     f"PSRF for {name!r} is undefined: every chain is constant "
                     "after burn-in (zero within-chain variance) or the chains "
@@ -1053,7 +1085,14 @@ def compute_multichain_psrf(
                 ),
             }
             continue
-        entry: Dict[str, Any] = {"psrf": float(r_hat), "ok": None, "reason": None}
+        entry: Dict[str, Any] = {
+            "psrf": float(r_hat),
+            "ok": None,
+            "reason": None,
+            "n_present": len(present),
+            "n_chains": n_chains,
+            "missing_chains": [],
+        }
         if threshold is not None:
             entry["ok"] = bool(r_hat <= float(threshold))
         values[name] = entry
@@ -1364,12 +1403,13 @@ def compute_multichain_rank_diagnostics(
 
     values: Dict[str, Any] = {}
     for name in names:
+        missing = [i for i, mapping in enumerate(values_by_chain) if name not in mapping]
         present = [
             np.asarray(mapping[name], dtype=float).ravel()
             for mapping in values_by_chain
             if name in mapping
         ]
-        if len(present) < 2:
+        if missing:
             values[name] = {
                 "rank_psrf": None,
                 "classic_psrf": None,
@@ -1378,9 +1418,32 @@ def compute_multichain_rank_diagnostics(
                 "ok": None,
                 "ess_bulk_ok": None,
                 "ess_tail_ok": None,
+                "n_present": len(present),
+                "n_chains": n_chains,
+                "missing_chains": missing,
                 "reason": (
                     f"column {name!r} is present in {len(present)} of "
-                    f"{n_chains} chains; multichain diagnostics need it in at least 2"
+                    f"{n_chains} chains; multichain diagnostics require the "
+                    "column in every usable chain (missing chain(s): "
+                    f"{', '.join(str(i) for i in missing)})"
+                ),
+            }
+            continue
+        if any(not np.all(np.isfinite(arr)) for arr in present):
+            values[name] = {
+                "rank_psrf": None,
+                "classic_psrf": None,
+                "ess_bulk": None,
+                "ess_tail": None,
+                "ok": None,
+                "ess_bulk_ok": None,
+                "ess_tail_ok": None,
+                "n_present": len(present),
+                "n_chains": n_chains,
+                "missing_chains": [],
+                "reason": (
+                    f"column {name!r} contains non-finite samples; multichain "
+                    "diagnostics are not computed from a series with dropped rows"
                 ),
             }
             continue
@@ -1403,6 +1466,9 @@ def compute_multichain_rank_diagnostics(
             "ok": None,
             "ess_bulk_ok": None,
             "ess_tail_ok": None,
+            "n_present": len(present),
+            "n_chains": n_chains,
+            "missing_chains": [],
             "reason": "; ".join(reasons) if reasons else None,
         }
         if rank is not None and psrf_threshold is not None:
@@ -1474,9 +1540,26 @@ def split_frequencies_from_trees(
 
     counts: Dict[frozenset, int] = {}
     all_tips: set = set()
-    for tree in sampled:
+    first_tip_set: set = set()
+    for tree_index, tree in enumerate(sampled):
         root, tips = _parse_newick(tree.newick, tree.translation)
         tip_set = frozenset(tips)
+        if not tip_set:
+            raise TraceError(
+                f"tree {tree_index + 1} has no tip labels; split frequencies "
+                "need a labelled taxon set"
+            )
+        if not first_tip_set:
+            first_tip_set = set(tip_set)
+        elif set(tip_set) != first_tip_set:
+            difference = sorted(set(tip_set) ^ first_tip_set)
+            raise TraceError(
+                "tree log contains trees with different taxon sets "
+                f"(tree 1 vs tree {tree_index + 1} differ in "
+                f"{', '.join(difference[:5])}"
+                f"{'...' if len(difference) > 5 else ''}); ASDSF and split "
+                "frequencies are only defined for trees over the same taxa"
+            )
         all_tips |= set(tips)
         clades, _ = _clade_and_heights(root)
         seen: set = set()

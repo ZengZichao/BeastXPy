@@ -58,8 +58,8 @@
       <parameter id="startingTree.constantSize.popSize" value="1" />
     </populationSize>
   </constantSize>
-  <coalescentSimulator height="27.5625" id="startingTree">
-    <coalescentSimulator height="26.25">
+  <coalescentSimulator height="29.104195919882" id="startingTree">
+    <coalescentSimulator height="27.718281828459045">
       <taxa idref="CrownCatarrhini" />
       <constantSize idref="startingTree.constantSize" />
     </coalescentSimulator>

@@ -102,12 +102,12 @@ Gate 0 (parse-time, before the 3 generation gates): demo.yaml
 Gate 0: OK
 Gate 1/3: OK (0 warning(s), 0 error(s))
 Gate 2/3: OK (4 finding(s))
-  Gate 2 [info] LOGNORMAL_LOG_SPACE_MEAN calibration root: calibration 'root' does not set meanInRealSpace, so BEAST interprets mean=3.4 and stdev=0.5 in log space (BEAST's default; BEAUti defaults to a real-space mean). With offset 0 the actual prior median is 29.96 and the 95% interval is [11.25, 79.84]. Set parameters.meanInRealSpace: true if you intended mean to be the real-space mean (e.g. a date in Ma).
+  Gate 2 [info] LOGNORMAL_LOG_SPACE_MEAN calibration root: calibration 'root' does not set meanInRealSpace in the YAML, so BeastXPy writes meanInRealSpace="false" and BEAST reads mean=3.4 and stdev=0.5 in log space. (The YAML default is log space; BEAST's own XML attribute default is the opposite - an omitted meanInRealSpace with mean/stdev is a real-space mean, which is why the attribute is written explicitly. BEAUti also defaults to a real-space mean.) With offset 0 the actual prior median is 29.96 and the 95% interval is [11.25, 79.84]. Set parameters.meanInRealSpace: true if you intended mean to be the real-space mean (e.g. a date in Ma).
   Gate 2 [info] AUTO_PRIOR clock.rate: automatic prior applied: clock.rate ~ oneOnXPrior (BeastXPy convention); override under parameter_priors
   Gate 2 [info] AUTO_PRIOR frequencies: automatic prior applied: frequencies ~ uniformPrior(lower=0, upper=1) (BeastXPy convention); override under parameter_priors
   Gate 2 [info] AUTO_PRIOR yule.birthRate: automatic prior applied: yule.birthRate ~ logNormalPrior(mean=2, stdev=1.5, offset=0.0, meanInRealSpace=false) (BEAUti-1.10.4 convention); override under parameter_priors
-Gate 3/3: BEAST 1.10.4 validation: OK [mode=java-core (construct-only shim; likelihood NOT evaluated by the official core); tree_likelihood_rule_source=shim]
-  WARNING: this was NOT a full official validation: the likelihood was not evaluated (mode=java-core (construct-only shim; likelihood NOT evaluated by the official core); tree_likelihood_rule_source=shim). Install native BEAGLE and re-run for the stronger `beagle` mode.
+Gate 3/3: BEAST 1.10.4 validation: OK [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim]
+  WARNING: this was NOT a native-BEAGLE validation: mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim. Only the `beagle` mode uses the full official parser set with a native initial likelihood/posterior; install native BEAGLE and re-run for that stronger evidence.
 wrote demo.xml
 ```
 
@@ -135,7 +135,7 @@ beastxpy run --config demo.yaml --workdir runs/demo --seeds 1,2
   seed 2: OK in 4.6s [log: runs/demo/2/run.log]
     trace: runs/demo/2/seed_2_trace.log
     trees: runs/demo/2/seed_2_tree.log
-fingerprint: BXP-a836c87ba7de-0.1.1 (content: BXP-a836c87ba7de6055)
+fingerprint: BXP-a836c87ba7de-0.1.2 (content: BXP-a836c87ba7de6055)
 ```
 
 两个种子是第 5 步链间统计量的最低要求；正式分析用四个或更多。工作目录结构：
@@ -217,11 +217,11 @@ beastxpy lock --config demo.yaml --output beastxpy.lock --seeds 1,2
 ```
 lock: beastxpy.lock
   BEAST 1.10.4 jar 0f6eb4fdf7832c51 (reference-install)
-  Java 17.0.20.1 64-bit (JAVA_HOME)
-  native BEAGLE 3.1.0 7fcbc7d572bdcde0 threads=1
+  Java 17.0.20 64-bit (JAVA_HOME)
+  native BEAGLE 3.1.x (expected pairing) 7fcbc7d572bdcde0 threads=1
   dependencies: 6 recorded
   config demo.yaml sha256 8e831900a5682404
-  seeds: [1, 2]
+  seeds: [1, 2] (scope: explicit)
   the lock records basenames and digests only; no paths or credentials
 ```
 

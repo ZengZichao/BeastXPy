@@ -60,10 +60,9 @@ from . import __version__
 from .config import ConfigError, ConfigParser
 from .models import BEASTConfig
 from .diagnostics import run_diagnostics
-from .model import ModelAssembler
-from .reproducibility import content_fingerprint, analysis_fingerprint, fingerprint_comment
-from .validator import _beagle_env, lookup_beagle_details, validate_xml_string
-from .xml_writer import atomic_copy_file, atomic_write_text, write_xml
+from .reproducibility import analysis_fingerprint, content_fingerprint
+from .validator import _beagle_env, lookup_beagle_details
+from .xml_writer import atomic_copy_file, atomic_write_text
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -424,6 +423,7 @@ class BeastRunner:
         timeout: int = 86400,
         rerun_successful: bool = False,
         parallel: int = 1,
+        allow_custom_fragments: bool = False,
     ) -> None:
         self.config_path = Path(config_path)
         self.workdir = Path(workdir)
@@ -437,11 +437,15 @@ class BeastRunner:
         self.timeout = int(timeout)
         self.rerun_successful = rerun_successful
         self.parallel = int(parallel)
+        self.allow_custom_fragments = bool(allow_custom_fragments)
         self.config: Optional[BEASTConfig] = None
         self.beast_version = "1.10.4"
         self.analysis_name = "analysis"
         self.java_path = ""
         self.beagle_details: Optional[Dict[str, str]] = None
+        #: Provenance of the fragments spliced into the document (``None`` when
+        #: the run assembled the model without custom fragments).
+        self.custom_fragments: Optional[Dict[str, Any]] = None
 
     # ------------------------------------------------------------------
     def run(self) -> RunSummary:
@@ -477,6 +481,7 @@ class BeastRunner:
         self.workdir.mkdir(parents=True, exist_ok=True)
         fingerprint = analysis_fingerprint(self.config)
         content = content_fingerprint(self.config)
+        xml_sha256 = hashlib.sha256(xml_content.encode("utf-8")).hexdigest()
         xml_path = self.workdir / f"{self.analysis_name}.xml"
         if xml_path.exists() and not self.force and not self.resume:
             raise RunError(
@@ -524,11 +529,20 @@ class BeastRunner:
 
             if self.resume and not self.rerun_successful:
                 previous = self._read_meta(run_dir)
-                if previous and self._meta_matches(previous, fingerprint, content):
+                if previous and self._meta_matches(
+                    previous,
+                    fingerprint,
+                    content,
+                    xml_sha256=xml_sha256,
+                    jar_sha256=str(jar_info.get("sha256", "")),
+                ):
                     if previous.get("exit_code") == 0:
                         skipped = self._skipped_result(seed, run_dir, previous)
-                        self._write_run_meta(run_dir, skipped, fingerprint, content, jar_info)
-                        return skipped
+                        if skipped is not None:
+                            self._write_run_meta(
+                                run_dir, skipped, fingerprint, content, jar_info, xml_sha256
+                            )
+                            return skipped
 
             result = self._run_one(
                 seed,
@@ -539,7 +553,7 @@ class BeastRunner:
                 beagle_flags,
                 sidecars,
             )
-            self._write_run_meta(run_dir, result, fingerprint, content, jar_info)
+            self._write_run_meta(run_dir, result, fingerprint, content, jar_info, xml_sha256)
             self._write_resume_state(run_dir, result)
             return result
 
@@ -626,25 +640,25 @@ class BeastRunner:
     def _assemble(self) -> Tuple[str, Dict[str, Path]]:
         """Assemble the XML and run Gate 1 + Gate 2."""
         assert self.config is not None
-        assembler = ModelAssembler(self.config)
-        root = assembler.assemble()
-        comments: List[str] = []
-        if self.config.output.embed_fingerprint is not False:
-            comments.append(fingerprint_comment(self.config))
-        xml_str = write_xml(
-            root,
-            beast_version=self.beast_version,
-            header_comments=comments,
-        )
+        from .assembly import AssemblyError, assemble_document
 
-        findings = validate_xml_string(
-            xml_str,
-            beast_version=self.beast_version,
-            strict=self.config.control.strict,
-        )
-        errors = [f for f in findings if f.severity == "error"]
-        if errors:
-            raise RunError("Gate 1 failed: " + "; ".join(f"{f.path}: {f.message}" for f in errors))
+        try:
+            xml_str, _auto_priors, sidecars, _findings = assemble_document(
+                self.config, self.beast_version
+            )
+        except AssemblyError as exc:
+            raise RunError("Gate 1 failed: " + exc.message) from exc
+
+        # Custom fragments are opt-in and spliced by the same helper `generate`
+        # uses; a run must never drop them silently.  Gate 3 is not forced here
+        # because the run itself hands the document to BEAST, the strongest
+        # check available.
+        from .fragments import provenance_record, splice_if_enabled
+
+        envelope = splice_if_enabled(self.config, xml_str, cli_flag=self.allow_custom_fragments)
+        if envelope is not None:
+            xml_str = str(envelope["xml"])
+            self.custom_fragments = provenance_record(envelope["report"])
 
         report = run_diagnostics(
             self.config,
@@ -657,7 +671,7 @@ class BeastRunner:
                 "Gate 2 failed: "
                 + "; ".join(f.message for f in report.findings if f.severity == "error")
             )
-        return xml_str, dict(assembler.sidecar_files)
+        return xml_str, sidecars
 
     # ------------------------------------------------------------------
     @staticmethod
@@ -671,14 +685,57 @@ class BeastRunner:
             return None
 
     @staticmethod
-    def _meta_matches(previous: Dict[str, Any], fingerprint: str, content: str) -> bool:
+    def _meta_matches(
+        previous: Dict[str, Any],
+        fingerprint: str,
+        content: str,
+        *,
+        xml_sha256: Optional[str] = None,
+        jar_sha256: Optional[str] = None,
+    ) -> bool:
         previous_content = previous.get("content_fingerprint")
         if previous_content:
-            return previous_content == content
-        # Backward compatibility: old metadata only stored the versioned hash.
-        return previous.get("fingerprint") == fingerprint
+            content_matches = previous_content == content
+        else:
+            # Backward compatibility: old metadata only stored the versioned hash.
+            content_matches = previous.get("fingerprint") == fingerprint
+        if not content_matches:
+            return False
+        # The version-independent content fingerprint deliberately survives a
+        # BeastXPy upgrade; the generated XML and the jar must still be the
+        # same bytes, otherwise the old run does not describe this analysis.
+        if xml_sha256 is not None and previous.get("xml_sha256") != xml_sha256:
+            return False
+        if jar_sha256 is not None and previous.get("jar_sha256") != jar_sha256:
+            return False
+        return True
 
-    def _skipped_result(self, seed: int, run_dir: Path, previous: Dict[str, Any]) -> RunResult:
+    @staticmethod
+    def _skip_artifacts_ok(previous: Dict[str, Any]) -> bool:
+        """Both the trace and tree logs must still be readable and non-empty."""
+        for key in ("trace_log_path", "tree_log_path"):
+            raw = previous.get(key)
+            if not raw:
+                return False
+            path = Path(str(raw))
+            try:
+                if not path.is_file() or path.stat().st_size == 0:
+                    return False
+                with path.open("r", encoding="utf-8", errors="replace") as handle:
+                    head = handle.read(4096)
+            except OSError:
+                return False
+            if not head.strip():
+                return False
+            if key == "trace_log_path" and "state" not in head.lower():
+                return False
+        return True
+
+    def _skipped_result(
+        self, seed: int, run_dir: Path, previous: Dict[str, Any]
+    ) -> Optional[RunResult]:
+        if not self._skip_artifacts_ok(previous):
+            return None
         return RunResult(
             seed=seed,
             workdir=str(run_dir),
@@ -866,10 +923,12 @@ class BeastRunner:
         fingerprint: str,
         content: str,
         jar_info: Dict[str, str],
+        xml_sha256: str,
     ) -> None:
         payload = {
             "fingerprint": fingerprint,
             "content_fingerprint": content,
+            "xml_sha256": xml_sha256,
             "seed": result.seed,
             "seeds": list(self.seeds),
             "status": result.status,
@@ -888,6 +947,9 @@ class BeastRunner:
             "archived_logs": result.archived_logs,
             "wall_clock": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         }
+        if self.custom_fragments is not None:
+            payload["custom_fragments"] = self.custom_fragments
+            payload["requires_gate3"] = True
         atomic_write_text(str(run_dir / "run_meta.json"), json.dumps(payload, indent=2) + "\n")
 
     @staticmethod

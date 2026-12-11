@@ -1,0 +1,101 @@
+# example: config_advanced
+# version: 1.10.4
+# mode: java-core
+# status: executed-pass
+# exit_code: 0
+# beagle: unavailable
+# beagle_version: 
+# command: -Dfile.encoding=UTF-8 -Dparsers=bxpshim -cp beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar BeastXValidator validation_evidence/2026-12-11-java-core/xml/config_advanced_1.10.4.xml --java-core
+
+## stdout
+BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=unavailable|beagle_version=|mode=java-core|strict=true|tree_likelihood_rule_source=shim
+
+
+Creating swap operator for parameter branchRates.categories (weight=10.0)
+BXP-VALIDATE|result|parse|pass|
+BXP-VALIDATE|result|instantiate|pass||initial_score=-10263.99027697921|actual_chain_length=2000000
+BXP-VALIDATE|result|posterior|pass||initial_score=-10263.99027697921
+BXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-java-core/xml/config_advanced_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (java-core)
+
+
+## stderr
+12月 11, 2026 7:49:10 下午 dr.evoxml.AlignmentParser parseXMLObject
+信息: 
+Read alignment: alignment1
+  Sequences = 12
+      Sites = 898
+   Datatype = nucleotide
+12月 11, 2026 7:49:10 下午 dr.evoxml.SitePatternsParser parseXMLObject
+信息: Site patterns 'patterns.gene1' created from positions 1-449 of alignment 'alignment1'
+12月 11, 2026 7:49:10 下午 dr.evoxml.SitePatternsParser parseXMLObject
+信息:   unique pattern count = 227
+12月 11, 2026 7:49:10 下午 dr.evoxml.SitePatternsParser parseXMLObject
+信息: Site patterns 'patterns.gene2' created from positions 450-898 of alignment 'alignment1'
+12月 11, 2026 7:49:10 下午 dr.evoxml.SitePatternsParser parseXMLObject
+信息:   unique pattern count = 231
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject
+信息: 
+Creating the tree model, 'treeModel'
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject
+信息:   taxon count = 12
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject
+信息:   tree height = 29.104195919882
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject
+信息: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject
+信息: 
+Creating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject
+信息: 
+Creating site rate model: 
+  4 category discrete gamma with initial shape = 0.5
+  initial proportion of invariant sites = 0.1
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject
+信息: 
+Creating state frequencies model 'gene2..frequencies': Initial frequencies = {0.35106, 0.27062, 0.1062, 0.27212}
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject
+信息: 
+Creating HKY substitution model. Initial kappa = 2.0
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject
+信息: 
+Creating site rate model: 
+  4 category discrete gamma with initial shape = 0.5
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject
+信息: 
+Using discretized relaxed clock model.
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject
+信息:   over sampling = 1
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject
+信息:   parametric model = logNormalDistributionModel
+12月 11, 2026 7:49:10 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject
+信息:    rate categories = 22
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息: TreeLikelihood(treeModel) using Java nucleotide likelihood core
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息:   Ignoring ambiguities in tree likelihood.
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息:   With 227 unique site patterns.
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息: Branch rate model used: discretizedBranchRates
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息:   Forcing use of partials rescaling.
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息: TreeLikelihood(treeModel) using Java nucleotide likelihood core
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息:   Ignoring ambiguities in tree likelihood.
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息:   With 231 unique site patterns.
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息: Branch rate model used: discretizedBranchRates
+12月 11, 2026 7:49:10 下午 dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+信息:   Forcing use of partials rescaling.
+12月 11, 2026 7:49:10 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject
+信息: 
+Likelihood computation is using an auto sizing thread pool.
+12月 11, 2026 7:49:10 下午 dr.inferencexml.MCMCParser parseMCMC
+信息: 
+Creating the MCMC chain:
+  chain length = 2000000
+  operator adaption = true
+  adaptation delayed for 20000 steps
+WARNING: Likelihood component, branchRates, created but not used in the MCMC

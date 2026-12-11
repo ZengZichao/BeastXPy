@@ -11,7 +11,7 @@ A real MCMC likelihood needs the native hmsbeagle JNI library. Without it BEAST 
 | 1.10.4 | 3.1.x |
 | 10.5.0 | 4.0.x |
 
-(BEAGLE itself: Ayres et al. 2012 - see [references](references.md).)
+(BEAGLE itself: Ayres et al. 2012 - see [references](references.md). The table names the ABI series; the recorded evidence runs use 3.1.2 for BEAST 1.10.4 and 4.0.1 for BEAST X 10.5.0.)
 
 The ABI is not compatible across these; a 3.1.x library does not serve BEAST X 10.5.0 and vice versa. Build or install the version your BEAST needs, then locate the directory that contains the library **itself**: `hmsbeagle64.dll` (Windows), `libhmsbeagle-jni.so` / `libhmsbeagle.so` (Linux), or `libhmsbeagle-jni.jnilib` / `libhmsbeagle.dylib` (macOS). BEAST's own `lib/beagle` folder only contains a Java wrapper and never counts.
 

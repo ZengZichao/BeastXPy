@@ -27,7 +27,9 @@ Exit codes:
   0  compared (every model produced a verified log marginal likelihood)
   1  bad arguments, or fewer than two configurations
   2  environment unavailable (Java, BEAST jar, native BEAGLE) -- no numbers
-  3  configurations not comparable, or BEAST failed / did not verify
+  3  configurations not comparable, BEAST failed / did not verify, or a model
+     is partial (some requested seeds produced no verified estimate; a partial
+     model never yields a Bayes factor)
 
 Interpretation limits (also in the JSON `limitations` array):
   * A log marginal likelihood is a Monte-Carlo estimate.  Read it together

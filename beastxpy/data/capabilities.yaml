@@ -10,8 +10,9 @@
 #   blocked    Cannot be produced at all; `reason` names the upstream defect.
 #
 # requires_native_beagle refers to *execution* (a real MCMC likelihood), not to
-# XML generation or to java-core validation.  BEAGLE 3.1.0 pairs with BEAST
-# 1.10.4 and BEAGLE 4.0.1 with BEAST X 10.5.0; on Windows pass
+# XML generation or to java-core validation.  The BEAGLE 3.1.x ABI series pairs
+# with BEAST 1.10.4 and the 4.0.x series with BEAST X 10.5.0 (the evidence
+# runs used 3.1.2 and 4.0.1); on Windows pass
 # --beagle-threads 1.
 #
 # A `supported` row is a statement about XML generation and official-parser
@@ -37,11 +38,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py --matrix "examples/config_*.yaml" --mode java-core
 
@@ -52,11 +53,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py --matrix "examples/config_aa_*.yaml" --mode java-core
 
@@ -67,11 +68,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_advanced.yaml --mode java-core
 
@@ -82,11 +83,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_subst_gtr.yaml --mode java-core
 
@@ -97,11 +98,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_relaxed_clock.yaml --mode java-core
 
@@ -112,11 +113,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_relaxed_exponential.yaml --mode java-core
 
@@ -127,11 +128,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_rlc.yaml --mode java-core
 
@@ -142,11 +143,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_calibrated_yule.yaml --mode java-core
 
@@ -157,11 +158,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_advanced.yaml --mode java-core
 
@@ -172,11 +173,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_coalescent_exponential.yaml --mode java-core
 
@@ -187,11 +188,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_skyline.yaml --mode java-core
 
@@ -202,11 +203,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_ebsp.yaml --mode java-core
 
@@ -217,11 +218,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_advanced.yaml --mode java-core
 
@@ -232,11 +233,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_tip_dates.yaml --mode java-core
 
@@ -247,26 +248,26 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_multi_partition.yaml --mode java-core
 
   - id: prior_distributions
-    name: Prior distributions (13 families incl. half-normal, half-T, Laplace)
+    name: Prior distributions (12 emittable families incl. half-normal, half-T, Laplace)
     category: prior
     versions:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST 1.10.4 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (project TreeLikelihood shim; construct-only, no likelihood evaluation). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
+        reason: "Generated; accepted by the official BEAST X 10.5.0 parser set in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full-parser, real-likelihood evidence needs --mode beagle with a native BEAGLE library."
     verify_command: >-
       python tools/official_validate.py examples/config_advanced.yaml --mode java-core
 
@@ -278,11 +279,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_ancestral.yaml
 
@@ -293,11 +294,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_bdss.yaml
 
@@ -308,11 +309,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_continuous_trait.yaml
 
@@ -323,11 +324,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_discrete_trait.yaml
 
@@ -338,11 +339,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_dollo.yaml
 
@@ -353,11 +354,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_empirical_tree.yaml
 
@@ -368,11 +369,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_mds.yaml
 
@@ -383,11 +384,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim). Compare executes a real likelihood and requires native BEAGLE; it fails closed without it."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Compare executes a real likelihood and requires native BEAGLE; it fails closed without it."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim). Compare executes a real likelihood and requires native BEAGLE; it fails closed without it."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Compare executes a real likelihood and requires native BEAGLE; it fails closed without it."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_mle.yaml
 
@@ -398,11 +399,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_sequence_error.yaml
 
@@ -413,11 +414,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_skyride.yaml
 
@@ -428,11 +429,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle. This is the supported codon analysis; GY94 codon conversion is blocked (see codon_gy94)."
+        reason: "Coverage fixture validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle. This is the supported codon analysis; GY94 codon conversion is blocked (see codon_gy94)."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle. This is the supported codon analysis; GY94 codon conversion is blocked (see codon_gy94)."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle. This is the supported codon analysis; GY94 codon conversion is blocked (see codon_gy94)."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_srd06.yaml
 
@@ -443,11 +444,11 @@ features:
       "1.10.4":
         status: supported
         requires_native_beagle: true
-        reason: "Minimal *BEAST subset validated end to end against BEAST 1.10.4 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Exactly one gene tree; node calibrations and tip dates are rejected. Full evidence needs --mode beagle."
+        reason: "Minimal *BEAST subset validated end to end against BEAST 1.10.4 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Exactly one gene tree; node calibrations and tip dates are rejected. Full evidence needs --mode beagle."
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Minimal *BEAST subset validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Exactly one gene tree; node calibrations and tip dates are rejected. Full evidence needs --mode beagle."
+        reason: "Minimal *BEAST subset validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Exactly one gene tree; node calibrations and tip dates are rejected. Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_starbeast.yaml
 
@@ -462,7 +463,7 @@ features:
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_aa_mixture.yaml
 
@@ -477,7 +478,7 @@ features:
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_age_statistic.yaml
 
@@ -492,7 +493,7 @@ features:
       "10.5.0":
         status: supported
         requires_native_beagle: true
-        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (construct-only; project TreeLikelihood shim, no likelihood evaluation). Full evidence needs --mode beagle."
+        reason: "Coverage fixture validated end to end against BEAST X 10.5.0 in java-core mode (official parsers + project TreeLikelihood shim, which evaluates a legacy Java initial posterior; native BEAGLE likelihood and branchModel are not covered). Full evidence needs --mode beagle."
     verify_command: >-
       python tools/validate_coverage.py --configs examples/coverage/config_tree_report.yaml
 

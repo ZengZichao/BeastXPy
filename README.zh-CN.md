@@ -8,7 +8,7 @@
 
 BeastXPy 用于生成、校验并诊断 **BEAST 1** 分歧时间分析。它把一份严格的 YAML 描述转成 BEAST XML，用随包分发的官方 BEAST 1.10.4 与 BEAST X 10.5.0 jar 校验该文档（Gate 3；各模式分别证明了什么见[“验证”](#验证)），运行种子矩阵，并如实报告 MCMC 输出呈现出的样子。
 
-版本 0.1.1。需要 Python 3.10+。
+版本 0.1.2。需要 Python 3.10+。
 
 ## 安装
 
@@ -27,7 +27,7 @@ beastxpy check-data --config examples/config_subst_jc69.yaml
 beastxpy run --config examples/config_subst_jc69.yaml --workdir runs/demo --seeds 1,2
 beastxpy assess runs/demo --json runs/demo/assessment.json
 beastxpy report runs/demo --output runs/demo/report.html --lang zh
-beastxpy lock --config examples/config_subst_jc69.yaml --output beastxpy.lock
+beastxpy lock --config examples/config_subst_jc69.yaml --workdir runs/demo --output beastxpy.lock
 ```
 
 这六个是日常工作流；`beastxpy --help` 列出全部 21 个命令（`quick`、`validate`、`trace`、`tree-annotate`、`logcombine`、`compare`、`pipeline`、`reproduce` 等）。`beastxpy capabilities` 打印权威的功能 × 版本矩阵。
@@ -60,10 +60,12 @@ python tools/validate_coverage.py
 
 | 模式 | 解析器 | 似然 | 能证明什么 |
 |---|---|---|---|
-| `parse`、`java-core` | 官方 BEAST 解析器 + BeastXPy 的 `TreeLikelihood` shim | 不计算（仅构建） | XML 被接受、模型图可以构建 |
-| `beagle` | 完整官方解析器集合 | 真实原生 hmsbeagle 似然 | 完整的解析器 + 似然校验 |
+| `parse` | 官方 BEAST 解析器 + BeastXPy 的 `TreeLikelihood` shim | 不计算 | XML 良构、模型图可以构建 |
+| `instantiate` | 完整官方解析器集合 | 由 BEAST 自行选择的核心（JVM 能加载原生 hmsbeagle 时用它） | 模型图可构建且初始后验分数有限 |
+| `java-core` | 官方 BEAST 解析器 + BeastXPy 的 `TreeLikelihood` shim | 经 shim 计算的旧版 Java 初始后验 | 模型图可构建、shim 能计算初始 Java 后验；不覆盖官方 `treeLikelihood` 解析器、原生 BEAGLE 似然与 `branchModel` 语义 |
+| `beagle` | 完整官方解析器集合 | 真实原生 hmsbeagle 初始似然/后验 | 完整官方解析器集合 + **强制要求**的原生似然 |
 
-只有 `beagle` 才是完整的官方校验。在你准备声明的每个平台与每个 BEAST 版本上运行全示例矩阵，并报告该次运行的“平台 × BEAST 版本 × 示例数”：
+只有 `beagle` 同时具备完整官方解析器集合与强制的原生似然；`java-core` 只能作为“对象图 + 旧版初始后验”证据引用，不能当作原生似然校验。在你准备声明的每个平台与每个 BEAST 版本上运行全示例矩阵，并报告该次运行的“平台 × BEAST 版本 × 示例数”：
 
 ```
 python tools/official_validate.py --matrix "examples/config_*.yaml" \
@@ -78,7 +80,7 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" \
 python -m pytest -q -m "not java"
 ```
 
-CI 在 3 个操作系统 × 2 个 Python 版本 × 2 个 BEAST 版本上运行完整套件（含 JDK 与 BEAST），并额外运行从源码构建 BEAGLE 的 `beagle` 证据作业与 `xml_spec.json` 字节级漂移检查。
+CI 在 3 个操作系统 × 3 个 Python 版本（3.10、3.11、3.12）× 2 个 BEAST 版本上运行完整套件（含 JDK 与 BEAST），并额外运行从源码构建 BEAGLE 的 `beagle` 证据作业与 `xml_spec.json` 字节级漂移检查。
 
 ## 数据可用性
 

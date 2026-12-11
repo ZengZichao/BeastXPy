@@ -407,6 +407,8 @@ def assess_chain(
             "hpd_lower": _finite(column.get("hpd_lower")),
             "hpd_upper": _finite(column.get("hpd_upper")),
             "ess_ok": bool(ess is not None and ess >= ess_threshold),
+            "n_nonfinite": int(column.get("n_nonfinite", 0) or 0),
+            "act_truncated": bool(column.get("act_truncated", False)),
             "per_chain": column.get("per_chain", []),
         }
     entry["parameters"] = parameters
@@ -503,6 +505,13 @@ def assess_chain(
             tree_burnin = min(tree_burnin, max(0, len(trees) - 1))
             freqs = split_frequencies_from_trees(trees, burnin=tree_burnin)
             extras["split_frequencies"] = freqs
+            if trees[tree_burnin:]:
+                from .treetools import _parse_newick
+
+                _root, tips = _parse_newick(
+                    trees[tree_burnin].newick, trees[tree_burnin].translation
+                )
+                extras["tip_set"] = tuple(sorted(tips))
             entry["tree_summary"]["n_trees"] = len(trees)
             entry["tree_summary"]["n_trees_after_burnin"] = len(trees) - tree_burnin
             entry["tree_summary"]["n_nontrivial_splits"] = len(freqs)
@@ -662,6 +671,46 @@ def assess_workdir(
                             "Run a longer chain (increase mcmc.chain_length) and/or "
                             "check operator tuning; or, if this threshold was "
                             "deliberately strict, lower --ess"
+                        ),
+                    )
+                )
+            if params["n_nonfinite"]:
+                core_parameters = {"likelihood", "posterior", "prior"}
+                is_core = name.strip().lower() in core_parameters
+                findings.append(
+                    C.finding(
+                        "parameter-nonfinite",
+                        C.SEVERITY_ERROR if is_core else C.SEVERITY_WARNING,
+                        f"seed {seed}: '{name}' contains "
+                        f"{params['n_nonfinite']} non-finite (NaN/Inf) sample(s); "
+                        "ESS/ACT are not computed from a series with dropped rows",
+                        category="trace",
+                        location={"seed": seed, "parameter": name},
+                        value=params["n_nonfinite"],
+                        fix=(
+                            "Treat the log as suspect: a NaN/Inf likelihood or "
+                            "posterior means the chain evaluated an invalid state. "
+                            "Inspect run.log and the operator/prior settings, then "
+                            "re-run this seed"
+                            if is_core
+                            else "Inspect the trace and the parameter's operator; "
+                            "non-finite values can indicate a numerical problem. "
+                            "Re-run the seed if they are not expected"
+                        ),
+                    )
+                )
+            if params["act_truncated"]:
+                findings.append(
+                    C.finding(
+                        "act-truncated",
+                        C.SEVERITY_WARNING,
+                        f"seed {seed}: ACT for '{name}' reached the lag ceiling "
+                        "of the chain; ESS is an upper bound, not an estimate",
+                        category="trace",
+                        location={"seed": seed, "parameter": name},
+                        fix=(
+                            "Run a longer chain so the autocorrelation function "
+                            "can be integrated to the truncation point"
                         ),
                     )
                 )
@@ -842,7 +891,33 @@ def assess_workdir(
                     )
 
     split_runs = [e["split_frequencies"] for e in usable_extras if e["split_frequencies"]]
-    if len(split_runs) < 2:
+    split_tip_sets = {
+        tuple(e["tip_set"]) for e in usable_extras if e["split_frequencies"] and e.get("tip_set")
+    }
+    asdsf_result: Dict[str, Any]
+    if len(split_tip_sets) > 1:
+        reason = (
+            "the tree logs cover different taxon sets; ASDSF and split "
+            "frequencies are only defined for chains over the same taxa"
+        )
+        asdsf_result = {
+            "status": C.STATUS_NOT_COMPUTABLE,
+            "value": None,
+            "reason": reason,
+        }
+        findings.append(
+            C.finding(
+                "asdsf-incomparable-taxa",
+                C.SEVERITY_WARNING,
+                f"ASDSF is not computable: {reason}",
+                category="multichain",
+                fix=(
+                    "Re-assess chains that analysed the same alignment/taxon set, "
+                    "or run the chains from one configuration"
+                ),
+            )
+        )
+    elif len(split_runs) < 2:
         reason = (
             "ASDSF compares split frequencies between at least 2 tree logs; "
             f"{len(split_runs)} usable tree log(s) with non-trivial splits "
@@ -853,7 +928,7 @@ def assess_workdir(
                 " The chains exist but their tree logs yielded no non-trivial "
                 "splits (too few taxa or too little topological variation)."
             )
-        asdsf_result: Dict[str, Any] = {
+        asdsf_result = {
             "status": C.STATUS_NOT_COMPUTABLE,
             "value": None,
             "reason": reason,

@@ -26,11 +26,11 @@ Gate-3 的模式始终会被记录，并在 CLI 输出中显示：
 | 模式 | 似然 |
 |---|---|
 | `parse` | 未评估（项目的 `treeLikelihood` shim） |
-| `instantiate` | 未评估 |
-| `java-core` | 未评估（仅构造对象的 shim） |
-| `beagle` | 由原生的官方解析器集合评估 |
+| `instantiate` | 由 BEAST 自选核心读取初始后验（能加载原生 hmsbeagle 时用它，否则用内置 Java 核心） |
+| `java-core` | 经项目 shim 计算旧版 Java 初始后验；不覆盖官方 `treeLikelihood` 解析器与 `branchModel` |
+| `beagle` | 强制要求的原生初始似然/后验（完整官方解析器集合） |
 
-只有 `beagle` 是完整的官方校验。README、`beastxpy capabilities` 与报告中的说法，在模式不是 `beagle` 时都会点明具体模式。
+只有 `beagle` 同时具备完整官方解析器集合与强制的原生似然。README、`beastxpy capabilities` 与报告中的说法，在模式不是 `beagle` 时都会点明具体模式。
 
 ## §5 F1 —— 运行后评估的诚实性规则
 

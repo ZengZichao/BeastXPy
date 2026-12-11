@@ -227,8 +227,8 @@ class TestGate3ThreeState:
         assert code == 0
         assert "validation: OK" in captured.err
         assert "mode=java-core" in captured.err
-        assert "likelihood NOT evaluated" in captured.err
-        assert "WARNING: this was NOT a full official validation" in captured.err
+        assert "legacy Java initial posterior" in captured.err
+        assert "WARNING: this was NOT a native-BEAGLE validation" in captured.err
 
     def test_beagle_mode_is_named_and_has_no_construct_only_warning(
         self, tmp_path, capsys, monkeypatch
@@ -740,12 +740,31 @@ class TestRunnerCommand:
         run_dir = workdir / "12345"
         run_dir.mkdir(parents=True)
         (run_dir / "run.log").write_text("done\n", encoding="utf-8")
+        trace = run_dir / "seed_12345_trace.log"
+        trace.write_text("state\tposterior\n0\t-1.0\n1000\t-0.9\n", encoding="utf-8")
+        tree = run_dir / "seed_12345_tree.log"
+        tree.write_text("#NEXUS\n", encoding="utf-8")
+        import hashlib
+
+        from beastxpy.model import ModelAssembler
+        from beastxpy.reproducibility import fingerprint_comment
+        from beastxpy.xml_writer import write_xml
+
+        xml_text = write_xml(
+            ModelAssembler(config).assemble(),
+            beast_version="1.10.4",
+            header_comments=[fingerprint_comment(config)],
+        )
         (run_dir / "run_meta.json").write_text(
             json.dumps(
                 {
                     "fingerprint": analysis_fingerprint(config),
                     "content_fingerprint": content_fingerprint(config),
+                    "xml_sha256": hashlib.sha256(xml_text.encode("utf-8")).hexdigest(),
+                    "jar_sha256": "a" * 64,
                     "exit_code": 0,
+                    "trace_log_path": str(trace),
+                    "tree_log_path": str(tree),
                 }
             ),
             encoding="utf-8",
@@ -777,7 +796,9 @@ class TestRunnerCommand:
         calls = self._install_fake(monkeypatch)
         finding = types.SimpleNamespace(severity="error", path="x", message="bad xml")
 
-        monkeypatch.setattr(runner_mod, "validate_xml_string", lambda *a, **k: [finding])
+        from beastxpy import assembly as assembly_mod
+
+        monkeypatch.setattr(assembly_mod, "validate_xml_string", lambda *a, **k: [finding])
         with pytest.raises(RunError, match="Gate 1 failed"):
             BeastRunner(BASIC, workdir=str(tmp_path / "runs"), force=True).run()
         assert calls == []

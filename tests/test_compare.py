@@ -10,6 +10,7 @@ BEAGLE and is exercised only when the environment provides it.
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -408,10 +409,15 @@ def test_combined_seed_error_is_the_standard_error_of_the_mean():
         SeedResult(seed=1, status=M.STATUS_OK, log_ml=-10.0, se=0.5),
         SeedResult(seed=2, status=M.STATUS_OK, log_ml=-11.0, se=0.5),
     ]
-    mean, se = _combine_seed_estimates(runs)
-    assert mean == pytest.approx(-10.5)
-    # sqrt(mean(se^2)/k + var(logML)/k) = sqrt(0.125 + 0.25)
-    assert se == pytest.approx(0.6123724357)
+    combination = _combine_seed_estimates(runs)
+    assert combination.mean == pytest.approx(-10.5)
+    # Within-seed delta-method SE of the mean: sqrt(0.5^2 + 0.5^2) / 2.
+    assert combination.se_within == pytest.approx(math.sqrt(0.5) / 2.0)
+    # Between-seed SE of the mean: sqrt(sample variance / k).
+    assert combination.se_between == pytest.approx(0.5)
+    # The two summaries describe the same Monte-Carlo variation; the
+    # conservative larger value is reported instead of adding variances.
+    assert combination.se == pytest.approx(max(combination.se_within, combination.se_between))
     _ = ModelResult  # imported for the public API check above
 
 

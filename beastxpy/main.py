@@ -107,9 +107,9 @@ def _gate3_exit_code(outcome: Gate3Result) -> int:
 
 #: What each Gate-3 mode actually proves, in one short line.
 GATE3_MODE_EVIDENCE = {
-    "parse": "XML parse only; likelihood NOT evaluated",
-    "instantiate": "official parsers; MCMC graph instantiated; likelihood NOT evaluated",
-    "java-core": "construct-only shim; likelihood NOT evaluated by the official core",
+    "parse": "XML parse only; no posterior evaluation",
+    "instantiate": "official parsers; MCMC graph and initial posterior evaluated",
+    "java-core": "official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood",
     "beagle": "full official parsers; native hmsbeagle likelihood evaluated",
 }
 
@@ -125,9 +125,10 @@ def _gate3_mode_line(outcome: Gate3Result) -> str:
 def _warn_if_construct_only(outcome: Gate3Result) -> None:
     if outcome.mode in ("parse", "instantiate", "java-core"):
         _log(
-            "  WARNING: this was NOT a full official validation: the likelihood "
-            f"was not evaluated ({_gate3_mode_line(outcome)}). Install native "
-            "BEAGLE and re-run for the stronger `beagle` mode."
+            "  WARNING: this was NOT a native-BEAGLE validation: "
+            f"{_gate3_mode_line(outcome)}. Only the `beagle` mode uses the full "
+            "official parser set with a native initial likelihood/posterior; "
+            "install native BEAGLE and re-run for that stronger evidence."
         )
 
 
@@ -364,6 +365,15 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="skip the data/calibration pre-check (the explicit escape hatch)",
     )
+    p.add_argument(
+        "--allow-custom-fragments",
+        action="store_true",
+        help=(
+            "enable custom_fragments from the config (they are off by default); "
+            "the spliced document is marked 'custom' and is handed to BEAST for "
+            "the strongest available check"
+        ),
+    )
     p.add_argument("--force", action="store_true")
     p.set_defaults(handler=cmd_run)
 
@@ -384,6 +394,17 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--burnin", type=int, default=0)
     p.add_argument("--limit", type=float, default=0.0)
     p.add_argument("--python-only", action="store_true")
+    p.add_argument(
+        "--tip-dates",
+        default=None,
+        metavar="FILE",
+        help="taxon<TAB>height (or CSV) file for absolute node ages in the pure-Python path",
+    )
+    p.add_argument(
+        "--heterochronous",
+        action="store_true",
+        help="declare a heterochronous tree; the pure-Python path then requires --tip-dates",
+    )
     p.add_argument("--beast-version", default="1.10.4", choices=["1.10.4", "10.5.0"])
     p.set_defaults(handler=cmd_tree_annotate)
 
@@ -698,6 +719,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         timeout=args.timeout,
         rerun_successful=args.rerun_successful,
         parallel=args.parallel,
+        allow_custom_fragments=args.allow_custom_fragments,
     )
     try:
         summary = runner.run()
@@ -750,9 +772,10 @@ def cmd_trace(args: argparse.Namespace) -> int:
 
 
 def cmd_tree_annotate(args: argparse.Namespace) -> int:
-    from .treetools import annotate_tree_command
+    from .treetools import annotate_tree_command, parse_tip_heights
 
     try:
+        tip_heights = parse_tip_heights(args.tip_dates) if args.tip_dates else None
         result = annotate_tree_command(
             args.trees,
             args.output,
@@ -761,11 +784,17 @@ def cmd_tree_annotate(args: argparse.Namespace) -> int:
             limit=args.limit,
             python_only=args.python_only,
             beast_version=args.beast_version,
+            tip_heights=tip_heights,
+            heterochronous=args.heterochronous,
         )
     except (TreeToolsError, FileNotFoundError) as exc:
         _log(f"tree-annotate failed: {exc}")
         return EXIT_ERROR
     print(f"method: {result.get('method')}")
+    if result.get("height_basis"):
+        print(f"height basis: {result.get('height_basis')}")
+    for message in result.get("warnings") or []:
+        _log(f"warning: {message}")
     print(f"wrote {args.output}")
     return EXIT_OK
 

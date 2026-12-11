@@ -1,0 +1,271 @@
+
+                  BEAST v10.5.0, 2002-2025
+       Bayesian Evolutionary Analysis Sampling Trees
+                 Designed and developed by
+   Alexei J. Drummond, Andrew Rambaut and Marc A. Suchard
+                              
+               Department of Computer Science
+                   University of Auckland
+                  alexei@cs.auckland.ac.nz
+                              
+             Institute of Ecology and Evolution
+                  University of Edinburgh
+                     a.rambaut@ed.ac.uk
+                              
+              David Geffen School of Medicine
+           University of California, Los Angeles
+                     msuchard@ucla.edu
+                              
+                Downloads, Help & Resources:
+                  	http://beast.community
+                              
+Source code distributed under the GNU Lesser General Public License:
+          	http://github.com/beast-dev/beast-mcmc
+                              
+                     BEAST developers:
+	Alex Alekseyenko, Daniel Ayres, Guy Baele, Trevor Bedford, Filip Bielejec, Erik Bloomquist, 
+	Luiz Max Carvalho, Gabriela Cybis, Mandev Gill, Matthew Hall, Gabe Hassler, Joseph Heled, 
+	Sebastian Hoehna, Xiang Ji, Michael Karcher, Denise Kuehnert, Philippe Lemey, Wai Lok Sibon Li, 
+	Gerton Lunter, Andy Magee, Sidney Markowitz, JT McCrone, Volodymyr Minin, Julia Palacios, 
+	Michael Defoin Platel, Oliver Pybus, Yucai Shao, Max Tolkoff, Chieh-Hsi Wu, Walter Xie and Zhenyu Zhang
+                              
+                         Thanks to:
+    	Roald Forsberg, Beth Shapiro and Korbinian Strimmer
+
+Using BEAGLE library v4.0.1 (PRE-RELEASE) for accelerated, parallel likelihood evaluation
+2009-, BEAGLE Working Group - https://beagle-dev.github.io/
+Citation: Ayres et al (2019) Systematic Biology 68: 1052-1061 | doi:10.1093/sysbio/syz020
+
+
+Random number seed: 2
+
+
+
+Loading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...
+
+
+Parsing XML file: primates_reference.xml
+  File encoding: UTF8
+Looking for plugins in validation_runs/primates_reference_012/run/2/plugins
+
+Taxon list 'taxa' created with 12 taxa.
+    most recent taxon date = null
+
+Taxon list 'Catarrhini' created with 9 taxa.
+    most recent taxon date = null
+
+Taxon list 'Homininae' created with 3 taxa.
+    most recent taxon date = null
+
+Read alignment: alignment1
+  Sequences = 12
+      Sites = 898
+   Datatype = nucleotide
+
+Site patterns 'patterns.gene1' created from positions 1-449 of alignment 'alignment1'
+  compressed to unique site patterns
+  pattern count = 227
+
+Site patterns 'patterns.gene2' created from positions 450-898 of alignment 'alignment1'
+  compressed to unique site patterns
+  pattern count = 231
+
+Creating the tree model, 'treeModel'
+             taxon count = 12
+             tree height = 27.3
+          min tip height = 0.0
+          max tip height = 0.0
+
+Using Yule prior on tree
+
+Creating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}
+
+Creating HKY substitution model. Initial kappa = 2.0
+
+Creating site rate model: 
+  4 category discrete gamma with initial shape = 0.5
+  using equal weight discretization of gamma distribution
+
+Creating state frequencies model 'gene2..frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}
+
+Creating HKY substitution model. Initial kappa = 2.0
+
+Creating site rate model: 
+  4 category discrete gamma with initial shape = 0.5
+  using equal weight discretization of gamma distribution
+
+Using strict molecular clock model.
+
+Using BEAGLE TreeLikelihood
+  Branch rate model used: strictClockBranchRates
+  Using BEAGLE resource 0: CPU (arm64)
+    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL
+  Ignoring ambiguities in tree likelihood.
+  With 227 unique site patterns.
+  Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)
+
+Using BEAGLE TreeLikelihood
+  Branch rate model used: strictClockBranchRates
+  Using BEAGLE resource 0: CPU (arm64)
+    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL
+  Ignoring ambiguities in tree likelihood.
+  With 231 unique site patterns.
+  Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)
+
+Creating operator scheduler
+
+Likelihood computation is using an auto sizing thread pool.
+
+Creating the MCMC chain:
+  chain length = 2000000
+  operator adaption = true
+  adaptation delayed for 20000 steps
+
+Citations for this analysis: 
+
+FRAMEWORK
+BEAST primary citation:
+	Baele G, Ji X, Hassler GW, McCrone JT, Shao Y, Zhang Z, Holbrook AJ, Lemey P, Drummond AJ, Rambaut A, Suchard MA (2025) BEAST X for Bayesian phylogenetic, phylogeographic and phylodynamic inference. Nature Methods. . DOI:10.1038/s41592-025-02751-x
+
+HIGH-PERFORMANCE COMPUTING
+BEAGLE citation:
+	Ayres DL, Cummings MP, Baele G, Darling AE, Lewis PO, Swofford DL, Huelsenbeck JP, Lemey P, Rambaut A, Suchard MA (2019) BEAGLE 3: Improved performance, scaling and usability for a high-performance computing library for statistical phylogenetics. Systematic Biology. 68, 1052-1061
+
+TREE DENSITY MODELS
+Gernhard 2008 Birth Death Tree Model:
+	Gernhard T (2008) The conditioned reconstructed process. Journal of Theoretical Biology. 253, 769-778. DOI:10.1016/j.jtbi.2008.04.005
+
+SUBSTITUTION MODELS
+HKY nucleotide substitution model:
+	Hasegawa M, Kishino H, Yano T (1985) Dating the human-ape splitting by a molecular clock of mitochondrial DNA. Journal of Molecular Evolution. 22, 160-174
+Discrete gamma-distributed rate heterogeneity model:
+	Yang Z (1994) Maximum likelihood phylogenetic estimation from DNA sequences with variable rates over sites: approximate methods. J. Mol. Evol.. 39, 306-314
+
+
+# BEAST v10.5.0
+# Generated Fri Dec 11 20:36:09 CST 2026 [seed=2]
+# -seed 2 -overwrite -prefix seed_2_ validation_runs/primates_reference_012/run/2/primates_reference.xml
+state	Posterior   	Prior       	Likelihood  	rootHeight  	clock.rate  
+0	-9628.9007  	-97.6342    	-9531.2665  	27.3000     	1E-2        	-
+20000	-5778.3344  	-54.6906    	-5723.6438  	42.1379     	1.32697E-2  	0.91 minutes/million states
+40000	-5778.6795  	-60.2616    	-5718.4179  	53.9442     	1.18318E-2  	0.79 minutes/million states
+60000	-5779.8334  	-56.3141    	-5723.5193  	49.3078     	1.11599E-2  	0.73 minutes/million states
+80000	-5793.5683  	-63.8375    	-5729.7308  	54.7913     	1.19309E-2  	0.69 minutes/million states
+100000	-5784.9968  	-60.6142    	-5724.3825  	50.3342     	1.26242E-2  	0.67 minutes/million states
+120000	-5785.1449  	-59.1997    	-5725.9452  	51.4557     	1.21453E-2  	0.66 minutes/million states
+140000	-5781.4818  	-57.3550    	-5724.1268  	49.1039     	9.82677E-3  	0.65 minutes/million states
+160000	-5779.3071  	-58.3577    	-5720.9493  	52.2699     	1.16587E-2  	0.64 minutes/million states
+180000	-5785.7198  	-58.8437    	-5726.8760  	54.0992     	1.00113E-2  	0.63 minutes/million states
+200000	-5789.8976  	-64.0633    	-5725.8343  	52.8879     	1.12032E-2  	0.63 minutes/million states
+220000	-5777.3885  	-56.2917    	-5721.0969  	44.2663     	1.21879E-2  	0.62 minutes/million states
+240000	-5780.8555  	-56.9143    	-5723.9412  	52.4056     	1.15839E-2  	0.63 minutes/million states
+260000	-5789.5694  	-66.4791    	-5723.0903  	57.6700     	1.1206E-2   	0.62 minutes/million states
+280000	-5777.5575  	-57.1473    	-5720.4103  	48.0020     	1.24964E-2  	0.62 minutes/million states
+300000	-5788.4814  	-58.4409    	-5730.0405  	52.6081     	1.26191E-2  	0.61 minutes/million states
+320000	-5777.3586  	-57.4946    	-5719.8640  	47.8649     	1.11161E-2  	0.61 minutes/million states
+340000	-5783.8054  	-57.8276    	-5725.9778  	49.9384     	1.24003E-2  	0.61 minutes/million states
+360000	-5776.6087  	-56.8627    	-5719.7460  	52.5740     	1.27331E-2  	0.61 minutes/million states
+380000	-5779.0137  	-59.5152    	-5719.4985  	46.4769     	1.23295E-2  	0.61 minutes/million states
+400000	-5777.8680  	-57.7194    	-5720.1486  	43.2765     	1.1441E-2   	0.6 minutes/million states
+420000	-5779.1772  	-59.4586    	-5719.7186  	46.2839     	1.23444E-2  	0.6 minutes/million states
+440000	-5778.0785  	-57.3297    	-5720.7488  	50.5688     	1.18577E-2  	0.6 minutes/million states
+460000	-5775.5611  	-58.5541    	-5717.0070  	51.7567     	1.23974E-2  	0.6 minutes/million states
+480000	-5785.1004  	-56.7085    	-5728.3919  	46.9857     	1.10394E-2  	0.6 minutes/million states
+500000	-5778.3464  	-58.1416    	-5720.2048  	55.2788     	1.1481E-2   	0.6 minutes/million states
+520000	-5782.9765  	-57.8783    	-5725.0982  	49.7675     	1.05739E-2  	0.59 minutes/million states
+540000	-5780.5118  	-59.0796    	-5721.4322  	56.1923     	1.01928E-2  	0.59 minutes/million states
+560000	-5784.9922  	-57.8803    	-5727.1119  	50.3932     	1.14912E-2  	0.59 minutes/million states
+580000	-5782.8072  	-57.7691    	-5725.0381  	52.0057     	1.24324E-2  	0.59 minutes/million states
+600000	-5778.5310  	-58.4148    	-5720.1161  	46.5261     	1.19942E-2  	0.59 minutes/million states
+620000	-5782.5226  	-58.3401    	-5724.1826  	50.4013     	1.12014E-2  	0.59 minutes/million states
+640000	-5786.5439  	-62.9278    	-5723.6162  	54.8400     	1.43168E-2  	0.59 minutes/million states
+660000	-5780.2252  	-59.2254    	-5720.9998  	51.2343     	1.24755E-2  	0.59 minutes/million states
+680000	-5783.8670  	-61.1342    	-5722.7329  	53.6384     	1.04591E-2  	0.59 minutes/million states
+700000	-5792.2561  	-57.8992    	-5734.3569  	39.6926     	1.18385E-2  	0.59 minutes/million states
+720000	-5780.7235  	-58.1341    	-5722.5895  	51.0580     	1.09781E-2  	0.59 minutes/million states
+740000	-5784.7026  	-57.1854    	-5727.5172  	53.7249     	1.16896E-2  	0.59 minutes/million states
+760000	-5778.0461  	-57.8709    	-5720.1752  	51.3402     	1.35521E-2  	0.59 minutes/million states
+780000	-5787.6493  	-56.2581    	-5731.3911  	41.6864     	1.15861E-2  	0.58 minutes/million states
+800000	-5789.4535  	-65.7678    	-5723.6856  	57.5554     	1.06624E-2  	0.58 minutes/million states
+820000	-5780.5815  	-59.6396    	-5720.9419  	50.9183     	1.10562E-2  	0.58 minutes/million states
+840000	-5776.5264  	-57.9127    	-5718.6136  	49.7367     	1.17282E-2  	0.58 minutes/million states
+860000	-5779.2092  	-56.8280    	-5722.3813  	51.8115     	1.23135E-2  	0.58 minutes/million states
+880000	-5782.1829  	-59.4135    	-5722.7694  	51.8560     	1.05352E-2  	0.58 minutes/million states
+900000	-5780.0761  	-56.2127    	-5723.8633  	49.5856     	1.11669E-2  	0.58 minutes/million states
+920000	-5782.4700  	-62.0725    	-5720.3975  	55.4899     	1.17866E-2  	0.58 minutes/million states
+940000	-5782.1886  	-58.0761    	-5724.1125  	49.1322     	1.00713E-2  	0.58 minutes/million states
+960000	-5782.6493  	-55.3041    	-5727.3452  	45.5553     	1.10241E-2  	0.58 minutes/million states
+980000	-5778.6142  	-57.7425    	-5720.8716  	51.4662     	1.30896E-2  	0.58 minutes/million states
+1000000	-5785.4183  	-65.0035    	-5720.4148  	48.4675     	1.25571E-2  	0.58 minutes/million states
+1020000	-5789.5457  	-59.0031    	-5730.5426  	44.9872     	1.29435E-2  	0.58 minutes/million states
+1040000	-5782.9497  	-57.9239    	-5725.0258  	54.0322     	1.09546E-2  	0.58 minutes/million states
+1060000	-5785.5314  	-58.1511    	-5727.3803  	43.9392     	1.13314E-2  	0.58 minutes/million states
+1080000	-5781.4643  	-58.8050    	-5722.6592  	48.7150     	1.14098E-2  	0.58 minutes/million states
+1100000	-5784.1143  	-58.4352    	-5725.6791  	47.5520     	1.07303E-2  	0.58 minutes/million states
+1120000	-5781.5080  	-59.0807    	-5722.4273  	55.6940     	1.05381E-2  	0.58 minutes/million states
+1140000	-5781.1958  	-58.2119    	-5722.9839  	55.5278     	1.20107E-2  	0.58 minutes/million states
+1160000	-5784.0758  	-64.0587    	-5720.0172  	49.5737     	1.09562E-2  	0.58 minutes/million states
+1180000	-5780.1060  	-56.6376    	-5723.4684  	42.1351     	1.11248E-2  	0.58 minutes/million states
+1200000	-5779.7954  	-57.2685    	-5722.5269  	43.6992     	1.33293E-2  	0.58 minutes/million states
+1220000	-5789.7509  	-57.8896    	-5731.8613  	45.9763     	1.10611E-2  	0.58 minutes/million states
+1240000	-5785.0760  	-59.5972    	-5725.4788  	49.8225     	1.19668E-2  	0.58 minutes/million states
+1260000	-5782.1128  	-56.7062    	-5725.4067  	47.6158     	1.1144E-2   	0.58 minutes/million states
+1280000	-5785.0848  	-59.9621    	-5725.1228  	48.8985     	1.11077E-2  	0.58 minutes/million states
+1300000	-5781.6242  	-59.8706    	-5721.7537  	49.8832     	1.17197E-2  	0.58 minutes/million states
+1320000	-5783.4726  	-57.3496    	-5726.1230  	50.8019     	1.17875E-2  	0.58 minutes/million states
+1340000	-5786.2788  	-59.1812    	-5727.0975  	51.3963     	1.24584E-2  	0.58 minutes/million states
+1360000	-5777.5259  	-56.6723    	-5720.8536  	47.2339     	1.16319E-2  	0.58 minutes/million states
+1380000	-5779.3742  	-56.0412    	-5723.3330  	40.3090     	1.40042E-2  	0.58 minutes/million states
+1400000	-5778.6234  	-56.8956    	-5721.7278  	50.6653     	1.2173E-2   	0.58 minutes/million states
+1420000	-5783.9563  	-59.8057    	-5724.1506  	53.9991     	1.28072E-2  	0.58 minutes/million states
+1440000	-5781.2201  	-60.7728    	-5720.4473  	51.9423     	1.44024E-2  	0.58 minutes/million states
+1460000	-5787.7270  	-58.8546    	-5728.8724  	54.1224     	1.12268E-2  	0.58 minutes/million states
+1480000	-5777.3155  	-57.8117    	-5719.5038  	51.7249     	1.23738E-2  	0.58 minutes/million states
+1500000	-5787.7841  	-60.0626    	-5727.7215  	55.9143     	1.15316E-2  	0.58 minutes/million states
+1520000	-5781.6773  	-60.7652    	-5720.9121  	51.6223     	1.15008E-2  	0.58 minutes/million states
+1540000	-5786.7178  	-58.5267    	-5728.1911  	52.2609     	1.06511E-2  	0.58 minutes/million states
+1560000	-5789.7696  	-59.4286    	-5730.3410  	51.1081     	9.17713E-3  	0.58 minutes/million states
+1580000	-5784.0280  	-56.8703    	-5727.1577  	47.0812     	9.7427E-3   	0.58 minutes/million states
+1600000	-5779.2954  	-58.2882    	-5721.0072  	52.1410     	1.04637E-2  	0.58 minutes/million states
+1620000	-5779.4580  	-58.8332    	-5720.6247  	52.4196     	1.10788E-2  	0.58 minutes/million states
+1640000	-5794.6242  	-65.6564    	-5728.9678  	52.5747     	9.63359E-3  	0.58 minutes/million states
+1660000	-5788.3368  	-61.1548    	-5727.1820  	55.8614     	1.20461E-2  	0.58 minutes/million states
+1680000	-5782.5998  	-62.4287    	-5720.1711  	53.0600     	1.34207E-2  	0.58 minutes/million states
+1700000	-5783.4410  	-57.5047    	-5725.9363  	48.6134     	1.29209E-2  	0.58 minutes/million states
+1720000	-5781.2338  	-58.0478    	-5723.1859  	57.2697     	1.17016E-2  	0.58 minutes/million states
+1740000	-5786.6438  	-57.0528    	-5729.5910  	47.3022     	1.30542E-2  	0.58 minutes/million states
+1760000	-5783.3202  	-57.4699    	-5725.8503  	45.3874     	1.41741E-2  	0.58 minutes/million states
+1780000	-5779.4671  	-56.3896    	-5723.0775  	48.0913     	1.16749E-2  	0.58 minutes/million states
+1800000	-5783.2259  	-58.7650    	-5724.4609  	49.0260     	1.19233E-2  	0.58 minutes/million states
+1820000	-5781.5352  	-57.1151    	-5724.4201  	45.2909     	1.2623E-2   	0.58 minutes/million states
+1840000	-5782.5609  	-58.6564    	-5723.9045  	53.0875     	1.18504E-2  	0.58 minutes/million states
+1860000	-5782.7010  	-58.7111    	-5723.9899  	48.2977     	1.35087E-2  	0.58 minutes/million states
+1880000	-5780.0131  	-58.1275    	-5721.8856  	44.3685     	1.25855E-2  	0.58 minutes/million states
+1900000	-5778.9055  	-57.0016    	-5721.9038  	50.3219     	1.08337E-2  	0.58 minutes/million states
+1920000	-5783.8035  	-59.9374    	-5723.8661  	51.1337     	1.1167E-2   	0.58 minutes/million states
+1940000	-5786.6864  	-58.3703    	-5728.3160  	53.7345     	9.57256E-3  	0.58 minutes/million states
+1960000	-5777.5337  	-58.9414    	-5718.5924  	50.3888     	1.27773E-2  	0.58 minutes/million states
+1980000	-5784.4715  	-61.1132    	-5723.3584  	53.5007     	1.25916E-2  	0.58 minutes/million states
+2000000	-5780.8547  	-56.6908    	-5724.1639  	45.7354     	1.1464E-2   	0.58 minutes/million states
+
+Operator analysis
+Operator                                          Tuning   Count      Time     Time/Op  Pr(accept) Smoothed_Pr(accept)
+scale(yule.birthRate)                             0.273   24782      458      0.02     0.2355      0.2         
+deltaExchange(frequencies)                        0.088   24756      988      0.04     0.2342      0.26        
+randomWalkOperator(kappa)                         10.368  24741      1068     0.04     0.2354      0.29        
+scale(siteModel.alpha)                            0.521   24773      967      0.04     0.2351      0.21        
+deltaExchange(gene2..frequencies)                 0.068   24644      1066     0.04     0.2343      0.24        
+randomWalkOperator(gene2..kappa)                  9.421   24640      994      0.04     0.2346      0.25        
+scale(gene2..siteModel.alpha)                     0.467   24606      1037     0.04     0.2336      0.24        
+scale(clock.rate)                                 0.671   24723      1246     0.05     0.2327      0.25        
+subtreeSlide(treeModel)                           5.467   371760     11209    0.03     0.2336      0.25        
+Narrow Exchange(treeModel)                                370943     9397     0.03     0.0005      0.0         
+Wide Exchange(treeModel)                                  74343      442      0.01     0.0001      0.0         
+wilsonBalding(treeModel)                                  74178      806      0.01     0.0001      0.0         
+scale(treeModel.rootHeight)                       0.201   73806      2597     0.04     0.2349      0.28        
+uniform(nodeHeights(treeModel))                           742904     28000    0.04     0.2093      0.22        
+up:clock.rate down:nodeHeights(treeModel)         0.77    74401      2607     0.04     0.2323      0.3         
+
+1.1571166666666668 minutes
+
+WARNING: Likelihood component, branchRates, created but not used in the MCMC

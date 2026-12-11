@@ -131,14 +131,22 @@ RESULTS_BASENAMES: Dict[str, str] = {
 #: presence in a path-sampling log proves the file was never produced by a run.
 PLACEHOLDER_MARKER = "BeastXPy placeholder path-sampling log"
 
-#: Native BEAGLE release that pairs with each BEAST version.
-EXPECTED_BEAGLE_VERSION: Dict[str, str] = {"1.10.4": "3.1.0", "10.5.0": "4.0.1"}
+#: Native BEAGLE ABI series that pairs with each BEAST version.  This is a
+#: series label, not an exact release: BEAST 1.10.4 loads any 3.1.x build and
+#: BEAST X 10.5.0 any 4.0.x build, so a lock records this series as
+#: ``expected_version`` and the version BEAST printed at runtime as
+#: ``observed_version`` (the submitted evidence used 3.1.2 and 4.0.1).
+EXPECTED_BEAGLE_VERSION: Dict[str, str] = {"1.10.4": "3.1.x", "10.5.0": "4.0.x"}
 
 VALID_BEAST_VERSIONS: Tuple[str, str] = ("1.10.4", "10.5.0")
 
 STATUS_OK = "ok"
 STATUS_FAILED = "failed"
 STATUS_NOT_RUN = "not_run"
+#: Some, but not all, requested seeds produced a verified estimate.  A partial
+#: model keeps its own point estimate for inspection but never yields a Bayes
+#: factor or the overall "compared" verdict.
+STATUS_PARTIAL = "partial"
 
 #: Tolerance for the independent recomputation of BEAST's estimator.  Both use
 #: IEEE-754 doubles over the same samples, so agreement is normally exact; the
@@ -934,21 +942,27 @@ def _bin_stats(bins: Dict[float, List[float]]) -> Tuple[List[float], Dict[float,
     return thetas, {theta: list(bins[theta]) for theta in thetas}
 
 
-def _effective_sizes(values: Sequence[float]) -> float:
-    """Effective sample size for one path-step bin (>= 1, <= n)."""
+def _effective_sizes(values: Sequence[float]) -> Optional[float]:
+    """Effective sample size for one path-step bin, or ``None``.
+
+    A bin with fewer than four values, or one whose ESS cannot be estimated as
+    a finite positive number, has no effective sample size.  Returning ``n``
+    would fabricate independence and understate the standard error, so the
+    caller must report the uncertainty as not computable.
+    """
     n = len(values)
     if n < 4:
-        return float(n)
+        return None
     try:  # reuse the existing ESS estimator; never invent one
         import numpy as np
 
         from .tracestats import ess_estimate
 
         ess = float(ess_estimate(np.asarray(values, dtype=float)))
-    except Exception:  # pragma: no cover - defensive: fall back to n
-        return float(n)
+    except Exception:  # pragma: no cover - defensive: ESS unavailable
+        return None
     if not math.isfinite(ess) or ess <= 0:
-        return float(n)
+        return None
     return float(min(max(ess, 1.0), n))
 
 
@@ -995,14 +1009,23 @@ def estimate_standard_error(bins: Dict[float, List[float]], method: str) -> Opti
     Within a path step the samples come from one MCMC run, so their mean is
     treated as having variance ``s^2 / n_eff`` with ``n_eff`` from
     :func:`beastxpy.tracestats.ess_estimate`.  Path steps are treated as
-    independent; residual dependence between them is not modelled, which is
-    why the value is documented as a lower bound.
+    independent; residual dependence between them is not modelled.
+
+    Returns ``None`` when any path step has fewer than four samples or no
+    computable ESS: the uncertainty is then unknown, not zero, and a caller
+    must not substitute a nominal sample count.
     """
     thetas, grouped = _bin_stats(bins)
     if len(thetas) < 2:
         return None
     widths = [thetas[index + 1] - thetas[index] for index in range(len(thetas) - 1)]
-    neff = {t: _effective_sizes(grouped[t]) for t in thetas}
+    raw_neff: Dict[float, Optional[float]] = {t: _effective_sizes(grouped[t]) for t in thetas}
+    if any(value is None for value in raw_neff.values()):
+        return None
+    neff: Dict[float, float] = {}
+    for theta, value in raw_neff.items():
+        assert value is not None
+        neff[theta] = value
 
     def _variance(values: Sequence[float]) -> float:
         n = len(values)
@@ -1356,6 +1379,10 @@ class ModelResult:
     materialisation: List[str] = field(default_factory=list)
     runs: List[SeedResult] = field(default_factory=list)
     elapsed_seconds: float = 0.0
+    se_within: Optional[float] = None
+    se_between: Optional[float] = None
+    n_seeds_ok: int = 0
+    n_seeds_total: int = 0
 
     def as_dict(self) -> Dict[str, Any]:
         seed_estimates = [
@@ -1374,6 +1401,11 @@ class ModelResult:
             "status": self.status,
             "log_ml": self.log_ml,
             "se": self.se,
+            "se_within": self.se_within,
+            "se_between": self.se_between,
+            "se_rule": SE_RULE,
+            "n_seeds_ok": self.n_seeds_ok,
+            "n_seeds_total": self.n_seeds_total,
             "chain_length": self.chain_length,
             "path_steps": self.path_steps,
             "seeds": list(self.seeds),
@@ -1394,33 +1426,67 @@ class ModelResult:
         }
 
 
-def _combine_seed_estimates(
-    runs: Sequence[SeedResult],
-) -> Tuple[Optional[float], Optional[float]]:
-    """Aggregate per-seed estimates into one log ML and one standard error.
+@dataclass(frozen=True)
+class SeedCombination:
+    """Per-seed estimates combined into one estimate (or a partial result)."""
+
+    mean: Optional[float]
+    se: Optional[float]
+    se_within: Optional[float]
+    se_between: Optional[float]
+    n_ok: int
+    n_total: int
+
+    @property
+    def partial(self) -> bool:
+        """True when some, but not all, requested seeds produced an estimate."""
+        return 0 < self.n_ok < self.n_total
+
+
+#: Name of the rule used to combine per-seed uncertainties.  The within-seed
+#: delta-method error of the mean and the between-seed standard error describe
+#: the same Monte-Carlo variation; adding their variances double-counts it, so
+#: the conservative larger of the two is reported and both components are
+#: listed in the JSON.
+SE_RULE = "max(within-seed SE of the mean, between-seed SE of the mean)"
+
+
+def _combine_seed_estimates(runs: Sequence[SeedResult]) -> SeedCombination:
+    """Aggregate per-seed estimates without hiding a failed seed.
 
     The point estimate is the unweighted mean of the per-seed log marginal
-    likelihoods.  The standard error combines the within-chain delta-method
-    error with the between-seed spread, so a seed-sensitive result cannot hide
-    behind a small single-chain error.
+    likelihoods from seeds that passed provenance checks.  Two independent
+    uncertainty summaries are computed and the larger is reported:
+
+    * ``se_within``: delta-method SE of the mean from the per-seed SEs;
+    * ``se_between``: sample standard error of the mean across seeds.
+
+    Under the usual independent-seed model the between-seed spread already
+    contains the within-seed Monte-Carlo error; adding the two variances would
+    count it twice.  ``n_ok < n_total`` marks the combination partial, and the
+    caller must not report an overall Bayes factor from it.
     """
     usable = [r for r in runs if r.status == STATUS_OK and r.log_ml is not None]
+    n_total = len(runs)
     if not usable:
-        return None, None
+        return SeedCombination(None, None, None, None, 0, n_total)
     values = [float(r.log_ml) for r in usable]  # type: ignore[arg-type]
     count = len(values)
     mean = sum(values) / count
-    within = [float(r.se) for r in usable if r.se is not None]
-    # Standard error of the *mean* across seeds: average of the per-seed
-    # variances divided by k (not the variance of a single seed), plus the
-    # between-seed variance of the mean (between / k).
-    within_term = sum(v * v for v in within) / (count * count) if within else 0.0
+
+    within_values = [float(r.se) for r in usable if r.se is not None]
+    se_within: Optional[float] = None
+    if len(within_values) == count:
+        se_within = math.sqrt(sum(v * v for v in within_values)) / count
+
+    se_between: Optional[float] = None
     if count > 1:
-        between = sum((v - mean) ** 2 for v in values) / (count - 1)
-        between_term = between / count
-    else:
-        between_term = 0.0
-    return mean, math.sqrt(within_term + between_term)
+        between_variance = sum((v - mean) ** 2 for v in values) / (count - 1)
+        se_between = math.sqrt(between_variance / count)
+
+    candidates = [value for value in (se_within, se_between) if value is not None]
+    se = max(candidates) if candidates else None
+    return SeedCombination(mean, se, se_within, se_between, count, n_total)
 
 
 def compare_one_model(
@@ -1570,15 +1636,32 @@ def compare_one_model(
             )
         )
 
-    log_ml, se = _combine_seed_estimates(result.runs)
-    result.log_ml = log_ml
-    result.se = se
-    if log_ml is None:
+    combination = _combine_seed_estimates(result.runs)
+    result.log_ml = combination.mean
+    result.se = combination.se
+    result.se_within = combination.se_within
+    result.se_between = combination.se_between
+    result.n_seeds_ok = combination.n_ok
+    result.n_seeds_total = combination.n_total
+    if combination.mean is None:
         result.status = STATUS_FAILED
         first_reason = next(
             (r.reason for r in result.runs if r.reason), "no seed produced a verified result"
         )
         result.reason = "no verified log marginal likelihood for %s: %s" % (name, first_reason)
+    elif combination.partial:
+        failed = [run.seed for run in result.runs if run.status != STATUS_OK]
+        result.status = STATUS_PARTIAL
+        result.reason = (
+            "%d of %d requested seeds produced a verified log marginal "
+            "likelihood (failed seed(s): %s); the point estimate is reported "
+            "for inspection only and no Bayes factor is computed"
+            % (
+                combination.n_ok,
+                combination.n_total,
+                ", ".join(str(seed) for seed in failed),
+            )
+        )
     else:
         result.status = STATUS_OK
     return result
@@ -1594,15 +1677,24 @@ def pairwise_log_bayes_factors(models: Sequence[ModelResult]) -> List[Dict[str, 
     pairs: List[Dict[str, Any]] = []
     for index, first in enumerate(models):
         for second in models[index + 1 :]:
-            if first.log_ml is None or second.log_ml is None:
+            statuses = {first.status, second.status}
+            if first.log_ml is None or second.log_ml is None or statuses - {STATUS_OK}:
+                partial = STATUS_PARTIAL in statuses
+                if partial:
+                    reason = (
+                        "at least one model is partial (not every requested seed "
+                        "produced a verified estimate); no Bayes factor is reported"
+                    )
+                else:
+                    reason = "at least one model has no verified log marginal likelihood"
                 pairs.append(
                     {
                         "a": first.name,
                         "b": second.name,
                         "log_bf": None,
                         "interpretation": interpret_log_bayes_factor(None),
-                        "status": STATUS_NOT_RUN,
-                        "reason": ("at least one model has no verified log marginal likelihood"),
+                        "status": STATUS_PARTIAL if partial else STATUS_NOT_RUN,
+                        "reason": reason,
                     }
                 )
                 continue
@@ -1688,6 +1780,8 @@ def build_compare_envelope(
     pairs = pairwise_log_bayes_factors(models)
     if not comparable:
         verdict = "not_comparable"
+    elif any(model.status == STATUS_PARTIAL for model in models):
+        verdict = "partial"
     elif any(model.status != STATUS_OK for model in models):
         verdict = "failed"
     else:
@@ -1933,6 +2027,15 @@ def run_comparison(
     }
     if observed:
         envelope["beagle"]["observed_version"] = sorted(set(observed.values()))[-1]
+    if envelope["verdict"] == "partial":
+        reasons = [model.reason for model in models if model.status == STATUS_PARTIAL]
+        envelope["reason"] = reasons[0] if reasons else "some requested seeds did not verify"
+        envelope["fix"] = (
+            "inspect the failed seeds' provenance checks and run.log, fix the "
+            "cause, and re-run; a partial model is never turned into a Bayes "
+            "factor."
+        )
+        return envelope, C.EXIT_FAILED
     if envelope["verdict"] == "failed":
         reasons = [model.reason for model in models if model.reason]
         envelope["reason"] = reasons[0] if reasons else "a model run did not verify"
@@ -2250,6 +2353,7 @@ __all__ = [
     "STATUS_FAILED",
     "STATUS_NOT_RUN",
     "STATUS_OK",
+    "STATUS_PARTIAL",
     "SeedResult",
     "VALID_BEAST_VERSIONS",
     "beagle_runtime_environment",

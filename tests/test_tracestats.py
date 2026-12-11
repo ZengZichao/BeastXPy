@@ -15,6 +15,31 @@ from beastxpy.tracestats import (
 )
 
 
+def test_auto_burnin_returns_the_first_passing_fraction(monkeypatch):
+    """The automatic burn-in rule is "first pass", not "stays stable".
+
+    The Geweke score is stubbed so the sequence is explicit: |z| is above 2 at
+    fractions 0.0 and 0.05, drops to 1.0 at 0.10, and rises again at 0.30.  The
+    answer must be the first passing fraction (0.10), and the later
+    deterioration must not change it - that is the documented screen, not a
+    claim of stationarity.
+    """
+    from beastxpy import tracestats
+
+    schedule = {0: 4.0, 1: 3.0, 2: 1.0, 3: 1.5, 4: 2.5, 5: 3.5}
+    calls = {"n": 0}
+
+    def fake_geweke(segment):
+        value = schedule.get(calls["n"], 9.0)
+        calls["n"] += 1
+        return value
+
+    monkeypatch.setattr(tracestats, "geweke_z", fake_geweke)
+    values = {"param": np.arange(1000.0)}
+    burnin = tracestats.auto_burnin(values, max_frac=0.5)
+    assert burnin == 100  # 0.10 x 1,000 samples
+
+
 class TestTraceParsing:
     """Trace log file parsing."""
 

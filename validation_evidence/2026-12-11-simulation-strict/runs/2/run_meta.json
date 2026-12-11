@@ -1,0 +1,37 @@
+{
+  "fingerprint": "BXP-b543530237f9-0.1.2",
+  "content_fingerprint": "BXP-b543530237f96802",
+  "xml_sha256": "0e2a72f7416fb671cffc75f9e2611bf8e01986c5278c84b8407b7cea3fffc0c7",
+  "seed": 2,
+  "seeds": [
+    1,
+    2
+  ],
+  "status": "ok",
+  "timed_out": false,
+  "beast_version": "10.5.0",
+  "beastxpy_version": "0.1.2",
+  "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+  "jar_path": "[workspace]/BeastXPy-\u53c2\u8003\u8f6f\u4ef6/BEASTv10.5.0/lib/beast.jar",
+  "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+  "command": [
+    "/opt/homebrew/opt/openjdk@17/bin/java",
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-cp",
+    "[workspace]/BeastXPy-\u53c2\u8003\u8f6f\u4ef6/BEASTv10.5.0/lib/beast.jar",
+    "dr.app.beast.BeastMain",
+    "-seed",
+    "2",
+    "-overwrite",
+    "-prefix",
+    "seed_2_",
+    "validation_evidence/2026-12-11-simulation-strict/runs/2/simulated_e2e.xml"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 2.372,
+  "trace_log_path": "validation_evidence/2026-12-11-simulation-strict/runs/2/seed_2_trace.log",
+  "tree_log_path": "validation_evidence/2026-12-11-simulation-strict/runs/2/seed_2_tree.log",
+  "checkpoint_files": [],
+  "archived_logs": [],
+  "wall_clock": "2026-12-11T22:38:23+0800"
+}

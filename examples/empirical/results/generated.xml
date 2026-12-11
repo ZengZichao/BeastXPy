@@ -1,6 +1,6 @@
 <?xml version="1.0" standalone="yes"?>
-<!-- BXP-fingerprint: BXP-a40cdff055ca-0.1.0 -->
-<!-- BXP-content-fingerprint: BXP-a40cdff055ca4058 -->
+<!-- BXP-fingerprint: BXP-9c7c2c429df3-0.1.2 -->
+<!-- BXP-content-fingerprint: BXP-9c7c2c429df3bf4d -->
 <!-- BXP-data-digest: 909f6337667a2684 -->
 <!-- BXP-beast-version: 10.5.0 -->
 <beast>
@@ -95,8 +95,8 @@
             <parameter id="startingTree.constantSize.popSize" value="1"/>
         </populationSize>
     </constantSize>
-    <coalescentSimulator id="startingTree" height="27.5625">
-        <coalescentSimulator height="26.25">
+    <coalescentSimulator id="startingTree" height="27.3">
+        <coalescentSimulator height="26">
             <coalescentSimulator height="8">
                 <taxa idref="Homininae"/>
                 <constantSize idref="startingTree.constantSize"/>

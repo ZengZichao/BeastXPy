@@ -47,9 +47,16 @@ _EXTRA_NON_SCIENCE_METADATA = frozenset({"tool_version", "analysis_name"})
 # ---------------------------------------------------------------------------
 
 
+#: Schema version of the canonical fingerprint payload.  Bump this whenever a
+#: scientific field is added to (or removed from) the payload: fingerprints
+#: produced by an older schema are not comparable with the new one.
+FINGERPRINT_SCHEMA_VERSION = 2
+
+
 def _fingerprint_payload(config: BEASTConfig) -> Dict[str, Any]:
     """Return the XML-deterministic subset of the config used for hashing."""
     payload = config.to_dict()
+    payload["fingerprint_schema"] = FINGERPRINT_SCHEMA_VERSION
 
     # Diagnostics settings influence Gate 2 only (nothing is written to XML).
     payload.pop("diagnostics", None)
@@ -147,6 +154,7 @@ def write_fingerprint_json(
     payload: Dict[str, Any] = {
         "fingerprint": analysis_fingerprint(config),
         "content_fingerprint": content_fingerprint(config),
+        "fingerprint_schema": FINGERPRINT_SCHEMA_VERSION,
         "data_digest": data_digest(config),
         "beast_version": config.control.beast_version,
         "beastxpy_version": __version__,
@@ -165,21 +173,25 @@ def write_fingerprint_json(
 # ---------------------------------------------------------------------------
 
 
+_LATEX_ESCAPES = {
+    "\\": r"\textbackslash{}",
+    "&": r"\&",
+    "%": r"\%",
+    "$": r"\$",
+    "#": r"\#",
+    "_": r"\_",
+    "{": r"\{",
+    "}": r"\}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+}
+
+
 def _latex_escape(text: Any) -> str:
-    """Escape *plain* text for LaTeX; never use on pre-built math markup."""
-    return (
-        str(text)
-        .replace("\\", r"\textbackslash{}")
-        .replace("&", r"\&")
-        .replace("%", r"\%")
-        .replace("$", r"\$")
-        .replace("#", r"\#")
-        .replace("_", r"\_")
-        .replace("{", r"\{")
-        .replace("}", r"\}")
-        .replace("~", r"\textasciitilde{}")
-        .replace("^", r"\textasciicircum{}")
-    )
+    """Escape *plain* text for LaTeX in one pass; never use on math markup."""
+    import re
+
+    return re.sub(r"[\\&%$#_{}~^]", lambda match: _LATEX_ESCAPES[match.group(0)], str(text))
 
 
 #: natbib citation key -> one-line reference.  Emitted as a LaTeX comment
@@ -689,7 +701,7 @@ process BEAST {{
     path xml
     val seed
   output:
-    path("${{seed}}/seed_${{seed}}_trace.log"), emit: log
+    tuple val(seed), path("${{seed}}/seed_${{seed}}_trace.log"), emit: log
     path("${{seed}}/seed_${{seed}}_tree.log"), emit: trees
   script:
     \"""
@@ -700,12 +712,12 @@ process BEAST {{
 process TRACE {{
   publishDir params.outdir, mode: 'copy'
   input:
-    path trace_log
+    tuple val(seed), path(trace_log)
   output:
-    path("trace.json"), emit: summary
+    path("trace_${{seed}}.json"), emit: summary
   script:
     \"""
-    beastxpy trace --log "${{trace_log}}" --json > trace.json
+    beastxpy trace --log "${{trace_log}}" --json > "trace_${{seed}}.json"
     \"""
 }}
 
@@ -717,7 +729,7 @@ process ANNOTATE {{
     path("mcc.tre")
   script:
     \"""
-    beastxpy logcombine --logs trees/*.trees --output combined.trees
+    beastxpy logcombine --logs trees/*_tree.log --output combined.trees
     beastxpy tree-annotate --trees combined.trees --output mcc.tre --heights mean
     \"""
 }}
@@ -776,6 +788,12 @@ def validate_pipeline_text(pipeline_type: str, text: str) -> List[str]:
             problems.append("Nextflow: params.seeds is not a list literal")
         if "PREPARE.out.xml.first()" not in text:
             problems.append("Nextflow: PREPARE output is not broadcast per seed")
+        if "trees/*.trees" in text:
+            problems.append(
+                "Nextflow: ANNOTATE glob does not match the runner's *_tree.log outputs"
+            )
+        if 'path("trace.json")' in text:
+            problems.append("Nextflow: per-seed TRACE outputs collide on trace.json")
         if text.count("{") != text.count("}"):
             problems.append("Nextflow: unbalanced braces")
     else:

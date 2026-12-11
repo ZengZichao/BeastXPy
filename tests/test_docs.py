@@ -465,3 +465,17 @@ class TestNoPersonalPaths:
             for match in pattern.finditer(path.read_text(encoding="utf-8")):
                 offenders.append(f"{path.relative_to(ROOT)}: {match.group(0)}")
         assert not offenders, "\n".join(offenders)
+
+
+def test_validation_modes_table_matches_the_code():
+    """The four Gate 3 modes are a structured tuple; the doc table must match it."""
+    from beastxpy.validator import GATE3_MODES
+
+    text = (EN / "validation.md").read_text(encoding="utf-8")
+    section = text.split("## Validation modes", 1)[1].split("### Evidence strength", 1)[0]
+    listed = re.findall(r"^\| `([a-z-]+)` \|", section, flags=re.M)
+    assert listed == list(GATE3_MODES), listed
+
+    zh_section = (ZH / "validation.md").read_text(encoding="utf-8")
+    zh_listed = re.findall(r"^\| `([a-z-]+)` \|", zh_section, flags=re.M)
+    assert set(zh_listed) == set(GATE3_MODES), zh_listed

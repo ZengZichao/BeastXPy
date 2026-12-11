@@ -75,7 +75,7 @@ beastxpy generate --config demo.yaml
 
 各模型参数：
 
-* `hky`：`kappa`；`tn93`：`kappa1`、`kappa2`；`gtr`：`rates`（6 个速率，`{mode: estimated|fixed, value: [...]}`）与 `frequencies`。
+* `hky`：`kappa`；`tn93`：`kappa1`、`kappa2`；`gtr`：`rates`（6 个速率，`{mode: estimated|fixed, value: [...]}`）；第 6 个值是固定的基准速率 `rateGT`，必须为 1.0——实际写出五个自由 `rateXX` 参数，`rateGT` 固定为 1.0，其他第 6 值在 Gate 0 报错；另有 `frequencies`。
 * `frequencies`：`{mode: estimated|empirical|fixed, value: [...], dimension: 4}`。氨基酸模型只接受 `mode: empirical`。`mode: empirical` 只在分区自身的 `from`/`to` 窗口内统计碱基频率（与 `<patterns>` 使用同一窗口），而不是在整个比对上统计；单分区分析时两者相同。窗口与 `<patterns>` 一致，因此分区只覆盖部分位点时模型与数据仍然对齐。非 ACGT 字符被忽略，四个频率归一化到和为 1。
 * `strict`：`clock_rate`；`ucln`：`ucld_mean`、`ucld_stdev`；`uce`：`exponential_mean`；`rlc`：`rlc_indicators`（>= 2）。
 * 树先验各带自己的参数（`birth_rate`、`population_size`、`growth_rate`、`t50`、`skyline_groups`……）；用了不属于当前先验的参数是错误。
@@ -106,7 +106,7 @@ calibrations:
 
 | 类型 | 参数 | 说明 |
 |---|---|---|
-| `lognormal` | `mean`、`stdev`、可选 `meanInRealSpace` | 即使在对数尺度上 `mean` 也必须**大于 0** |
+| `lognormal` | `mean`、`stdev`、可选 `meanInRealSpace` | `mean` 仅当 `meanInRealSpace: true`（实空间均值）时必须**大于 0**；对数空间均值可以为 0 或负数 |
 | `uniform` | `lower`、`upper` | |
 | `exponential` | `mean`（或 `rate`，按 `1/rate` 存储） | |
 | `gamma` | `shape`、`scale` | 别名 `alpha`/`beta` |
@@ -159,6 +159,8 @@ loggers:
 | 其他无约束参数 | lognormal（对数均值 1、对数标准差 1.25） | BeastXPy 回退值，刻意弱信息 |
 
 BEAUti 归因行已对照写 XML 模板的 1.10.4 代码路径核验。BeastXPy 约定行是有意选择，并非 BEAUti 默认；生成的 XML 注释与 Gate 2 会给出相同依据。回退值在真实分析中应替换。
+
+**正常与反常（proper / improper）默认先验。** 上表多数行是正常密度；唯一例外是 `oneOnX`（正比于 1/x 的密度），它是**反常**的：积分发散，后验之所以正常完全依赖似然与其余先验的约束。BeastXPy 把它用于分子钟速率、`ucld.mean`、`populationMean` 以及任何只有下界的参数，这是有意约定（BEAUti 的 `popSize` 模板同样如此），并不表示它“弱信息”。把提到 `oneOnX` 的 `AUTO_PRIOR` 消息当作需要用数据确认的模型假设，而不是验证结果；需要显式的正常先验时用 `parameter_priors` 覆盖。
 
 自动先验在每个环节都可见：
 

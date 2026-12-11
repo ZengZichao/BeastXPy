@@ -651,10 +651,14 @@ class CalibrationDiagnostics:
                 "LognormalParameterisation",
                 f"calibration {cal.name}",
                 (
-                    f"calibration '{cal.name}' does not set meanInRealSpace, so "
-                    f"BEAST interprets mean={params.get('mean')!r} and "
-                    f"stdev={params.get('stdev', params.get('S'))!r} in log space "
-                    f"(BEAST's default; BEAUti defaults to a real-space mean). "
+                    f"calibration '{cal.name}' does not set meanInRealSpace in the "
+                    f'YAML, so BeastXPy writes meanInRealSpace="false" and BEAST '
+                    f"reads mean={params.get('mean')!r} and "
+                    f"stdev={params.get('stdev', params.get('S'))!r} in log space. "
+                    f"(The YAML default is log space; BEAST's own XML attribute "
+                    f"default is the opposite - an omitted meanInRealSpace with "
+                    f"mean/stdev is a real-space mean, which is why the attribute "
+                    f"is written explicitly. BEAUti also defaults to a real-space mean.) "
                     f"With offset {offset:g} the actual prior median is "
                     f"{median:.4g} and the 95% interval is {interval_text}. "
                     f"Set parameters.meanInRealSpace: true if you intended "

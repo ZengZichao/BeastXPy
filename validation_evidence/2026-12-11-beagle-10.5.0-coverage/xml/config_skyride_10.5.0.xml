@@ -1,0 +1,235 @@
+<?xml version="1.0" standalone="yes"?>
+<beast>
+    <taxa id="taxa">
+        <taxon id="TaxA"/>
+        <taxon id="TaxB"/>
+        <taxon id="TaxC"/>
+        <taxon id="TaxD"/>
+        <taxon id="TaxE"/>
+    </taxa>
+    <alignment id="alignment1" dataType="nucleotide">
+        <sequence>
+            <taxon idref="TaxA"/>
+            ATGGCTTTAGCTGATCGTTTAGCGACGGCTGCATTAGATCGTTTTGCTGGTGCAGATCGTTTAGCG
+        </sequence>
+        <sequence>
+            <taxon idref="TaxB"/>
+            ATGGCTTTAGCTGATCGTTTAGCGACGGCTGCATTAGATCGTTTTGCTGGTGCAGATCGTTTAGCC
+        </sequence>
+        <sequence>
+            <taxon idref="TaxC"/>
+            ATGGCTCTAGCCGATCGTTTAGCGACGGCTGCATTAGATCGCTTTGCTGGTGCAGATCGTTTAGCG
+        </sequence>
+        <sequence>
+            <taxon idref="TaxD"/>
+            ATGGCTTTAGCTGATCGTTTAGCGACGGCTGCATTAGATCGTTTTGCCGGTGCAGATCGTTTAGCG
+        </sequence>
+        <sequence>
+            <taxon idref="TaxE"/>
+            ATGGCTTTAGCCGATCGTTTAGCGACGGCTGCATTAGATCGTTTTGCTGGTGCAGATCGTTTAGCC
+        </sequence>
+    </alignment>
+    <patterns id="patterns" from="1" to="66">
+        <alignment idref="alignment1"/>
+    </patterns>
+    <constantSize id="startingTree.constantSize" units="substitutions">
+        <populationSize>
+            <parameter id="startingTree.constantSize.popSize" value="1"/>
+        </populationSize>
+    </constantSize>
+    <coalescentTree id="startingTree">
+        <taxa idref="taxa"/>
+        <constantSize idref="startingTree.constantSize"/>
+    </coalescentTree>
+    <treeModel id="treeModel">
+        <coalescentTree idref="startingTree"/>
+        <rootHeight>
+            <parameter id="treeModel.rootHeight"/>
+        </rootHeight>
+        <nodeHeights internalNodes="true">
+            <parameter id="treeModel.internalNodeHeights"/>
+        </nodeHeights>
+        <nodeHeights internalNodes="true" rootNode="true">
+            <parameter id="treeModel.allInternalNodeHeights"/>
+        </nodeHeights>
+    </treeModel>
+    <gmrfSkyrideLikelihood id="skyride" timeAwareSmoothing="false" randomizeTree="false">
+        <populationSizes>
+            <parameter id="skyride.popSize" value="1.0 1.0 1.0 1.0" lower="-1000000" upper="1000000" dimension="4"/>
+        </populationSizes>
+        <groupSizes>
+            <parameter id="skyride.groupSize" dimension="4"/>
+        </groupSizes>
+        <precisionParameter>
+            <parameter id="skyride.precision" value="1" lower="0"/>
+        </precisionParameter>
+        <populationTree>
+            <treeModel idref="treeModel"/>
+        </populationTree>
+    </gmrfSkyrideLikelihood>
+    <HKYModel id="hky">
+        <frequencies>
+            <frequencyModel dataType="nucleotide">
+                <frequencies>
+                    <parameter id="frequencies" value="0.25 0.25 0.25 0.25" dimension="4"/>
+                </frequencies>
+            </frequencyModel>
+        </frequencies>
+        <kappa>
+            <parameter id="kappa" value="2" lower="0" upper="100"/>
+        </kappa>
+    </HKYModel>
+    <siteModel id="siteModel">
+        <substitutionModel>
+            <HKYModel idref="hky"/>
+        </substitutionModel>
+        <gammaShape gammaCategories="4">
+            <parameter id="siteModel.alpha" value="0.5" lower="0"/>
+        </gammaShape>
+    </siteModel>
+    <strictClockBranchRates id="branchRates">
+        <rate>
+            <parameter id="clock.rate" value="0.01" lower="0" upper="100"/>
+        </rate>
+    </strictClockBranchRates>
+    <treeLikelihood id="treeLikelihood">
+        <patterns idref="patterns"/>
+        <treeModel idref="treeModel"/>
+        <siteModel idref="siteModel"/>
+        <strictClockBranchRates idref="branchRates"/>
+    </treeLikelihood>
+    <operators id="operators">
+        <deltaExchange delta="0.01" weight="1">
+            <parameter idref="frequencies"/>
+        </deltaExchange>
+        <randomWalkOperator windowSize="1" weight="1">
+            <parameter idref="kappa"/>
+        </randomWalkOperator>
+        <scaleOperator scaleFactor="0.75" weight="1">
+            <parameter idref="siteModel.alpha"/>
+        </scaleOperator>
+        <randomWalkOperator windowSize="1" weight="1">
+            <parameter idref="clock.rate"/>
+        </randomWalkOperator>
+        <subtreeSlide weight="15" size="1.7" gaussian="true">
+            <treeModel idref="treeModel"/>
+        </subtreeSlide>
+        <narrowExchange weight="15">
+            <treeModel idref="treeModel"/>
+        </narrowExchange>
+        <wideExchange weight="3">
+            <treeModel idref="treeModel"/>
+        </wideExchange>
+        <wilsonBalding weight="3">
+            <treeModel idref="treeModel"/>
+        </wilsonBalding>
+        <scaleOperator scaleFactor="0.75" weight="3">
+            <parameter idref="treeModel.rootHeight"/>
+        </scaleOperator>
+        <uniformOperator weight="30">
+            <parameter idref="treeModel.internalNodeHeights"/>
+        </uniformOperator>
+        <upDownOperator scaleFactor="0.75" weight="3">
+            <up>
+                <parameter idref="clock.rate"/>
+            </up>
+            <down>
+                <parameter idref="treeModel.allInternalNodeHeights"/>
+            </down>
+        </upDownOperator>
+        <gmrfBlockUpdateOperator scaleFactor="2.0" weight="2">
+            <gmrfSkyrideLikelihood idref="skyride"/>
+        </gmrfBlockUpdateOperator>
+    </operators>
+    <mcmc id="mcmc" chainLength="200000" autoOptimize="true">
+        <posterior id="posterior">
+            <prior id="prior">
+                <!-- BXP auto prior (BeastXPy convention): parameter=frequencies; distribution=uniformPrior(lower=0, upper=1); override under parameter_priors -->
+                <uniformPrior lower="0" upper="1">
+                    <parameter idref="frequencies"/>
+                </uniformPrior>
+                <!-- BXP auto prior (BEAUti-1.10.4 convention): parameter=kappa; distribution=logNormalPrior(mean=1, stdev=1.25, offset=0.0, meanInRealSpace=false); override under parameter_priors -->
+                <logNormalPrior mean="1" stdev="1.25" offset="0.0" meanInRealSpace="false">
+                    <parameter idref="kappa"/>
+                </logNormalPrior>
+                <!-- BXP auto prior (BeastXPy convention): parameter=siteModel.alpha; distribution=logNormalPrior(mean=1, stdev=1.25, offset=0.0, meanInRealSpace=false); override under parameter_priors -->
+                <logNormalPrior mean="1" stdev="1.25" offset="0.0" meanInRealSpace="false">
+                    <parameter idref="siteModel.alpha"/>
+                </logNormalPrior>
+                <!-- BXP auto prior (BeastXPy convention): parameter=clock.rate; distribution=oneOnXPrior; override under parameter_priors -->
+                <oneOnXPrior>
+                    <parameter idref="clock.rate"/>
+                </oneOnXPrior>
+                <gammaPrior shape="0.001" scale="1000.0" offset="0.0">
+                    <parameter idref="skyride.precision"/>
+                </gammaPrior>
+                <gmrfSkyrideLikelihood idref="skyride"/>
+            </prior>
+            <likelihood id="likelihood">
+                <treeLikelihood idref="treeLikelihood"/>
+            </likelihood>
+        </posterior>
+        <operators idref="operators"/>
+        <log id="screenLog" logEvery="10000">
+            <column label="Posterior" dp="4" width="12">
+                <posterior idref="posterior"/>
+            </column>
+            <column label="Prior" dp="4" width="12">
+                <prior idref="prior"/>
+            </column>
+            <column label="Likelihood" dp="4" width="12">
+                <likelihood idref="likelihood"/>
+            </column>
+            <column label="rootHeight" sf="6" width="12">
+                <parameter idref="treeModel.rootHeight"/>
+            </column>
+            <column label="clock.rate" sf="6" width="12">
+                <parameter idref="clock.rate"/>
+            </column>
+            <column label="skyride.popSize" sf="6" width="12">
+                <parameter idref="skyride.popSize"/>
+            </column>
+            <column label="skyride.groupSize" sf="6" width="12">
+                <parameter idref="skyride.groupSize"/>
+            </column>
+            <column label="skyride.precision" sf="6" width="12">
+                <parameter idref="skyride.precision"/>
+            </column>
+            <column label="skyride" sf="6" width="12">
+                <gmrfSkyrideLikelihood idref="skyride"/>
+            </column>
+        </log>
+        <log id="fileLog" logEvery="1000" fileName="coverage_skyride.log" overwrite="false">
+            <posterior idref="posterior"/>
+            <prior idref="prior"/>
+            <likelihood idref="likelihood"/>
+            <parameter idref="treeModel.rootHeight"/>
+            <parameter idref="frequencies"/>
+            <parameter idref="kappa"/>
+            <parameter idref="siteModel.alpha"/>
+            <parameter idref="clock.rate"/>
+            <column label="skyride.popSize" sf="6" width="12">
+                <parameter idref="skyride.popSize"/>
+            </column>
+            <column label="skyride.groupSize" sf="6" width="12">
+                <parameter idref="skyride.groupSize"/>
+            </column>
+            <column label="skyride.precision" sf="6" width="12">
+                <parameter idref="skyride.precision"/>
+            </column>
+            <column label="skyride" sf="6" width="12">
+                <gmrfSkyrideLikelihood idref="skyride"/>
+            </column>
+        </log>
+        <logTree id="treeFileLog" logEvery="1000" nexusFormat="true" fileName="coverage_skyride.trees" sortTranslationTable="true">
+            <treeModel idref="treeModel"/>
+            <strictClockBranchRates idref="branchRates"/>
+            <posterior idref="posterior"/>
+        </logTree>
+    </mcmc>
+    <report>
+        <property name="timer">
+            <mcmc idref="mcmc"/>
+        </property>
+    </report>
+</beast>

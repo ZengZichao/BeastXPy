@@ -14,7 +14,7 @@
 ## 校验
 
 * Gate 3 证明官方解析器接受文档并能建立模型图，不证明分析在科学上站得住。
-* `parse` 与 `java-core` 模式使用 BeastXPy 自带的似然解析器（见[校验](validation.md)）。只有 `beagle` 模式使用原样官方解析器集合。
+* `parse` 与 `java-core` 模式使用 BeastXPy 自带的 `treeLikelihood` 解析器（见[校验](validation.md)）。`instantiate` 与 `beagle` 使用原样官方解析器集合；只有 `beagle` 要求原生 hmsbeagle 库，因此才能保证原生初始似然。
 * 校验覆盖清单中的两个 BEAST 版本，平台范围为 CI 矩阵所列平台。
 
 ## 被拒绝的分析

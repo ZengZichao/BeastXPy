@@ -1,0 +1,32 @@
+metadata:
+  analysis_name: simulated_e2e
+alignments:
+  - id: alignment1
+    file: simulated.fasta
+    data_type: nucleotide
+partitions:
+  - id: gene1
+    alignment_id: alignment1
+    site_model:
+      substitution_model:
+        type: jc69
+        frequencies: {mode: uniform}
+      gamma_categories: 4
+      gamma_shape: {value: 0.5, lower: 0.0, estimate: true}
+    clock_model:
+      type: strict
+      clock_rate: {value: 1.0, lower: 0.0, upper: 10.0, estimate: false}
+tree_prior:
+  type: yule
+  birth_rate: {value: 10.0, lower: 0.0, estimate: true}
+calibrations: []
+tip_dates:
+  A: 0.02
+mcmc:
+  chain_length: 500000
+loggers:
+  trace_log: {file_name: simulated.log, log_every: 1000}
+  tree_log: {file_name: simulated.trees, log_every: 1000}
+control:
+  beast_version: "10.5.0"
+  seed: 1

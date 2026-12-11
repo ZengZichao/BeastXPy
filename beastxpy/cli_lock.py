@@ -53,7 +53,16 @@ def register(sub: Any) -> None:
         "--seeds",
         default=None,
         metavar="1,2,3",
-        help="comma-separated seeds to record (default: the config's seed setting)",
+        help="comma-separated seeds to record (default: read <workdir>/<seed>/run_meta.json)",
+    )
+    p.add_argument(
+        "--workdir",
+        default=None,
+        metavar="DIR",
+        help=(
+            "workdir written by 'beastxpy run'; its run_meta.json files supply "
+            "the actual seeds and run identity"
+        ),
     )
     p.add_argument(
         "--beagle-lib",
@@ -125,7 +134,7 @@ def _summary(document: dict, output: str) -> List[str]:
     lines.append(
         f"  config {config.get('file_name')} sha256 {str(config.get('content_sha256'))[:16]}"
     )
-    lines.append(f"  seeds: {document.get('seeds')}")
+    lines.append(f"  seeds: {document.get('seeds')} (scope: {document.get('seed_scope')})")
     lines.append("  the lock records basenames and digests only; no paths or credentials")
     return [C.console_text(line) for line in lines]
 
@@ -137,6 +146,7 @@ def cmd_lock(args: argparse.Namespace) -> int:
         args.config,
         beast_version=args.beast_version,
         seeds=seeds,
+        workdir=args.workdir,
         beagle_dir=args.beagle_lib,
         beagle_threads=args.beagle_threads,
     )

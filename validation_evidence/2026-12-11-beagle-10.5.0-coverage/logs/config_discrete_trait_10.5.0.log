@@ -1,0 +1,126 @@
+# analysis: config_discrete_trait
+# version: 10.5.0
+# mode: beagle
+# status: executed-pass
+# exit_code: 0
+# beagle: native
+# beagle_version: 4.0.1 (PRE-RELEASE)
+# command: -Djava.library.path=/private/tmp/beagle-build/prefix/lib -Dfile.encoding=UTF-8 -cp beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar BeastXValidator validation_evidence/2026-12-11-beagle-10.5.0-coverage/xml/config_discrete_trait_10.5.0.xml --beagle --require-beagle
+
+## stdout
+BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official
+
+
+
+Loading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...
+
+
+BXP-VALIDATE|result|parse|pass|
+BXP-VALIDATE|result|instantiate|pass||initial_score=-269.1411626283464|actual_chain_length=40000
+BXP-VALIDATE|result|posterior|pass||initial_score=-269.1411626283464
+BXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0-coverage/xml/config_discrete_trait_10.5.0.xml|validated by BEAST v10.5.0 (beagle)
+
+
+## stderr
+12月 11, 2026 8:05:35 下午 dr.evoxml.TaxaParser parseXMLObject
+信息: 
+Taxon list 'taxa' created with 5 taxa.
+12月 11, 2026 8:05:35 下午 dr.evoxml.TaxaParser parseXMLObject
+信息:     most recent taxon date = null
+12月 11, 2026 8:05:35 下午 dr.evoxml.AlignmentParser parseXMLObject
+信息: 
+Read alignment: nuc
+  Sequences = 5
+      Sites = 66
+   Datatype = nucleotide
+12月 11, 2026 8:05:35 下午 dr.evoxml.SitePatternsParser parseXMLObject
+信息: 
+Site patterns 'patterns' created from positions 1-66 of alignment 'nuc'
+12月 11, 2026 8:05:35 下午 dr.evoxml.SitePatternsParser parseXMLObject
+信息:   compressed to unique site patterns
+12月 11, 2026 8:05:35 下午 dr.evoxml.SitePatternsParser parseXMLObject
+信息:   pattern count = 8
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject
+信息: 
+Creating the tree model, 'treeModel'
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject
+信息:              taxon count = 5
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject
+信息:              tree height = 1.148184357267116
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject
+信息:           min tip height = 0.0
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject
+信息:           max tip height = 0.0
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.speciation.YuleModelParser parseXMLObject
+信息: 
+Using Yule prior on tree
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject
+信息: 
+Creating state frequencies model 'frequencies': Initial frequencies = {0.16667, 0.20303, 0.29697, 0.33333}
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject
+信息: 
+Creating HKY substitution model. Initial kappa = 2.0
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject
+信息: 
+Creating site rate model.
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject
+信息: 
+Using strict molecular clock model.
+12月 11, 2026 8:05:35 下午 dr.evoxml.AttributePatternsParser parseXMLObject
+信息: Read attribute patterns, 'trait.pattern' for attribute, region
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject
+信息: 
+Creating state frequencies model 'trait.frequencies': Initial frequencies = {0.33333, 0.33333, 0.33333}
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.substmodel.GeneralSubstitutionModelParser parseXMLObject
+信息:   General Substitution Model (stateCount=3)
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.substmodel.GeneralSubstitutionModelParser parseXMLObject
+信息:   Using BSSVS General Substitution Model
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject
+信息: 
+Creating site rate model.
+12月 11, 2026 8:05:35 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject
+信息: 
+Using strict molecular clock model.
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息: 
+Using BEAGLE TreeLikelihood
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   Branch rate model used: strictClockBranchRates
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   Using BEAGLE resource 0: CPU (arm64)
+    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   Ignoring ambiguities in tree likelihood.
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   With 1 unique site patterns.
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息: 
+Using BEAGLE TreeLikelihood
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   Branch rate model used: strictClockBranchRates
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   Using BEAGLE resource 0: CPU (arm64)
+    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   Ignoring ambiguities in tree likelihood.
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   With 8 unique site patterns.
+12月 11, 2026 8:05:35 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)
+12月 11, 2026 8:05:35 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject
+信息: 
+Creating operator scheduler
+12月 11, 2026 8:05:35 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject
+信息: 
+Likelihood computation is using an auto sizing thread pool.
+12月 11, 2026 8:05:35 下午 dr.inferencexml.MCMCParser parseMCMC
+信息: 
+Creating the MCMC chain:
+  chain length = 40000
+  operator adaption = true
+  adaptation delayed for 400 steps
+WARNING: Likelihood component, branchRates, created but not used in the MCMC
+WARNING: Likelihood component, trait.model, created but not used in the MCMC
+WARNING: Likelihood component, trait.branchRates, created but not used in the MCMC

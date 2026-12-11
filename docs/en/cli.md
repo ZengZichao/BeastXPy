@@ -372,12 +372,12 @@ A table on stdout.
 
 ### `beastxpy lock`
 
-Write an environment lock: digests, config hash and seeds.
+Write an environment lock: digests, config hash and seeds. Without `--seeds`, the actual seeds are read from `--workdir/<seed>/run_meta.json`; if neither is available the lock records `seed_scope: unverified` and no seeds rather than inventing seed 1.
 
 **Synopsis**
 
 ```
-beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--seeds 1,2,3] [--beagle-lib DIR] [--beagle-threads N] [--json PATH] [-q]
+beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--seeds 1,2,3] [--workdir DIR] [--beagle-lib DIR] [--beagle-threads N] [--json PATH] [-q]
 ```
 
 **Arguments**
@@ -388,6 +388,7 @@ beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--s
 | `--output` | `PATH` | yes |
 | `--beast-version` | `{1.10.4,10.5.0}` | no |
 | `--seeds` | `1,2,3` | no |
+| `--workdir` | `DIR` | no |
 | `--beagle-lib` | `DIR` | no |
 | `--beagle-threads` | `N` | no |
 | `--json` | `PATH` | no |
@@ -396,7 +397,8 @@ beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--s
 **Example**
 
 ```
-beastxpy lock --config examples/config_basic.yaml --output beastxpy.lock
+# after `run --seeds 1,2 --workdir runs/demo`, let the lock read the real seeds:
+beastxpy lock --config examples/config_basic.yaml --output beastxpy.lock --workdir runs/demo
 ```
 
 **Output**
@@ -636,7 +638,7 @@ Run BEAST over a seed matrix; needs native BEAGLE. `--timeout` defaults to 86400
 **Synopsis**
 
 ```
-beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] [--beast-version {1.10.4,10.5.0}] [--timeout TIMEOUT] [--resume] [--rerun-successful] [--checkpoint-every CHECKPOINT_EVERY] [--java-only] [--no-data-check] [--force]
+beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] [--beast-version {1.10.4,10.5.0}] [--timeout TIMEOUT] [--resume] [--rerun-successful] [--checkpoint-every CHECKPOINT_EVERY] [--java-only] [--no-data-check] [--allow-custom-fragments] [--force]
 ```
 
 **Arguments**
@@ -654,6 +656,7 @@ beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] 
 | `--checkpoint-every` | `CHECKPOINT_EVERY` | no |
 | `--java-only` | `flag` | no |
 | `--no-data-check` | `flag` | no |
+| `--allow-custom-fragments` | `flag` | no (splices `custom_fragments` into the executed XML) |
 | `--force` | `flag` | no |
 
 **Example**
@@ -713,7 +716,7 @@ Annotate a tree log with clade support. Note: `--heights ca` (common-ancestor he
 **Synopsis**
 
 ```
-beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mean,ca}] [--burnin BURNIN] [--limit LIMIT] [--python-only] [--beast-version {1.10.4,10.5.0}]
+beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mean,ca}] [--burnin BURNIN] [--limit LIMIT] [--python-only] [--tip-dates FILE] [--heterochronous] [--beast-version {1.10.4,10.5.0}]
 ```
 
 **Arguments**
@@ -726,6 +729,8 @@ beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mea
 | `--burnin` | `BURNIN` | no |
 | `--limit` | `LIMIT` | no |
 | `--python-only` | `flag` | no |
+| `--tip-dates` | `FILE` | no |
+| `--heterochronous` | `flag` | no |
 | `--beast-version` | `{1.10.4,10.5.0}` | no |
 
 **Example**

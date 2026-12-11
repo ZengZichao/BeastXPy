@@ -74,6 +74,7 @@ __all__ = [
     "parse_spec",
     "provenance_record",
     "splice_document",
+    "splice_if_enabled",
     "validate_fragments",
 ]
 
@@ -1967,3 +1968,22 @@ def apply_fragments(xml_text: str, spec: Any) -> str:
     and the ``custom`` provenance record.
     """
     return str(splice_document(xml_text, spec)["xml"])
+
+
+def splice_if_enabled(
+    config: Any,
+    xml_text: str,
+    *,
+    cli_flag: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """Splice the configured fragments when the feature is active.
+
+    The single decision point used by both ``generate`` and ``run``: returns
+    ``None`` when fragments are off, otherwise the envelope from
+    :func:`splice_document` (``xml`` plus the report).  Keeping this here means
+    the two entry points cannot disagree about whether a fragment is applied.
+    """
+    if not fragments_enabled(config, cli_flag=cli_flag):
+        return None
+    spec = parse_spec(getattr(config, "custom_fragments", None), cli_flag=True)
+    return splice_document(xml_text, spec)

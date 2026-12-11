@@ -1,0 +1,239 @@
+
+                  BEAST v10.5.0, 2002-2025
+       Bayesian Evolutionary Analysis Sampling Trees
+                 Designed and developed by
+   Alexei J. Drummond, Andrew Rambaut and Marc A. Suchard
+                              
+               Department of Computer Science
+                   University of Auckland
+                  alexei@cs.auckland.ac.nz
+                              
+             Institute of Ecology and Evolution
+                  University of Edinburgh
+                     a.rambaut@ed.ac.uk
+                              
+              David Geffen School of Medicine
+           University of California, Los Angeles
+                     msuchard@ucla.edu
+                              
+                Downloads, Help & Resources:
+                  	http://beast.community
+                              
+Source code distributed under the GNU Lesser General Public License:
+          	http://github.com/beast-dev/beast-mcmc
+                              
+                     BEAST developers:
+	Alex Alekseyenko, Daniel Ayres, Guy Baele, Trevor Bedford, Filip Bielejec, Erik Bloomquist, 
+	Luiz Max Carvalho, Gabriela Cybis, Mandev Gill, Matthew Hall, Gabe Hassler, Joseph Heled, 
+	Sebastian Hoehna, Xiang Ji, Michael Karcher, Denise Kuehnert, Philippe Lemey, Wai Lok Sibon Li, 
+	Gerton Lunter, Andy Magee, Sidney Markowitz, JT McCrone, Volodymyr Minin, Julia Palacios, 
+	Michael Defoin Platel, Oliver Pybus, Yucai Shao, Max Tolkoff, Chieh-Hsi Wu, Walter Xie and Zhenyu Zhang
+                              
+                         Thanks to:
+    	Roald Forsberg, Beth Shapiro and Korbinian Strimmer
+
+Using BEAGLE library v4.0.1 (PRE-RELEASE) for accelerated, parallel likelihood evaluation
+2009-, BEAGLE Working Group - https://beagle-dev.github.io/
+Citation: Ayres et al (2019) Systematic Biology 68: 1052-1061 | doi:10.1093/sysbio/syz020
+
+
+Random number seed: 1
+
+
+
+Loading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...
+
+
+Parsing XML file: simulated_e2e.xml
+  File encoding: UTF8
+Looking for plugins in validation_evidence/2026-12-11-simulation-strict/runs/1/plugins
+
+Taxon list 'taxa' created with 4 taxa.
+    most recent taxon date = 0.02 years
+
+Read alignment: alignment1
+  Sequences = 4
+      Sites = 2000
+   Datatype = nucleotide
+
+Site patterns 'patterns' created from positions 1-2000 of alignment 'alignment1'
+  compressed to unique site patterns
+  pattern count = 96
+
+Creating the tree model, 'treeModel'
+             taxon count = 4
+             tree height = 0.2756609222382556
+          min tip height = 0.0
+          max tip height = 0.0
+
+Using Yule prior on tree
+
+Creating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}
+
+Creating HKY substitution model. Initial kappa = 1.0
+
+Creating site rate model: 
+  4 category discrete gamma with initial shape = 0.5
+  using equal weight discretization of gamma distribution
+
+Using strict molecular clock model.
+
+Using BEAGLE TreeLikelihood
+  Branch rate model used: strictClockBranchRates
+  Using BEAGLE resource 0: CPU (arm64)
+    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL
+  Ignoring ambiguities in tree likelihood.
+  With 96 unique site patterns.
+  Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)
+
+Creating operator scheduler
+
+Likelihood computation is using an auto sizing thread pool.
+
+Creating the MCMC chain:
+  chain length = 500000
+  operator adaption = true
+  adaptation delayed for 5000 steps
+
+Citations for this analysis: 
+
+FRAMEWORK
+BEAST primary citation:
+	Baele G, Ji X, Hassler GW, McCrone JT, Shao Y, Zhang Z, Holbrook AJ, Lemey P, Drummond AJ, Rambaut A, Suchard MA (2025) BEAST X for Bayesian phylogenetic, phylogeographic and phylodynamic inference. Nature Methods. . DOI:10.1038/s41592-025-02751-x
+
+HIGH-PERFORMANCE COMPUTING
+BEAGLE citation:
+	Ayres DL, Cummings MP, Baele G, Darling AE, Lewis PO, Swofford DL, Huelsenbeck JP, Lemey P, Rambaut A, Suchard MA (2019) BEAGLE 3: Improved performance, scaling and usability for a high-performance computing library for statistical phylogenetics. Systematic Biology. 68, 1052-1061
+
+TREE DENSITY MODELS
+Gernhard 2008 Birth Death Tree Model:
+	Gernhard T (2008) The conditioned reconstructed process. Journal of Theoretical Biology. 253, 769-778. DOI:10.1016/j.jtbi.2008.04.005
+
+SUBSTITUTION MODELS
+HKY nucleotide substitution model:
+	Hasegawa M, Kishino H, Yano T (1985) Dating the human-ape splitting by a molecular clock of mitochondrial DNA. Journal of Molecular Evolution. 22, 160-174
+Discrete gamma-distributed rate heterogeneity model:
+	Yang Z (1994) Maximum likelihood phylogenetic estimation from DNA sequences with variable rates over sites: approximate methods. J. Mol. Evol.. 39, 306-314
+
+
+# BEAST v10.5.0
+# Generated Fri Dec 11 22:38:21 CST 2026 [seed=1]
+# -seed 1 -overwrite -prefix seed_1_ validation_evidence/2026-12-11-simulation-strict/runs/1/simulated_e2e.xml
+state	Posterior   	Prior       	Likelihood  	rootHeight  
+0	-6334.0440  	-5.2705     	-6328.7734  	0.27566     	-
+5000	-5390.3691  	-2.5215     	-5387.8475  	0.10033     	-
+10000	-5393.0303  	-6.7366     	-5386.2937  	9.8255E-2   	-
+15000	-5390.6693  	-4.2433     	-5386.4260  	9.49044E-2  	0.13 minutes/million states
+20000	-5390.7202  	-3.4215     	-5387.2987  	9.85324E-2  	0.12 minutes/million states
+25000	-5396.3368  	-7.6586     	-5388.6782  	9.60291E-2  	0.11 minutes/million states
+30000	-5392.0775  	-2.5189     	-5389.5586  	9.90579E-2  	0.1 minutes/million states
+35000	-5393.0033  	-5.6928     	-5387.3105  	0.10007     	0.1 minutes/million states
+40000	-5392.4011  	-6.2130     	-5386.1882  	9.7056E-2   	5.85 seconds/million states
+45000	-5396.0093  	-6.3731     	-5389.6362  	0.10366     	5.69 seconds/million states
+50000	-5391.1041  	-3.3297     	-5387.7744  	9.24723E-2  	5.62 seconds/million states
+55000	-5390.7219  	-1.8241     	-5388.8977  	9.87564E-2  	5.51 seconds/million states
+60000	-5390.3497  	-3.5428     	-5386.8069  	9.35905E-2  	5.4 seconds/million states
+65000	-5390.0058  	-2.8328     	-5387.1730  	9.52841E-2  	5.38 seconds/million states
+70000	-5389.9698  	-3.7777     	-5386.1921  	9.55461E-2  	5.3 seconds/million states
+75000	-5390.7012  	-2.7438     	-5387.9573  	9.30101E-2  	5.24 seconds/million states
+80000	-5392.0735  	-3.1601     	-5388.9134  	0.10217     	5.17 seconds/million states
+85000	-5391.5300  	-2.7669     	-5388.7631  	9.84771E-2  	5.11 seconds/million states
+90000	-5394.4729  	-5.9772     	-5388.4958  	9.80331E-2  	5.06 seconds/million states
+95000	-5389.6915  	-2.7708     	-5386.9207  	9.92616E-2  	5 seconds/million states
+100000	-5392.4184  	-5.0341     	-5387.3843  	0.10208     	4.96 seconds/million states
+105000	-5390.5537  	-3.7717     	-5386.7820  	9.95815E-2  	4.91 seconds/million states
+110000	-5391.0826  	-4.8970     	-5386.1856  	9.49237E-2  	4.87 seconds/million states
+115000	-5390.9725  	-3.1707     	-5387.8018  	9.7238E-2   	4.85 seconds/million states
+120000	-5389.9315  	-3.2870     	-5386.6444  	8.95805E-2  	4.82 seconds/million states
+125000	-5389.1062  	-2.4790     	-5386.6272  	9.78809E-2  	4.78 seconds/million states
+130000	-5391.3479  	-1.9446     	-5389.4033  	0.10290     	4.77 seconds/million states
+135000	-5390.6195  	-4.1480     	-5386.4715  	9.67886E-2  	4.74 seconds/million states
+140000	-5392.5648  	-4.4930     	-5388.0717  	0.10366     	4.71 seconds/million states
+145000	-5394.7016  	-5.8296     	-5388.8720  	0.10344     	4.69 seconds/million states
+150000	-5389.9187  	-3.4343     	-5386.4845  	9.27329E-2  	4.67 seconds/million states
+155000	-5393.6396  	-2.4854     	-5391.1542  	9.04711E-2  	4.65 seconds/million states
+160000	-5390.8305  	-3.1654     	-5387.6652  	9.41436E-2  	4.62 seconds/million states
+165000	-5389.0774  	-2.0233     	-5387.0541  	9.3358E-2   	4.61 seconds/million states
+170000	-5390.1262  	-3.0163     	-5387.1099  	8.85337E-2  	4.59 seconds/million states
+175000	-5394.0086  	-3.7514     	-5390.2572  	9.09923E-2  	4.57 seconds/million states
+180000	-5395.7338  	-8.6705     	-5387.0633  	9.98105E-2  	4.56 seconds/million states
+185000	-5392.8879  	-3.3568     	-5389.5311  	9.77413E-2  	4.55 seconds/million states
+190000	-5389.5467  	-1.7838     	-5387.7630  	9.38E-2     	4.53 seconds/million states
+195000	-5389.1112  	-1.9661     	-5387.1451  	9.61227E-2  	4.52 seconds/million states
+200000	-5389.9051  	-3.5572     	-5386.3480  	9.38112E-2  	4.5 seconds/million states
+205000	-5394.4905  	-8.4536     	-5386.0368  	9.67631E-2  	4.49 seconds/million states
+210000	-5389.9960  	-3.5966     	-5386.3994  	9.63502E-2  	4.48 seconds/million states
+215000	-5392.1988  	-2.6698     	-5389.5290  	9.02479E-2  	4.47 seconds/million states
+220000	-5389.6471  	-3.0953     	-5386.5518  	9.39738E-2  	4.45 seconds/million states
+225000	-5391.6215  	-3.0258     	-5388.5958  	0.10055     	4.44 seconds/million states
+230000	-5391.1435  	-4.4449     	-5386.6986  	9.74933E-2  	4.43 seconds/million states
+235000	-5390.0561  	-3.5950     	-5386.4612  	9.34919E-2  	4.42 seconds/million states
+240000	-5392.0629  	-4.1319     	-5387.9310  	0.10278     	4.41 seconds/million states
+245000	-5391.5154  	-3.5823     	-5387.9332  	0.10093     	4.4 seconds/million states
+250000	-5393.3784  	-4.2058     	-5389.1726  	8.51016E-2  	4.39 seconds/million states
+255000	-5392.1157  	-4.9503     	-5387.1654  	8.75143E-2  	4.38 seconds/million states
+260000	-5390.7574  	-3.0767     	-5387.6807  	9.41267E-2  	4.37 seconds/million states
+265000	-5390.3841  	-1.6164     	-5388.7678  	9.32259E-2  	4.36 seconds/million states
+270000	-5392.5397  	-5.6745     	-5386.8652  	9.54256E-2  	4.35 seconds/million states
+275000	-5391.7021  	-4.5856     	-5387.1165  	9.64309E-2  	4.34 seconds/million states
+280000	-5394.5071  	-5.0882     	-5389.4188  	9.42952E-2  	4.33 seconds/million states
+285000	-5391.3584  	-4.6293     	-5386.7291  	9.95849E-2  	4.33 seconds/million states
+290000	-5391.5423  	-2.6768     	-5388.8655  	8.62261E-2  	4.32 seconds/million states
+295000	-5390.2354  	-4.0296     	-5386.2058  	9.70744E-2  	4.32 seconds/million states
+300000	-5392.7924  	-2.4026     	-5390.3898  	9.19491E-2  	4.31 seconds/million states
+305000	-5398.5353  	-2.3142     	-5396.2211  	9.93886E-2  	4.3 seconds/million states
+310000	-5393.7922  	-2.4816     	-5391.3105  	0.10147     	4.29 seconds/million states
+315000	-5390.5898  	-1.9842     	-5388.6057  	8.96243E-2  	4.29 seconds/million states
+320000	-5392.1299  	-3.4381     	-5388.6918  	0.10133     	4.28 seconds/million states
+325000	-5390.9223  	-4.3258     	-5386.5965  	9.6212E-2   	4.27 seconds/million states
+330000	-5389.7112  	-2.4916     	-5387.2196  	9.32946E-2  	4.27 seconds/million states
+335000	-5394.1522  	-4.7428     	-5389.4094  	9.7213E-2   	4.26 seconds/million states
+340000	-5389.9542  	-1.7652     	-5388.1890  	9.07089E-2  	4.26 seconds/million states
+345000	-5392.1157  	-2.8585     	-5389.2572  	8.78104E-2  	4.25 seconds/million states
+350000	-5390.5719  	-4.7613     	-5385.8107  	9.45013E-2  	4.25 seconds/million states
+355000	-5392.9201  	-5.6298     	-5387.2903  	9.95265E-2  	4.25 seconds/million states
+360000	-5394.7765  	-1.7565     	-5393.0200  	0.10767     	4.24 seconds/million states
+365000	-5396.0595  	-9.8625     	-5386.1970  	9.68965E-2  	4.24 seconds/million states
+370000	-5391.4738  	-2.4426     	-5389.0312  	9.97288E-2  	4.23 seconds/million states
+375000	-5390.4159  	-1.5249     	-5388.8910  	9.675E-2    	4.23 seconds/million states
+380000	-5397.5090  	-10.3846    	-5387.1244  	0.10082     	4.22 seconds/million states
+385000	-5392.0452  	-4.8534     	-5387.1918  	9.80123E-2  	4.22 seconds/million states
+390000	-5395.0152  	-3.2431     	-5391.7721  	0.10109     	4.21 seconds/million states
+395000	-5390.9562  	-2.9341     	-5388.0221  	9.75981E-2  	4.21 seconds/million states
+400000	-5392.8306  	-5.8958     	-5386.9348  	9.03578E-2  	4.21 seconds/million states
+405000	-5391.0459  	-4.6709     	-5386.3750  	9.66059E-2  	4.2 seconds/million states
+410000	-5389.6420  	-1.7854     	-5387.8566  	9.314E-2    	4.2 seconds/million states
+415000	-5394.1036  	-7.2842     	-5386.8194  	9.725E-2    	4.2 seconds/million states
+420000	-5389.3147  	-1.7003     	-5387.6143  	9.26003E-2  	4.19 seconds/million states
+425000	-5389.6880  	-3.1640     	-5386.5240  	9.56901E-2  	4.19 seconds/million states
+430000	-5390.4028  	-2.3743     	-5388.0285  	9.11046E-2  	4.18 seconds/million states
+435000	-5391.2420  	-4.6563     	-5386.5857  	9.14489E-2  	4.18 seconds/million states
+440000	-5390.3078  	-2.5600     	-5387.7478  	0.10109     	4.18 seconds/million states
+445000	-5391.5947  	-2.6844     	-5388.9104  	9.09075E-2  	4.17 seconds/million states
+450000	-5391.6130  	-3.4282     	-5388.1848  	9.26693E-2  	4.17 seconds/million states
+455000	-5390.9070  	-3.3122     	-5387.5948  	8.83138E-2  	4.17 seconds/million states
+460000	-5390.0676  	-3.6924     	-5386.3752  	9.83955E-2  	4.17 seconds/million states
+465000	-5390.9599  	-3.3449     	-5387.6150  	9.79566E-2  	4.16 seconds/million states
+470000	-5393.2211  	-4.8332     	-5388.3879  	9.41723E-2  	4.16 seconds/million states
+475000	-5390.0818  	-3.8180     	-5386.2638  	9.63227E-2  	4.16 seconds/million states
+480000	-5393.0505  	-7.0449     	-5386.0056  	9.67912E-2  	4.15 seconds/million states
+485000	-5390.1391  	-3.6131     	-5386.5260  	9.50289E-2  	4.15 seconds/million states
+490000	-5394.8019  	-7.9382     	-5386.8637  	9.25137E-2  	4.15 seconds/million states
+495000	-5390.8881  	-3.2379     	-5387.6501  	9.30362E-2  	4.15 seconds/million states
+500000	-5392.1246  	-3.3803     	-5388.7444  	9.8885E-2   	4.06 seconds/million states
+
+Operator analysis
+Operator                                          Tuning   Count      Time     Time/Op  Pr(accept) Smoothed_Pr(accept)
+scale(yule.birthRate)                             0.13    6659       4        0.0      0.2304      0.22        
+scale(siteModel.alpha)                            0.156   6597       36       0.01     0.2387      0.23        
+subtreeSlide(treeModel)                           0.017   100294     383      0.0      0.2328      0.19        
+Narrow Exchange(treeModel)                                100307     173      0.0      0.0         0.0         
+Wide Exchange(treeModel)                                  20170      42       0.0      0.0         0.0         
+wilsonBalding(treeModel)                                  20034      22       0.0      0.0         0.0         
+scale(treeModel.rootHeight)                       0.501   20108      78       0.0      0.2359      0.25        
+uniform(nodeHeights(treeModel))                           200846     882      0.0      0.113       0.07        
+up:down:nodeHeights(treeModel)                    0.768   19985      105      0.01     0.2312      0.26        
+
+2.074 seconds
+
+WARNING: Likelihood component, branchRates, created but not used in the MCMC

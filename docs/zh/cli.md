@@ -372,12 +372,12 @@ beastxpy list-models
 
 ### `beastxpy lock`
 
-写出环境锁：摘要、配置哈希与种子。
+写出环境锁：摘要、配置哈希与种子。未给 `--seeds` 时从 `--workdir/<seed>/run_meta.json` 读取真实种子；两者都没有时锁记录 `seed_scope: unverified` 且不写种子，不虚构 seed 1。
 
 **用法**
 
 ```
-beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--seeds 1,2,3] [--beagle-lib DIR] [--beagle-threads N] [--json PATH] [-q]
+beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--seeds 1,2,3] [--workdir DIR] [--beagle-lib DIR] [--beagle-threads N] [--json PATH] [-q]
 ```
 
 **参数**
@@ -388,6 +388,7 @@ beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--s
 | `--output` | `PATH` | 是 |
 | `--beast-version` | `{1.10.4,10.5.0}` | 否 |
 | `--seeds` | `1,2,3` | 否 |
+| `--workdir` | `DIR` | 否 |
 | `--beagle-lib` | `DIR` | 否 |
 | `--beagle-threads` | `N` | 否 |
 | `--json` | `PATH` | 否 |
@@ -396,7 +397,8 @@ beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--s
 **示例**
 
 ```
-beastxpy lock --config examples/config_basic.yaml --output beastxpy.lock
+# after `run --seeds 1,2 --workdir runs/demo`, let the lock read the real seeds:
+beastxpy lock --config examples/config_basic.yaml --output beastxpy.lock --workdir runs/demo
 ```
 
 **输出**
@@ -636,7 +638,7 @@ beastxpy reproduce --lock beastxpy.lock --check --config examples/config_basic.y
 **用法**
 
 ```
-beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] [--beast-version {1.10.4,10.5.0}] [--timeout TIMEOUT] [--resume] [--rerun-successful] [--checkpoint-every CHECKPOINT_EVERY] [--java-only] [--no-data-check] [--force]
+beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] [--beast-version {1.10.4,10.5.0}] [--timeout TIMEOUT] [--resume] [--rerun-successful] [--checkpoint-every CHECKPOINT_EVERY] [--java-only] [--no-data-check] [--allow-custom-fragments] [--force]
 ```
 
 **参数**
@@ -654,6 +656,7 @@ beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] 
 | `--checkpoint-every` | `CHECKPOINT_EVERY` | 否 |
 | `--java-only` | `flag` | 否 |
 | `--no-data-check` | `flag` | 否 |
+| `--allow-custom-fragments` | `flag` | 否（把 `custom_fragments` 拼进实际执行的 XML） |
 | `--force` | `flag` | 否 |
 
 **示例**
@@ -713,7 +716,7 @@ beastxpy trace --log runs/demo/1/seed_1_trace.log
 **用法**
 
 ```
-beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mean,ca}] [--burnin BURNIN] [--limit LIMIT] [--python-only] [--beast-version {1.10.4,10.5.0}]
+beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mean,ca}] [--burnin BURNIN] [--limit LIMIT] [--python-only] [--tip-dates FILE] [--heterochronous] [--beast-version {1.10.4,10.5.0}]
 ```
 
 **参数**
@@ -726,6 +729,8 @@ beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mea
 | `--burnin` | `BURNIN` | 否 |
 | `--limit` | `LIMIT` | 否 |
 | `--python-only` | `flag` | 否 |
+| `--tip-dates` | `FILE` | 否 |
+| `--heterochronous` | `flag` | 否 |
 | `--beast-version` | `{1.10.4,10.5.0}` | 否 |
 
 **示例**

@@ -425,11 +425,45 @@ class ModelAssembler:
         from .coverage import apply_coverage
 
         try:
-            return apply_coverage(root, self.config, self)
+            extended = apply_coverage(root, self.config, self)
         except Exception as exc:  # noqa: BLE001 - surface plugin failures clearly
             raise ModelAssemblyError(
                 f"analysis coverage extension failed: {type(exc).__name__}: {exc}"
             ) from exc
+        # Coverage plugins add, remove and rename objects after the assembly
+        # invariants ran; check the final document again so a plugin cannot
+        # leave a dangling idref or a duplicate id behind.
+        self._check_final_document(extended)
+        return extended
+
+    def _check_final_document(self, root: StrTree) -> None:
+        """Re-check ids, references and parameter invariants after coverage."""
+        issues = list(self.params.check_invariants())
+        seen: set = set()
+        duplicates: set = set()
+
+        def walk(node: StrTree) -> None:
+            attrib = node.get("attrib") or {}
+            node_id = attrib.get("id")
+            if node_id:
+                if node_id in seen:
+                    duplicates.add(node_id)
+                seen.add(node_id)
+            idref = attrib.get("idref")
+            if idref and idref not in seen:
+                issues.append(
+                    f"final document has a forward or dangling reference: "
+                    f"<{node.get('tag')} idref={idref!r}> points to an id that "
+                    "is not defined earlier in document order"
+                )
+            for child in node.get("children") or []:
+                walk(child)
+
+        walk(root)
+        if duplicates:
+            issues.append("final document has duplicate id(s): " + ", ".join(sorted(duplicates)))
+        if issues:
+            raise ModelAssemblyError("; ".join(issues))
 
     # ------------------------------------------------------------------
     # Data preparation

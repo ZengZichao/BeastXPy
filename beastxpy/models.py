@@ -889,6 +889,7 @@ class BEASTConfig:
                                 "ucld_mean": _param_repr(p.clock_model.ucld_mean),
                                 "ucld_stdev": _param_repr(p.clock_model.ucld_stdev),
                                 "exponential_mean": _param_repr(p.clock_model.exponential_mean),
+                                "rlc_indicators": p.clock_model.rlc_indicators,
                             },
                         }
                         for p in self.partitions
@@ -928,6 +929,9 @@ class BEASTConfig:
                         "newick": self.control.newick,
                     },
                     "diagnostics": self.diagnostics,
+                    "tip_dates": self.tip_dates,
+                    "analysis": self.analysis,
+                    "custom_fragments": self.custom_fragments,
                 },
                 default=_default,
                 sort_keys=True,

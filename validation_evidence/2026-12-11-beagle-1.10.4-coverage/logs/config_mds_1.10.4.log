@@ -1,0 +1,32 @@
+# analysis: config_mds
+# version: 1.10.4
+# mode: beagle
+# status: executed-pass
+# exit_code: 0
+# beagle: native
+# beagle_version: 3.1.2
+# command: -Djava.library.path=/private/tmp/beagle312/prefix/lib -Dfile.encoding=UTF-8 -cp beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar BeastXValidator validation_evidence/2026-12-11-beagle-1.10.4-coverage/xml/config_mds_1.10.4.xml --beagle --require-beagle
+
+## stdout
+BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official
+
+
+Loading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...
+BXP-VALIDATE|result|parse|pass|
+BXP-VALIDATE|result|instantiate|pass||initial_score=-34.72308195890445|actual_chain_length=20000
+BXP-VALIDATE|result|posterior|pass||initial_score=-34.72308195890445
+BXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-1.10.4-coverage/xml/config_mds_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)
+
+
+## stderr
+Computer mode found: 0 vs. null
+Initializing with flags: 0
+12月 11, 2026 8:25:21 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject
+信息: 
+Likelihood computation is using an auto sizing thread pool.
+12月 11, 2026 8:25:21 下午 dr.inferencexml.MCMCParser parseMCMC
+信息: 
+Creating the MCMC chain:
+  chain length = 20000
+  operator adaption = true
+  adaptation delayed for 200 steps

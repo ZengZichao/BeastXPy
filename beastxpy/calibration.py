@@ -583,10 +583,18 @@ def calibration_start_age(cal: CalibrationPoint) -> float:
         return max(lower + (upper - lower) / 2.0, 0.01)
     if kind == "lognormal":
         mean = as_float("mean", 1.0)
-        if offset > 0.0:
-            # stay strictly above the offset (the support's lower bound)
-            return max(offset * 1.05, offset + max(mean, 0.5))
-        return max(mean, 0.5)
+        mrs = params.get("meanInRealSpace", False)
+        if isinstance(mrs, str):
+            mrs = mrs.lower() == "true"
+        # mean is a log-space location unless meanInRealSpace is true; the
+        # prior median is exp(mu), not mu.
+        try:
+            center = mean if mrs else math.exp(mean)
+        except OverflowError:
+            center = float("inf")
+        if not math.isfinite(center) or center <= 0.0:
+            center = max(abs(mean), 1.0)
+        return max(offset + center, 0.01)
     if kind == "normal":
         return max(as_float("mean", 0.0), 0.01)
     if kind == "exponential":

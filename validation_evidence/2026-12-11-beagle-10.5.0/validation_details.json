@@ -1,0 +1,1458 @@
+[
+ {
+  "example": "config_aa_jtt",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_aa_jtt_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-1738.4930108195795",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-1738.4930108195795"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 10 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Hominidae' created with 3 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 10",
+    "      Sites = 234",
+    "   Datatype = amino acid",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-234 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-1738.4930108195795|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-1738.4930108195795\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_aa_jtt_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 10 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Hominidae' created with 3 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 10\n      Sites = 234\n   Datatype = amino acid\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-234 of alignment 'alignment1'\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 86\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 10\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 18.604195919882\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.speciation.YuleModelParser parseXMLObject\n信息: \nUsing Yule prior on tree\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n  initial proportion of invariant sites = 0.1\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\n信息: \nUsing strict molecular clock model.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: strictClockBranchRates\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 86 unique site patterns.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:20 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:20 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:20 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_aa_wag",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_aa_wag_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-1766.8789105838746",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-1766.8789105838746"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 10 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Hominidae' created with 3 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Catarrhini' created with 6 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 10",
+    "      Sites = 234"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-1766.8789105838746|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-1766.8789105838746\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_aa_wag_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 10 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Hominidae' created with 3 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Catarrhini' created with 6 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 10\n      Sites = 234\n   Datatype = amino acid\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-234 of alignment 'alignment1'\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 86\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 10\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\n信息: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息: \nUsing discretized relaxed clock model.\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   over sampling = 1\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   parametric model = logNormalDistributionModel\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:    rate categories = 18\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 86 unique site patterns.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:20 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:20 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:20 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_advanced",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_advanced_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-9583.267723645236",
+     "actual_chain_length": "2000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-9583.267723645236"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Catarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Hominoidea' created with 5 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Homininae' created with 3 taxa.",
+    "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-9583.267723645236|actual_chain_length=2000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-9583.267723645236\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_advanced_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Catarrhini' created with 9 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Hominoidea' created with 5 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Homininae' created with 3 taxa.\n12月 11, 2026 8:05:20 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:20 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns.gene1' created from positions 1-449 of alignment 'alignment1'\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 227\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns.gene2' created from positions 450-898 of alignment 'alignment1'\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:20 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 231\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\n信息: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n  initial proportion of invariant sites = 0.1\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'gene2..frequencies': Initial frequencies = {0.35106, 0.27062, 0.1062, 0.27212}\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 2.0\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息: \nUsing discretized relaxed clock model.\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   over sampling = 1\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   parametric model = logNormalDistributionModel\n12月 11, 2026 8:05:20 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:    rate categories = 22\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 227 unique site patterns.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 231 unique site patterns.\n12月 11, 2026 8:05:20 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:20 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:20 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:20 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 2000000\n  operator adaption = true\n  adaptation delayed for 20000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_basic",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_basic_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11370.036426434166",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11370.036426434166"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'CrownCatarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-11370.036426434166|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-11370.036426434166\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_basic_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'CrownCatarrhini' created with 9 taxa.\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:21 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 23.854195919882\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.speciation.YuleModelParser parseXMLObject\n信息: \nUsing Yule prior on tree\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 2.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\n信息: \nUsing strict molecular clock model.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: strictClockBranchRates\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:21 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:21 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:21 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_calibrated_yule",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_calibrated_yule_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-8236.31460047044",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-8236.31460047044"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Catarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Hominoidea' created with 5 taxa.",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Homininae' created with 3 taxa.",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-8236.31460047044|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-8236.31460047044\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_calibrated_yule_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Catarrhini' created with 9 taxa.\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Hominoidea' created with 5 taxa.\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Homininae' created with 3 taxa.\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:21 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.speciation.YuleModelParser parseXMLObject\n信息: \nUsing Yule prior on tree\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 2.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\n信息: \nUsing strict molecular clock model.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: strictClockBranchRates\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:21 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:21 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:21 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_coalescent_exponential",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_coalescent_exponential_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11490.292425495714",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11490.292425495714"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'CrownCatarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-11490.292425495714|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-11490.292425495714\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_coalescent_exponential_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'CrownCatarrhini' created with 9 taxa.\n12月 11, 2026 8:05:21 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:21 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:21 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 2.0\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:21 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\n信息: \nUsing strict molecular clock model.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: strictClockBranchRates\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:21 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:21 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:21 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:21 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_ebsp",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_ebsp_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12370.307464700138",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12370.307464700138"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'CrownCatarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-12370.307464700138|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-12370.307464700138\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_ebsp_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'CrownCatarrhini' created with 9 taxa.\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:22 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.coalescent.VariableDemographicModelParser parseXMLObject\n信息: Variable demographic: linear control points\nINFO: resetting length of parameter demographic.popSize(size 10) in variable demographic model to 12\nINFO: resetting length of parameter demographic.indicators in variable demographic model to 11\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 2.0\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\n信息: \nUsing strict molecular clock model.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: strictClockBranchRates\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:22 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:22 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:22 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_multi_partition",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_multi_partition_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-13320.175329266409",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-13320.175329266409"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Catarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Homininae' created with 3 taxa.",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-13320.175329266409|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-13320.175329266409\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_multi_partition_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Catarrhini' created with 9 taxa.\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Homininae' created with 3 taxa.\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:22 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns.gene1' created from positions 1-449 of alignment 'alignment1'\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 227\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns.gene2' created from positions 450-898 of alignment 'alignment1'\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 231\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\n信息: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 2.0\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'gene2..frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息: \nUsing discretized relaxed clock model.\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   over sampling = 1\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   parametric model = logNormalDistributionModel\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:    rate categories = 22\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 227 unique site patterns.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 231 unique site patterns.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:22 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:22 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:22 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_relaxed_clock",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_relaxed_clock_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-13458.41287192172",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-13458.41287192172"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Catarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Homininae' created with 3 taxa.",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:22 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-13458.41287192172|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-13458.41287192172\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_relaxed_clock_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Catarrhini' created with 9 taxa.\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Homininae' created with 3 taxa.\n12月 11, 2026 8:05:22 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:22 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:22 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\n信息: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息: \nUsing discretized relaxed clock model.\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   over sampling = 1\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   parametric model = logNormalDistributionModel\n12月 11, 2026 8:05:22 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:    rate categories = 22\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:22 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:22 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:22 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:22 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_relaxed_exponential",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_relaxed_exponential_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-9245.855932710352",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-9245.855932710352"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Catarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Homininae' created with 3 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-9245.855932710352|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-9245.855932710352\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_relaxed_exponential_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Catarrhini' created with 9 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Homininae' created with 3 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.speciation.YuleModelParser parseXMLObject\n信息: \nUsing Yule prior on tree\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息: \nUsing discretized relaxed clock model.\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   over sampling = 1\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   parametric model = exponentialDistributionModel\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:    rate categories = 22\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:23 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:23 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:23 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_rlc",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_rlc_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11346.249914642352",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11346.249914642352"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'CrownCatarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-11346.249914642352|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-11346.249914642352\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_rlc_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'CrownCatarrhini' created with 9 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.speciation.YuleModelParser parseXMLObject\n信息: \nUsing Yule prior on tree\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 2.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.RandomLocalClockModelParser parseXMLObject\n信息: \nUsing random local clock (RLC) model.\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.RandomLocalClockModelParser parseXMLObject\n信息:   rates at change points are parameterized to be independent of parent rates.\n12月 11, 2026 8:05:23 下午 dr.evomodel.branchratemodel.RandomLocalClockModel <init>\n信息:   indicator parameter name is 'rlc.indicators' with threshold = NaN\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: randomLocalClockModel\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:23 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:23 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:23 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_skyline",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_skyline_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12081.05414410099",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12081.05414410099"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'CrownCatarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-12081.05414410099|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-12081.05414410099\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_skyline_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'CrownCatarrhini' created with 9 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.coalescent.BayesianSkylineLikelihoodParser parseXMLObject\n信息: Bayesian skyline plot: 5 stepwise control points\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.substmodel.TN93Parser parseXMLObject\n信息: \nCreating TN93 substitution model. Initial kappa = 2.0,3.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\n信息: \nUsing strict molecular clock model.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: strictClockBranchRates\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:23 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:23 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:23 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_subst_gtr",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_subst_gtr_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12851.120637315122",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12851.120637315122"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Catarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'Homininae' created with 3 taxa.",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:23 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-12851.120637315122|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-12851.120637315122\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_subst_gtr_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Catarrhini' created with 9 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'Homininae' created with 3 taxa.\n12月 11, 2026 8:05:23 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:23 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:23 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\n信息: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息: \nUsing discretized relaxed clock model.\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   over sampling = 1\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   parametric model = logNormalDistributionModel\n12月 11, 2026 8:05:23 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:    rate categories = 22\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:23 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:23 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:23 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:23 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_subst_jc69",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_subst_jc69_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-14626.019101368933",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-14626.019101368933"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'CrownPrimates' created with 12 taxa.",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-14626.019101368933|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-14626.019101368933\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_subst_jc69_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'CrownPrimates' created with 12 taxa.\n12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:24 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 62.71828182845905\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.speciation.YuleModelParser parseXMLObject\n信息: \nUsing Yule prior on tree\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 1.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\n信息: \nUsing strict molecular clock model.\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: strictClockBranchRates\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:24 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:24 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:24 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_subst_tn93",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_subst_tn93_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12433.145364769918",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12433.145364769918"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'CrownCatarrhini' created with 9 taxa.",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = null",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-12433.145364769918|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-12433.145364769918\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_subst_tn93_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'CrownCatarrhini' created with 9 taxa.\n12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = null\n12月 11, 2026 8:05:24 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 29.104195919882\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = 0.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 0.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.speciation.YuleModelParser parseXMLObject\n信息: \nUsing Yule prior on tree\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.substmodel.TN93Parser parseXMLObject\n信息: \nCreating TN93 substitution model. Initial kappa = 2.0,3.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\n信息: \nUsing strict molecular clock model.\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: strictClockBranchRates\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:24 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:24 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:24 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_tip_dates",
+  "version": "10.5.0",
+  "result": {
+   "ok": true,
+   "version": "10.5.0",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "/opt/homebrew/opt/openjdk@17/bin/java",
+   "java_version": "17.0.20",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+   "jar_sha256": "df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d",
+   "beagle": "native",
+   "beagle_version": "4.0.1 (PRE-RELEASE)",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=/private/tmp/beagle-build/prefix/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-11-beagle-10.5.0/xml/config_tip_dates_10.5.0.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20",
+     "java_vendor": "Homebrew",
+     "java_arch": "aarch64",
+     "beagle": "native",
+     "beagle_version": "4.0.1 (PRE-RELEASE)",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12642.215724973274",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12642.215724973274"
+    }
+   ],
+   "stderr_head": [
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:",
+    "Taxon list 'taxa' created with 12 taxa.",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject",
+    "信息:     most recent taxon date = 0 years",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.AlignmentParser parseXMLObject",
+    "信息:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:",
+    "Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:   compressed to unique site patterns",
+    "12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject",
+    "信息:   pattern count = 413",
+    "12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "信息:"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20|java_vendor=Homebrew|java_arch=aarch64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\n\n\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-12642.215724973274|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-12642.215724973274\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-11-beagle-10.5.0/xml/config_tip_dates_10.5.0.xml|validated by BEAST v10.5.0 (beagle)\n",
+  "stderr": "12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息: \nTaxon list 'taxa' created with 12 taxa.\n12月 11, 2026 8:05:24 下午 dr.evoxml.TaxaParser parseXMLObject\n信息:     most recent taxon date = 0 years\n12月 11, 2026 8:05:24 下午 dr.evoxml.AlignmentParser parseXMLObject\n信息: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息: \nSite patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   compressed to unique site patterns\n12月 11, 2026 8:05:24 下午 dr.evoxml.SitePatternsParser parseXMLObject\n信息:   pattern count = 413\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息: \nCreating the tree model, 'treeModel'\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              taxon count = 12\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:              tree height = 11.536885768056756\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           min tip height = -0.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.tree.TreeModelParser parseXMLObject\n信息:           max tip height = 10.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\n信息: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\n信息: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.substmodel.HKYParser parseXMLObject\n信息: \nCreating HKY substitution model. Initial kappa = 2.0\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject\n信息: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  using equal weight discretization of gamma distribution\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息: \nUsing discretized relaxed clock model.\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   over sampling = 1\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:   parametric model = logNormalDistributionModel\n12月 11, 2026 8:05:24 下午 dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\n信息:    rate categories = 22\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息: \nUsing BEAGLE TreeLikelihood\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Branch rate model used: discretizedBranchRates\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using BEAGLE resource 0: CPU (arm64)\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Ignoring ambiguities in tree likelihood.\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   With 413 unique site patterns.\n12月 11, 2026 8:05:24 下午 dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\n信息:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\n12月 11, 2026 8:05:24 下午 dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject\n信息: \nCreating operator scheduler\n12月 11, 2026 8:05:24 下午 dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\n信息: \nLikelihood computation is using an auto sizing thread pool.\n12月 11, 2026 8:05:24 下午 dr.inferencexml.MCMCParser parseMCMC\n信息: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ }
+]

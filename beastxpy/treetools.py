@@ -390,14 +390,34 @@ def _iter_postorder(root: Dict[str, Any]) -> Iterable[Dict[str, Any]]:
             stack.append((child, False))
 
 
-def _clade_and_heights(root: Dict[str, Any]) -> Tuple[Dict[int, frozenset], Dict[int, float]]:
-    """Return ``{id(node): clade}`` and ``{id(node): height}`` in one pass."""
+def _clade_and_heights(
+    root: Dict[str, Any], tip_heights: Optional[Dict[str, float]] = None
+) -> Tuple[Dict[int, frozenset], Dict[int, float]]:
+    """Return ``{id(node): clade}`` and ``{id(node): height}`` in one pass.
+
+    ``tip_heights`` maps every tip label to its absolute height in branch-length
+    units (for example a BEAST tip date).  Without it, tips sit at 0 and the
+    heights are relative to the youngest tip -- valid for topology support,
+    not for absolute node ages of a heterochronous tree.
+    """
     clades: Dict[int, frozenset] = {}
     heights: Dict[int, float] = {}
     for node in _iter_postorder(root):
         if not node["children"]:
-            clades[id(node)] = frozenset({node["label"]}) if node["label"] else frozenset()
-            heights[id(node)] = 0.0
+            label = node["label"]
+            if tip_heights is not None:
+                if label is None or label not in tip_heights:
+                    raise TreeToolsError(
+                        f"tip {label!r} has no entry in the tip-height map; "
+                        "every sampled tip needs an absolute height"
+                    )
+                base = float(tip_heights[label])
+                if not math.isfinite(base):
+                    raise TreeToolsError(f"tip {label!r} has a non-finite height")
+                heights[id(node)] = base
+            else:
+                heights[id(node)] = 0.0
+            clades[id(node)] = frozenset({label}) if label else frozenset()
             continue
         tip_set: Set[str] = set()
         height = 0.0
@@ -433,7 +453,11 @@ def _node_height(node: Dict[str, Any], tip_height: float = 0.0) -> float:
     return float(heights[id(node)])
 
 
-def clade_statistics(trees: List[NexusTree], burnin: int = 0) -> Dict[str, Any]:
+def clade_statistics(
+    trees: List[NexusTree],
+    burnin: int = 0,
+    tip_heights: Optional[Dict[str, float]] = None,
+) -> Dict[str, Any]:
     """Compute clade posterior support and node-age statistics (pure Python).
 
     The root clade is included with its observed support (normally 1.0) so the
@@ -444,12 +468,18 @@ def clade_statistics(trees: List[NexusTree], burnin: int = 0) -> Dict[str, Any]:
     Args:
         trees: Parsed tree log.
         burnin: Number of *trees* discarded from the start.
+        tip_heights: Absolute tip heights in branch-length units.  Without
+            them the returned ages are relative to the youngest tip and
+            ``absolute_ages`` is false; a heterochronous tree then has no
+            correct absolute node ages.
 
     Returns:
-        Dict with ``clades``, ``root``, ``tips``, ``n_trees`` and ``n_tips``.
+        Dict with ``clades``, ``root``, ``tips``, ``n_trees``, ``n_tips``,
+        ``height_basis`` and ``absolute_ages``.
 
     Raises:
-        TreeToolsError: If burn-in leaves no trees or the tip sets are empty.
+        TreeToolsError: If burn-in leaves no trees, the tip sets are empty, or
+            a tip has no height in ``tip_heights``.
     """
     burnin = int(burnin)
     if burnin < 0:
@@ -464,7 +494,7 @@ def clade_statistics(trees: List[NexusTree], burnin: int = 0) -> Dict[str, Any]:
     for tree in sampled:
         root, tips = _parse_newick(tree.newick, tree.translation)
         all_tips.update(tips)
-        clades, heights = _clade_and_heights(root)
+        clades, heights = _clade_and_heights(root, tip_heights)
         seen: Set[frozenset] = set()
         for node in _iter_postorder(root):
             if not node["children"]:
@@ -515,6 +545,8 @@ def clade_statistics(trees: List[NexusTree], burnin: int = 0) -> Dict[str, Any]:
         "n_tips": len(all_tips),
         "n_trees": n,
         "burnin": burnin,
+        "height_basis": "tip_heights" if tip_heights is not None else "relative_to_youngest_tip",
+        "absolute_ages": tip_heights is not None,
     }
 
 
@@ -550,6 +582,7 @@ def build_mcc_tree(
     burnin: int = 0,
     support_threshold: float = 0.0,
     heights: str = "mean",
+    tip_heights: Optional[Dict[str, float]] = None,
 ) -> str:
     """Build an annotated maximum-clade-credibility summary tree (Newick).
 
@@ -572,7 +605,7 @@ def build_mcc_tree(
     sampled = trees[burnin:]
     if not sampled:
         raise TreeToolsError(f"burn-in {burnin} leaves no trees (input has {len(trees)})")
-    stats = clade_statistics(trees, burnin)
+    stats = clade_statistics(trees, burnin, tip_heights=tip_heights)
     tips = stats.get("tips")
     if not tips:
         raise TreeToolsError(
@@ -586,7 +619,7 @@ def build_mcc_tree(
     best: Optional[Tuple[float, int, NexusTree]] = None
     for tree in sampled:
         root, _ = _parse_newick(tree.newick, tree.translation)
-        clades, _ = _clade_and_heights(root)
+        clades, _ = _clade_and_heights(root, tip_heights)
         log_score = 0.0
         internal = 0
         for node in _iter_postorder(root):
@@ -602,7 +635,7 @@ def build_mcc_tree(
 
     scaffold_tree = best[2]
     root, _ = _parse_newick(scaffold_tree.newick, scaffold_tree.translation)
-    clades, own_heights = _clade_and_heights(root)
+    clades, own_heights = _clade_and_heights(root, tip_heights)
     records = _summary_record_map(stats)
 
     def node_height(node: Dict[str, Any]) -> float:
@@ -768,6 +801,35 @@ def run_log_combiner(
 # ---------------------------------------------------------------------------
 
 
+def parse_tip_heights(path: Any) -> Dict[str, float]:
+    """Read ``taxon<TAB|,>height`` lines (comments/header allowed)."""
+    heights: Dict[str, float] = {}
+    text = Path(path).read_text(encoding="utf-8")
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        parts = [part.strip() for part in stripped.replace(",", "\t").split("\t")]
+        if len(parts) != 2:
+            raise TreeToolsError(
+                f"{path}:{line_number}: expected 'taxon<TAB>height' or "
+                f"'taxon,height', got {line!r}"
+            )
+        taxon, raw_height = parts
+        try:
+            height = float(raw_height)
+        except ValueError:
+            if line_number == 1:
+                continue  # header row
+            raise TreeToolsError(f"{path}:{line_number}: {raw_height!r} is not a number") from None
+        if not math.isfinite(height):
+            raise TreeToolsError(f"{path}:{line_number}: height must be finite")
+        heights[taxon] = height
+    if not heights:
+        raise TreeToolsError(f"{path}: no tip heights found")
+    return heights
+
+
 def annotate_tree_command(
     trees_path: str,
     output_path: str,
@@ -776,6 +838,8 @@ def annotate_tree_command(
     limit: float = 0.0,
     python_only: bool = False,
     beast_version: str = "1.10.4",
+    tip_heights: Optional[Dict[str, float]] = None,
+    heterochronous: bool = False,
 ) -> Dict[str, Any]:
     """Run tree annotation, returning a machine-readable summary.
 
@@ -829,14 +893,23 @@ def annotate_tree_command(
                 "usable JDK and jar, or use 'mean'/'median'"
             )
 
+    if heterochronous and tip_heights is None:
+        raise TreeToolsError(
+            "the tree is declared heterochronous but no tip dates/heights were "
+            "supplied; a pure-Python node age would assume all tips are "
+            "contemporaneous. Pass --tip-dates FILE (taxon<TAB>height) or let "
+            "TreeAnnotator read the dates from the tree log."
+        )
     trees = parse_nexus_trees(trees_path)
     burnin = int(burnin)
     if burnin < 0:
         raise TreeToolsError(f"burn-in must be >= 0, got {burnin}")
     if burnin >= len(trees):
         raise TreeToolsError(f"burn-in {burnin} trees leaves no trees (input has {len(trees)})")
-    stats = clade_statistics(trees, burnin)
-    mcc = build_mcc_tree(trees, burnin, support_threshold=limit, heights=heights)
+    stats = clade_statistics(trees, burnin, tip_heights=tip_heights)
+    mcc = build_mcc_tree(
+        trees, burnin, support_threshold=limit, heights=heights, tip_heights=tip_heights
+    )
     Path(output_path).write_text(mcc + "\n", encoding="utf-8")
     root = stats.get("root") or {}
     return {
@@ -851,7 +924,17 @@ def annotate_tree_command(
         "n_tips": stats["n_tips"],
         "n_clades": len(stats["clades"]),
         "root_age": root.get("mean_height" if heights in ("mean", "keep") else "median_height"),
+        "height_basis": stats["height_basis"],
+        "absolute_ages": stats["absolute_ages"],
         "fallback_reason": jar_error,
+        "warnings": (
+            []
+            if stats["absolute_ages"]
+            else [
+                "pure-Python node ages are relative to the youngest tip; supply "
+                "--tip-dates for a heterochronous tree"
+            ]
+        ),
     }
 
 

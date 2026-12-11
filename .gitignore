@@ -58,6 +58,17 @@ work/
 !examples/empirical/results/
 !examples/empirical/results/**
 
+# The paper's evidence package is a deliverable: per-configuration logs, tree
+# logs, run workspaces and the gate matrices must ship even though their
+# extensions and directory names match the run-output rules above.
+!validation_evidence/
+!validation_evidence/**
+
+# The superseded 0.1.0 outputs are kept for comparison; the lock, assessment
+# and report are part of that record just like the current ones.
+!examples/empirical/results-0.1.0-historical/
+!examples/empirical/results-0.1.0-historical/**
+
 # The optional offline BEAGLE source drop is a build input, never a deliverable
 # (see deploy/beagle/README.md): shipping a third-party source archive here
 # would blur the licensing position.

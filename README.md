@@ -8,7 +8,7 @@
 
 BeastXPy generates, validates and diagnoses **BEAST 1** divergence-time analyses. It turns a strict YAML description into a BEAST XML document, checks that document against the packaged official BEAST 1.10.4 and BEAST X 10.5.0 jars (Gate 3; the evidence each mode proves is described under [Verification](#verification)), runs the seed matrix, and reports what the MCMC output actually looks like.
 
-Version 0.1.1. Python 3.10+.
+Version 0.1.2. Python 3.10+.
 
 ## Install
 
@@ -27,7 +27,7 @@ beastxpy check-data --config examples/config_subst_jc69.yaml
 beastxpy run --config examples/config_subst_jc69.yaml --workdir runs/demo --seeds 1,2
 beastxpy assess runs/demo --json runs/demo/assessment.json
 beastxpy report runs/demo --output runs/demo/report.html --lang en
-beastxpy lock --config examples/config_subst_jc69.yaml --output beastxpy.lock
+beastxpy lock --config examples/config_subst_jc69.yaml --workdir runs/demo --output beastxpy.lock
 ```
 
 These six are the everyday workflow; `beastxpy --help` lists all 21 commands (`quick`, `validate`, `trace`, `tree-annotate`, `logcombine`, `compare`, `pipeline`, `reproduce`, ...). `beastxpy capabilities` prints the authoritative feature x version matrix.
@@ -60,10 +60,12 @@ Validation evidence is layered, and every claim in this README and in `beastxpy 
 
 | Mode | Parsers | Likelihood | What it proves |
 |---|---|---|---|
-| `parse`, `java-core` | official BEAST parsers plus BeastXPy's `TreeLikelihood` shim | none (construct-only) | the XML is accepted and the model graph can be built |
-| `beagle` | full official parser set | real native hmsbeagle likelihood | full parser + likelihood validation |
+| `parse` | official BEAST parsers plus BeastXPy's `TreeLikelihood` shim | none | the XML is well formed and the model graph can be built |
+| `instantiate` | full official parser set | whatever core BEAST selects (native hmsbeagle when the JVM can load it) | the model graph builds and the initial posterior score is finite |
+| `java-core` | official BEAST parsers plus BeastXPy's `TreeLikelihood` shim | legacy Java initial posterior through the shim | the model graph builds and the shim evaluates an initial Java posterior; the official `treeLikelihood` parser, native BEAGLE likelihood and `branchModel` semantics are not covered |
+| `beagle` | full official parser set | real native hmsbeagle initial likelihood/posterior | full official parser set plus a *required* native likelihood |
 
-Only `beagle` is full official validation. Run the all-example matrix on each platform and BEAST version you intend to claim, and report the platform x BEAST version x example count from that run:
+Only `beagle` combines the full official parser set with a required native likelihood; cite `java-core` rows as object-graph plus legacy initial-posterior evidence, never as native-likelihood validation. Run the all-example matrix on each platform and BEAST version you intend to claim, and report the platform x BEAST version x example count from that run:
 
 ```
 python tools/official_validate.py --matrix "examples/config_*.yaml" \
@@ -78,7 +80,7 @@ See [docs/en/validation.md](docs/en/validation.md) for the mode details, includi
 python -m pytest -q -m "not java"
 ```
 
-CI runs the full suite (with a JDK and BEAST) on 3 OSes x 2 Python versions x 2 BEAST versions, plus a build-from-source `beagle` evidence job and a byte-level `xml_spec.json` drift guard.
+CI runs the full suite (with a JDK and BEAST) on 3 OSes x 3 Python versions (3.10, 3.11, 3.12) x 2 BEAST versions, plus a build-from-source `beagle` evidence job and a byte-level `xml_spec.json` drift guard.
 
 ## Data availability
 
