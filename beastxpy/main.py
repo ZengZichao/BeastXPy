@@ -311,6 +311,19 @@ def _parser() -> argparse.ArgumentParser:
             "BeastXPy -- reproducible BEAST 1 divergence-time estimation "
             "(BEAST 1.10.4 / BEAST X 10.5.0)"
         ),
+        epilog=(
+            "start here:\n"
+            "  beastxpy quick --alignment primates.fasta --output quick.xml\n"
+            "  beastxpy generate --config demo.yaml --beast-validate --output demo.xml\n"
+            "  beastxpy run --config demo.yaml --workdir runs/demo --seeds 1,2,3\n"
+            "  beastxpy assess runs/demo              # MCMC diagnostics\n"
+            "  beastxpy report runs/demo --output report.html\n"
+            "  beastxpy check-environment              # Java, jars, native BEAGLE\n"
+            "\n"
+            "docs/en/quickstart.md walks through the same steps from a minimal "
+            "YAML config; docs/en/cli.md documents every option and exit code."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True, parser_class=_Parser)
@@ -704,6 +717,14 @@ def cmd_diagnose(args: argparse.Namespace) -> int:
 def cmd_validate(args: argparse.Namespace) -> int:
     from .validator import validate_xml_file
 
+    if not Path(args.xml).is_file():
+        _log(f"error: XML file not found: {args.xml}")
+        _log(
+            "  next step: create one with `beastxpy generate --config <yaml> "
+            "--output <xml>`, or pass the path of an existing BEAST 1 XML file."
+        )
+        return EXIT_ERROR
+
     _log("XML structure check: structural and semantic XML validation")
     findings = validate_xml_file(args.xml, beast_version=args.beast_version)
     errors = [f for f in findings if f.severity == "error"]
@@ -1084,6 +1105,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         RunError,
         ValueError,
     ) as exc:
+        _log(f"error: {exc}")
+        return EXIT_ERROR
+    except (FileNotFoundError, NotADirectoryError) as exc:
+        # A missing path is the most common first-run mistake; a bare
+        # "FileNotFoundError:" prefix would read like a crash, not a diagnosis.
+        _log(f"error: {exc}")
+        _log(
+            "  next step: check the path you passed; --config and other file "
+            "options are resolved from the current directory, not from the "
+            "config file's directory."
+        )
+        return EXIT_ERROR
+    except OSError as exc:
         _log(f"error: {exc}")
         return EXIT_ERROR
     except KeyboardInterrupt:

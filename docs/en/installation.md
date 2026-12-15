@@ -10,7 +10,7 @@ Follow the steps in order; each one ends with a check you can run.
 |---|---|---|
 | Python 3.10+ | everything | 3.10, 3.11 and 3.12 are tested; 3.10 is the minimum |
 | JDK 8+ (17 recommended) | Java validation, running BEAST | 64-bit if you use native BEAGLE |
-| BEAST jars | Java validation, running BEAST | 1.10.4 and 10.5.0 ship with the repo |
+| BEAST jars | Java validation, running BEAST | 1.10.4 and 10.5.0 ship inside the package |
 | Native BEAGLE | real MCMC likelihoods | 3.1.x for 1.10.4, 4.0.x for 10.5.0 |
 
 `generate`, `validate`, `check-data`, `assess`, `report`, `lock` and most other commands work without native BEAGLE; `run` needs it and refuses to start without it, and `compare` fails closed (see [native-beagle](native-beagle.md)).
@@ -30,7 +30,7 @@ Expected:
 beastxpy 0.1.2
 ```
 
-If the `beastxpy` executable is not on your `PATH` (common with `pip install --user`), check `~/.local/bin`, or run the same code as `python3 -m beastxpy.main` — that works straight from a source checkout without installing.
+If the `beastxpy` executable is not on your `PATH` (common with `pip install --user`), check `~/.local/bin`, or run the same code as `python -m beastxpy` (equivalently `python -m beastxpy.main`) — that also works straight from a source checkout without installing.
 
 ## Step 3 — Provide a JDK
 

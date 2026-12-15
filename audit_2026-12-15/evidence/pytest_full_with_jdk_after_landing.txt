@@ -1,0 +1,35 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........ss.............................................................. [ 24%]
+........................................................................ [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+........................................................................ [ 55%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+=============================== warnings summary ===============================
+tests/test_cli_errors.py::TestGate3ThreeState::test_allow_unvalidated_never_prints_ok
+  /tmp/final_tree/beastxpy/api.py:380: RuntimeWarning: BEAST 1.10.4 validation was not completed (not-run): no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA; install a JDK). Install a JDK (>= 8) and BEAST 1.10.4 / BEAST X 10.5.0, then set JAVA_HOME (or BEASTX_JAVA) and BEAST_1_10_4_HOME / BEAST_10_5_0_HOME (or BEASTX_JAR). BEAGLE (hmsbeagle) is required for full MCMC runs.
+    gate3 = self._gate3_document(
+
+tests/test_cli_errors.py::TestGate3ThreeState::test_validate_cli_unavailable_environment
+  /tmp/final_tree/beastxpy/main.py:743: RuntimeWarning: BEAST 1.10.4 validation was not completed (not-run): no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA; install a JDK). Install a JDK (>= 8) and BEAST 1.10.4 / BEAST X 10.5.0, then set JAVA_HOME (or BEASTX_JAVA) and BEAST_1_10_4_HOME / BEAST_10_5_0_HOME (or BEASTX_JAR). BEAGLE (hmsbeagle) is required for full MCMC runs.
+    result = bxp.validate_xml(
+
+tests/test_cli_errors.py::TestGate3ThreeState::test_validate_xml_gate3_failure_is_gate_3_not_gate_1
+  /tmp/final_tree/tests/test_cli_errors.py:451: RuntimeWarning: BEAST 1.10.4 validation failed but --allow-unvalidated is set: exit code 1: BEAST parse error: boom
+    allowed = BeastXPy().validate_xml(str(xml_path), beast=True, allow_unvalidated=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_cli_errors.py:885: snakemake not installed
+SKIPPED [1] tests/test_cli_errors.py:899: nextflow not installed; native Nextflow is unsupported on Windows (SIGHUP registration fails), use WSL there
+1158 passed, 2 skipped, 3 warnings in 108.47s (0:01:48)

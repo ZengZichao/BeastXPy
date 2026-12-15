@@ -1,0 +1,30 @@
+# 最终补丁树 CLI 复现流程（2026-12-16，/tmp/final_tree）
+
+[rc=0] list-models ::   timeVaryingRates
+[rc=0] capabilities :: Scope: BeastXPy generates the model subset shared by BEAST 1.10.4 and BEAST X 10.5.0, plus thre
+[rc=0] check-environment ::   guidance: native BEAGLE for BEAST 10.5.0 not found: install BEAGLE 4.0.x (build it from sourc
+[rc=0] quick :: wrote quick.xml
+[rc=0] generate --beast-validate :: wrote out.xml
+[rc=0] validate --beast ::   WARNING: this was NOT a native-BEAGLE validation: mode=java-core (official parsers + project 
+[rc=0] check-data :: no data or calibration problems found
+[rc=0] methods :: wrote m.tex
+[rc=0] fingerprint :: wrote f.json
+[rc=0] diagnose :: report: diag/report.html
+[rc=0] pipeline :: wrote pipe/Snakefile
+[rc=0] container ::       org.opencontainers.image.licenses="MIT AND LGPL-2.1-only"
+[rc=0] lock ::   the lock records basenames and digests only; no paths or credentials
+[rc=0] reproduce --check ::   26 field(s) match
+[rc=0] assess reference case ::     - Statistics whose input columns or chains are missing are reported as not_computable with 
+[rc=0] report reference case :: assessment: present (verdict pass)
+[rc=0] trace :: speciation                         -46.304   1541.0    1.17        [-48.626, -44.451]
+[rc=0] tree-annotate :: wrote t.tre
+[rc=0] logcombine :: wrote c.log
+[rc=2] run without BEAGLE (refuse) ::   next step: install BEAGLE 3.1.x, then export BEASTX_BEAGLE_1_10_4_LIB=/path/to/the/directory 
+[rc=2] compare without BEAGLE (refuse) ::   next step: install BEAGLE 3.1.x (native, not the beagle.jar wrapper) and set BEASTX_BEAGLE_1_
+[rc=1] generate missing config ::   next step: check the path you passed; --config and other file options are resolved from the c
+[rc=1] validate missing xml ::   next step: create one with `beastxpy generate --config <yaml> --output <xml>`, or pass the pa
+[rc=0] python -m beastxpy --version :: beastxpy 0.1.2
+
+## 拒绝路径不落盘检查
+runs: not created
+cmp: not created

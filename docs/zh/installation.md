@@ -10,7 +10,7 @@
 |---|---|---|
 | Python 3.10+ | 全部功能 | 已在 3.10、3.11、3.12 上测试；3.10 为最低版本 |
 | JDK 8+（推荐 17） | Java 校验、运行 BEAST | 若使用原生 BEAGLE 则需 64 位 |
-| BEAST jar | Java 校验、运行 BEAST | 仓库内自带 1.10.4 与 10.5.0 |
+| BEAST jar | Java 校验、运行 BEAST | 发行包内自带 1.10.4 与 10.5.0 |
 | 原生 BEAGLE | 真实 MCMC 似然 | 1.10.4 配 3.1.x，10.5.0 配 4.0.x |
 
 `generate`、`validate`、`check-data`、`assess`、`report`、`lock` 等大多数命令无需原生 BEAGLE；`run` 必须有，缺库时它会拒绝启动，`compare` 则失败关闭（见 [原生 BEAGLE](native-beagle.md)）。
@@ -30,7 +30,7 @@ beastxpy --version
 beastxpy 0.1.2
 ```
 
-如果 `beastxpy` 可执行文件不在 `PATH` 上（`pip install --user` 常见），检查 `~/.local/bin`，或用 `python3 -m beastxpy.main` 运行同样的代码——不安装也能直接从源码树运行。
+如果 `beastxpy` 可执行文件不在 `PATH` 上（`pip install --user` 常见），检查 `~/.local/bin`，或用 `python -m beastxpy`（等价于 `python -m beastxpy.main`）运行同样的代码——不安装也能直接从源码树运行。
 
 ## 第 3 步 —— 准备 JDK
 

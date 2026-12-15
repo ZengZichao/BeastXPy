@@ -571,3 +571,83 @@ def test_blocked_construct_wording_is_plain_language():
     assert _blocked_construct("yangCodonModel", {}) == "codon GY94"
     assert "Gate" not in str(_blocked_construct("argTreeModel", {}))
     assert _blocked_construct("plainParameter", {}) is None
+
+
+# ---------------------------------------------------------------------------
+# Final landing check (2026-12-16): first-use behaviour of the CLI surface.
+# ---------------------------------------------------------------------------
+
+
+def test_missing_config_is_reported_without_python_boilerplate(capsys):
+    from beastxpy.main import main
+
+    assert main(["generate", "--config", "definitely-not-here.yaml"]) == 1
+    err = capsys.readouterr().err + capsys.readouterr().out
+    assert "FileNotFoundError" not in err
+    assert "Configuration file not found" in err
+    assert "next step:" in err
+
+
+def test_validate_missing_xml_names_the_file_and_the_fix(capsys):
+    from beastxpy.main import main
+
+    assert main(["validate", "--xml", "definitely-not-here.xml"]) == 1
+    out = capsys.readouterr()
+    text = out.out + out.err
+    assert "XML file not found: definitely-not-here.xml" in text
+    assert "next step:" in text
+
+
+def test_missing_partitions_are_reported_once(tmp_path):
+    from beastxpy.config import ConfigParser
+
+    fasta = tmp_path / "tiny.fasta"
+    fasta.write_text(">a\nACGTACGTAC\n>b\nACGTACGTAC\n", encoding="utf-8")
+    config = tmp_path / "nopart.yaml"
+    config.write_text(
+        "alignments:\n" "  - id: a1\n" f"    file: {fasta}\n" "    data_type: nucleotide\n",
+        encoding="utf-8",
+    )
+    parser = ConfigParser()
+    with pytest.raises(Exception) as excinfo:
+        parser.parse(config)
+    assert str(excinfo.value).count("at least one partition is required") == 1
+
+
+def test_container_help_documents_the_real_exit_code():
+    from beastxpy.main import _parser
+
+    for action in _parser()._actions:
+        if getattr(action, "dest", None) == "command":
+            container = action.choices["container"]
+            break
+    else:  # pragma: no cover - parser layout changed
+        pytest.fail("container subparser not found")
+    assert "2 = missing --print" in (container.epilog or "")
+
+
+def test_top_level_help_offers_a_starting_point():
+    from beastxpy.main import _parser
+
+    text = _parser().format_help()
+    assert "start here:" in text
+    assert "beastxpy quick --alignment" in text
+    assert "beastxpy check-environment" in text
+
+
+def test_python_dash_m_entry_point_works():
+    import subprocess
+    import sys
+
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(REPO_ROOT)
+    result = subprocess.run(
+        [sys.executable, "-m", "beastxpy", "--version"],
+        capture_output=True,
+        text=True,
+        cwd=str(REPO_ROOT),
+        env=env,
+        timeout=120,
+    )
+    assert result.returncode == 0
+    assert "beastxpy" in result.stdout

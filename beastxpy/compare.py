@@ -1890,7 +1890,6 @@ def run_comparison(
         )
     paths = [C.resolve_existing(path, what="configuration") for path in config_paths]
     workdir_path = Path(workdir)
-    workdir_path.mkdir(parents=True, exist_ok=True)
 
     configs = [parse_config(path) for path in paths]
     names = [path.stem for path in paths]
@@ -1982,6 +1981,10 @@ def run_comparison(
         )
     )
     models: List[ModelResult] = []
+    # Created only now: every refusal above (non-comparable configs, missing
+    # environment) leaves the filesystem untouched, so a failed `compare` never
+    # litters an empty work directory behind.
+    workdir_path.mkdir(parents=True, exist_ok=True)
     for path in paths:
         emit(
             "running %s (%d seeds, chainLength=%d, pathSteps=%d) ..."

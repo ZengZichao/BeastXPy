@@ -198,6 +198,8 @@ class TestFailClosed:
         assert "next step" in (result.stdout + result.stderr).lower()
         # No fabricated numbers.
         assert "n/a" in result.stdout
+        # A refusal must not leave an empty work directory behind.
+        assert not (tmp_path / "cmp").exists()
 
 
 class TestCliContract:

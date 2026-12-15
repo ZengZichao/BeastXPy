@@ -1,0 +1,94 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........ss.............................................................. [ 24%]
+........................................................................ [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+........................................................................ [ 55%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+=============================== warnings summary ===============================
+tests/test_cli_errors.py::TestGate3ThreeState::test_allow_unvalidated_never_prints_ok
+  /tmp/final_tree/beastxpy/api.py:380: RuntimeWarning: BEAST 1.10.4 validation was not completed (not-run): no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA; install a JDK). Install a JDK (>= 8) and BEAST 1.10.4 / BEAST X 10.5.0, then set JAVA_HOME (or BEASTX_JAVA) and BEAST_1_10_4_HOME / BEAST_10_5_0_HOME (or BEASTX_JAR). BEAGLE (hmsbeagle) is required for full MCMC runs.
+    gate3 = self._gate3_document(
+
+tests/test_cli_errors.py::TestGate3ThreeState::test_validate_cli_unavailable_environment
+  /tmp/final_tree/beastxpy/main.py:743: RuntimeWarning: BEAST 1.10.4 validation was not completed (not-run): no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA; install a JDK). Install a JDK (>= 8) and BEAST 1.10.4 / BEAST X 10.5.0, then set JAVA_HOME (or BEASTX_JAVA) and BEAST_1_10_4_HOME / BEAST_10_5_0_HOME (or BEASTX_JAR). BEAGLE (hmsbeagle) is required for full MCMC runs.
+    result = bxp.validate_xml(
+
+tests/test_cli_errors.py::TestGate3ThreeState::test_validate_xml_gate3_failure_is_gate_3_not_gate_1
+  /tmp/final_tree/tests/test_cli_errors.py:451: RuntimeWarning: BEAST 1.10.4 validation failed but --allow-unvalidated is set: exit code 1: BEAST parse error: boom
+    allowed = BeastXPy().validate_xml(str(xml_path), beast=True, allow_unvalidated=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                                    Stmts   Miss  Cover
+-----------------------------------------------------------
+beastxpy/_contracts.py                    138      8    94%
+beastxpy/api.py                           452     76    83%
+beastxpy/assessment.py                    528     43    92%
+beastxpy/calibration.py                   349    100    71%
+beastxpy/capabilities.py                  229     60    74%
+beastxpy/cli_assess.py                     58      5    91%
+beastxpy/cli_capabilities.py               40      2    95%
+beastxpy/cli_check_data.py                 45      1    98%
+beastxpy/cli_compare.py                    80      6    92%
+beastxpy/cli_container.py                  31      1    97%
+beastxpy/cli_lock.py                       65     10    85%
+beastxpy/cli_report.py                     54      3    94%
+beastxpy/cli_reproduce.py                  67     17    75%
+beastxpy/compare.py                       908    419    54%
+beastxpy/config.py                       1095    229    79%
+beastxpy/coverage/__init__.py              65     19    71%
+beastxpy/coverage/aa_mixture.py            82     10    88%
+beastxpy/coverage/ancestral.py             86     11    87%
+beastxpy/coverage/bdss.py                  93     75    19%
+beastxpy/coverage/beastx_10_5.py          107     10    91%
+beastxpy/coverage/codon.py                200    151    24%
+beastxpy/coverage/continuous_trait.py     133     28    79%
+beastxpy/coverage/discrete_trait.py       177     38    79%
+beastxpy/coverage/dollo.py                177     28    84%
+beastxpy/coverage/empirical_tree.py       156     26    83%
+beastxpy/coverage/mds.py                  214     32    85%
+beastxpy/coverage/mle.py                  111     26    77%
+beastxpy/coverage/recombination.py        104     93    11%
+beastxpy/coverage/sequence_error.py       108     15    86%
+beastxpy/coverage/skyride.py              100      9    91%
+beastxpy/coverage/starbeast.py            198     29    85%
+beastxpy/datacheck.py                     348     47    86%
+beastxpy/diagnostics.py                   540     69    87%
+beastxpy/fragments.py                     629    141    78%
+beastxpy/lockfile.py                      404     66    84%
+beastxpy/main.py                          575    197    66%
+beastxpy/model.py                        1200    111    91%
+beastxpy/models.py                        353     16    95%
+beastxpy/partition.py                     112      9    92%
+beastxpy/registry.py                      171     15    91%
+beastxpy/report.py                        706    102    86%
+beastxpy/reproducibility.py               218     20    91%
+beastxpy/runner.py                        510     88    83%
+beastxpy/sequence.py                      372     53    86%
+beastxpy/tracestats.py                    860     69    92%
+beastxpy/treetools.py                     642    154    76%
+beastxpy/utils.py                         296     36    88%
+beastxpy/validator.py                    1165    274    76%
+beastxpy/xml_writer.py                    257     39    85%
+-----------------------------------------------------------
+TOTAL                                   15639   3086    80%
+
+3 files skipped due to complete coverage.
+Required test coverage of 70.0% reached. Total coverage: 80.27%
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_cli_errors.py:885: snakemake not installed
+SKIPPED [1] tests/test_cli_errors.py:899: nextflow not installed; native Nextflow is unsupported on Windows (SIGHUP registration fails), use WSL there
+1158 passed, 2 skipped, 3 warnings in 143.04s (0:02:23)

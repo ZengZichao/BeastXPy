@@ -242,7 +242,7 @@ The definition file bytes on stdout; nothing is built.
 
 **Exit codes**
 
-0 printed, 1 missing --print, 2 definition not available.
+0 printed, 2 missing --print or definition not available.
 
 ### `beastxpy diagnose`
 

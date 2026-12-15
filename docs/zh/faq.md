@@ -22,6 +22,6 @@
 
 **如何在另一台机器上复现一次运行？** 在那台机器上 `beastxpy lock`，在这里 `beastxpy reproduce --check`。
 
-**支持哪些 Python 版本？** 发行元数据允许 3.10 及以上；3.10 与 3.11 是 CI 实际验证过的两个版本。
+**支持哪些 Python 版本？** 发行元数据允许 3.10 及以上；3.10、3.11 与 3.12 是 CI 实际验证过的三个版本。
 
 **能在容器里运行吗？** 可以：`docker build -f deploy/Dockerfile .`。参见[容器](container.md)。

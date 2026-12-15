@@ -6,7 +6,7 @@ produced) and renders it as a single HTML file with no external CSS, JS, fonts
 or images.
 
 If ``assess`` was not run, the report says so explicitly.  It never invents,
-estimates or back-fills a diagnostic number, and a Gate that did not run is
+estimates or back-fills a diagnostic number, and a check that did not run is
 shown as ``not-run`` with its recorded reason rather than a tick.
 """
 

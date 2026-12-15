@@ -1,0 +1,28 @@
+# 干净工作树落地验证（2026-12-16）
+
+## 复现步骤
+$ git archive abdb9d6 | tar -x -C /tmp/final_tree        # 仓库外目录，不含 .git
+$ cd /tmp/final_tree
+$ git apply --check BeastXPy_fixes_2026-12-15.patch       # OK
+$ git apply --whitespace=nowarn BeastXPy_fixes_2026-12-15.patch   # OK
+$ diff -r <工作区> <干净树>                                # 除 .git/cache/补丁自身外无差异
+
+## 补丁规模
+110 个文件，970 KB（不含补丁自身）
+
+## 逐文件 SHA-256 比对
+985 个文件（排除 .git、__pycache__、.pytest_cache、.mypy_cache、.hypothesis、
+beastxpy.egg-info、.coverage、*.pyc 与补丁自身），差异为空。
+
+## 静态检查（在干净树上）
+black --check --line-length 100 beastxpy tests tools   -> exit 0（123 files unchanged）
+flake8 beastxpy tools                                  -> exit 0（0 行输出）
+mypy beastxpy                                          -> exit 0（53 source files, no issues）
+
+## 测试（在干净树上）
+全量 pytest -q（含 java）        -> 1158 passed, 2 skipped
+pytest -q -m "not java"（无 JDK）-> 1099 passed, 3 skipped, 58 deselected
+pytest -q -m java（无 JDK）      -> 1 failed（失败而非跳过，策略不变）
+pytest -q --cov=beastxpy         -> 1158 passed, 2 skipped；总覆盖率 80.27%（门槛 70%）
+
+日志见本目录 pytest_*_after_landing.txt / coverage_after_landing.txt / cli_flows_after_landing.txt。

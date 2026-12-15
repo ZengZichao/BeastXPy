@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BeastXPy 全面审计报告（2026-12-15，含两轮修复）</title>
+<title>BeastXPy 全面审计报告（2026-12-15，含两轮修复与落地验证）</title>
 <style>
 body { font-family: -apple-system, "Segoe UI", "Noto Sans CJK SC", sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1.2rem; line-height: 1.65; color: #1f2328; }
 h1 { border-bottom: 2px solid #d0d7de; padding-bottom: .4rem; }
@@ -1561,6 +1561,144 @@ beastxpy validate --xml doc.xml --beast              # 官方 jar 拒绝
 <li><strong>Windows / macOS、Snakemake / Nextflow 实跑、PyPI 发布产物</strong>：与第一轮相同，仍未验证。</li>
 </ol>
 <hr />
-<p><strong>结束状态</strong>：工作副本位于分支 <code>trae/agent-954be8823a729a63</code>，审计基线 <code>abdb9d6</code>；第一轮修复的内容已由运行环境自动保存为本地提交 <code>979db3b</code>（未推送），第二轮复查的改动仍在工作区、<strong>全部未 commit / push，未开 PR，未改动 GitHub 仓库</strong>。补丁文件 <code>audit_2026-12-15/BeastXPy_fixes_2026-12-15.patch</code> 覆盖 <code>abdb9d6 → 当前工作区</code> 的全部改动（含两轮）。</p>
+<p><strong>结束状态（2026-12-16 更新，见 §12）</strong>：工作副本位于分支 <code>trae/agent-954be8823a729a63</code>，审计基线为 <code>abdb9d6</code>（Release 0.1.2）。两轮修复的内容已由运行环境自动保存为本地提交 <code>527a5c5</code>（<strong>未推送</strong>），落地验证阶段（§12）的改动仍在工作区、<strong>全部未 commit / push，未开 PR，未改动 GitHub 仓库</strong>。补丁 <code>audit_2026-12-15/BeastXPy_fixes_2026-12-15.patch</code> 覆盖 <code>abdb9d6 → 当前工作区</code> 的全部改动，已在干净工作树上验证可逐字节复现。</p>
+<hr />
+<h2 id="12-2026-12-16">12. 落地验证：从基线重建干净工作树（2026-12-16）</h2>
+<blockquote>
+<p>目的：证明交付的补丁<strong>自身</strong>就是全部改动，而不是依赖本仓库工作区里任何未导出的文件。</p>
+</blockquote>
+<h3 id="121-n17">12.1 补丁基线修正（N17）</h3>
+<p>第一版补丁以中间自动提交 <code>016fe08</code> 为基线生成，而 <code>016fe08</code> 已经包含审计阶段产出的 26 个 <code>audit_2026-12-15/evidence/*</code> 文件。用真实基线 <code>abdb9d6</code> 重新生成后，补丁从 95 个文件增至 103 个；把本轮落地验证的证据一并纳入后，最终交付版本为 <strong>110 个文件 / 970 KB</strong>。补丁不包含自身（自引用会让文件无限增长），这一点在验收时显式排除。</p>
+<h3 id="122">12.2 干净工作树复现（实测）</h3>
+<pre><code class="language-console">$ git archive abdb9d6 | tar -x -C /tmp/clean2          # 仓库外目录，不含 .git
+$ cd /tmp/clean2
+$ git apply --check BeastXPy_fixes_2026-12-15.patch    # OK
+$ git apply BeastXPy_fixes_2026-12-15.patch            # OK（仅证据 CSV/日志的尾随空白提示）
+$ find . -type f -print0 | sort -z | xargs -0 sha256sum   # 985 个文件
+</code></pre>
+<p>与当前工作区逐文件 SHA-256 比对：<strong>985 个文件全部相同，差异为空</strong>（排除 <code>.git</code>、<code>__pycache__</code>、<code>.pytest_cache</code>、<code>.mypy_cache</code>、<code>.hypothesis</code>、<code>beastxpy.egg-info</code> 与补丁自身）。</p>
+<h3 id="123">12.3 干净工作树上的验证结果</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>结果</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全量 <code>pytest -q</code>（含 java 用例）</td>
+<td><strong>1158 passed, 2 skipped</strong></td>
+<td><code>evidence/pytest_full_with_jdk_after_landing.txt</code></td>
+</tr>
+<tr>
+<td>无 JDK <code>-m "not java"</code></td>
+<td><strong>1099 passed, 3 skipped, 58 deselected</strong></td>
+<td><code>evidence/pytest_no_jdk_after_landing.txt</code></td>
+</tr>
+<tr>
+<td>无 JDK 时 <code>-m java</code></td>
+<td><strong>1 failed</strong>（失败而非跳过，策略不变）</td>
+<td><code>evidence/java_only_fails_without_jdk_after_landing.txt</code></td>
+</tr>
+<tr>
+<td>覆盖率</td>
+<td><strong>80.27%</strong>（门槛 70%）</td>
+<td><code>evidence/coverage_after_landing.txt</code></td>
+</tr>
+<tr>
+<td><code>black --check</code>（123 文件）</td>
+<td>exit 0</td>
+<td><code>evidence/clean_tree_verification.txt</code></td>
+</tr>
+<tr>
+<td><code>flake8 beastxpy tools</code></td>
+<td>exit 0，0 条输出</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>mypy beastxpy</code></td>
+<td>exit 0，53 个文件 0 错误</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>CLI 复现流程 24 条</td>
+<td>20 条 rc=0；<code>run</code>/<code>compare</code> 无 BEAGLE 时 rc=2 并给 <code>next step</code>；缺文件时 rc=1 且无 Python 异常名</td>
+<td><code>evidence/cli_flows_after_landing.txt</code></td>
+</tr>
+</tbody>
+</table>
+<p>CLI 覆盖：<code>list-models</code>、<code>capabilities</code>、<code>check-environment</code>、<code>quick</code>、<code>generate --beast-validate</code>、<code>validate --beast</code>、<code>check-data</code>、<code>methods</code>、<code>fingerprint</code>、<code>diagnose</code>、<code>pipeline</code>、<code>container</code>、<code>lock</code>、<code>reproduce --check</code>、<code>assess</code>、<code>report</code>、<code>trace</code>、<code>tree-annotate</code>、<code>logcombine</code>、<code>run</code>（拒绝）、<code>compare</code>（拒绝）、<code>generate</code>（配置缺失）、<code>validate</code>（XML 缺失）、<code>python -m beastxpy --version</code>。</p>
+<h3 id="124-n17n24">12.4 本轮新发现并修复的问题（N17–N24）</h3>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>级别</th>
+<th>问题（实测现象）</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N17</td>
+<td>高</td>
+<td>补丁基线用错（<code>016fe08</code>），漏掉 26 个审计证据文件，无法从 <code>abdb9d6</code> 复现</td>
+<td>改用 <code>git diff abdb9d6</code>（最终 110 文件、970 KB），干净树验证通过</td>
+</tr>
+<tr>
+<td>N18</td>
+<td>中</td>
+<td>缺配置/缺 XML 时输出 <code>error: FileNotFoundError: ...</code>（暴露 Python 异常名），<code>validate</code> 还打印 <code>[Errno 2]</code></td>
+<td><code>main()</code> 增加 <code>FileNotFoundError</code>/<code>NotADirectoryError</code> 分支（去类名 + <code>next step:</code>）；<code>cmd_validate</code> 先做存在性检查</td>
+</tr>
+<tr>
+<td>N19</td>
+<td>中</td>
+<td>没有 <code>partitions</code> 时同一条错误报两次（<code>config:</code> 与 <code>partitions:</code> 各一次）</td>
+<td>分区层校验仅在存在分区时运行；现在只报一次</td>
+</tr>
+<tr>
+<td>N20</td>
+<td>中</td>
+<td><code>container --help</code> 与中英 <code>cli.md</code> 都写“1 = 缺少 --print”，实际 argparse 返回 2</td>
+<td>CLI epilog 与两份文档统一改为 2</td>
+</tr>
+<tr>
+<td>N21</td>
+<td>中</td>
+<td>顶层 <code>--help</code> 只列 21 个子命令，没有上手路径</td>
+<td>增加 <code>start here:</code> epilog（6 条可直接执行的命令）</td>
+</tr>
+<tr>
+<td>N22</td>
+<td>低</td>
+<td><code>python -m beastxpy</code> 不可用（包内无 <code>__main__.py</code>），文档只给 <code>python3 -m beastxpy.main</code></td>
+<td>新增 <code>beastxpy/__main__.py</code>；<code>installation.md</code> 两种语言改为 <code>python -m beastxpy</code></td>
+</tr>
+<tr>
+<td>N23</td>
+<td>中</td>
+<td>中英 FAQ 称 CI 只测 3.10/3.11，与 README/installation/pyproject 的 3.10/3.11/3.12 矛盾</td>
+<td>改为“3.10、3.11、3.12 三个版本”</td>
+</tr>
+<tr>
+<td>N24</td>
+<td>低</td>
+<td><code>compare</code> 在环境检查拒绝之前就 <code>mkdir</code> 工作目录，留下空目录；<code>run</code> 不会</td>
+<td><code>mkdir</code> 移到所有拒绝分支之后；<code>tests/test_compare.py</code> 增加“拒绝后不留空目录”断言</td>
+</tr>
+</tbody>
+</table>
+<p>同时修正：<code>installation.md</code> 中 jar 的归属（“仓库内自带”→“发行包内自带”，两种语言）、<code>cli_report.py</code> 文档串里残留的“Gate”。</p>
+<p>回归用例：<code>tests/test_audit_regressions.py</code> 37 → <strong>43</strong> 个（本轮新增 6 个：缺文件提示、缺分区只报一次、<code>container</code> 退出码、顶层上手路径、<code>python -m beastxpy</code>）；<code>tests/test_compare.py</code> 的拒绝用例增加“不留空工作目录”断言。全量用例 1152 → <strong>1158</strong>。</p>
+<h3 id="125">12.5 仍受环境限制、无法验证的部分</h3>
+<ol>
+<li><strong>native BEAGLE</strong>：本环境没有 BEAGLE 库（<code>check-environment</code> 显示 <code>beagle 1.10.4/10.5.0: NOT FOUND</code>），因此 <code>beagle</code> 模式的 Java 校验、真实 MCMC 数值、<code>compare</code> 的边际似然仍未验证；<code>run</code>/<code>compare</code> 只验证到“缺库时正确拒绝”。</li>
+<li><strong>容器</strong>：无 docker / apptainer，<code>deploy/Dockerfile</code> 与 <code>apptainer.def</code> 只做静态审阅 + 上游 tarball SHA-256 核对（本轮重新下载 v3.1.2 与 v4.0.1 计算，均相符）。</li>
+<li><strong>Windows / macOS</strong>：未验证；<code>snakemake</code> / <code>nextflow</code> 未安装，相关 2 个用例按设计跳过（Python 3.13 亦非 CI 覆盖的 3.10–3.12，本轮在 3.13.5 上通过）。</li>
+<li><strong>PyPI 发布产物</strong>：只验证了本地 <code>pip wheel</code> 内容（含 <code>xml_attributes.json</code>、两个 jar、<code>__main__.py</code>），未重新发布。</li>
+</ol>
 </body>
 </html>

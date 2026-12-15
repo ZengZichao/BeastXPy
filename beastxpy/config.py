@@ -492,15 +492,18 @@ class ConfigParser:
 
         # The partition validation layer actually runs (ids, tree/clock
         # sharing, shared taxon set) and calibration coordinates are re-checked on
-        # the assembled Partition objects.
-        try:
-            collect_partitions(partitions)
-        except PartitionError as exc:
-            errors.append(f"partitions: {exc}")
-        try:
-            check_partition_ranges(partitions)
-        except PartitionError as exc:
-            errors.append(f"partitions: {exc}")
+        # the assembled Partition objects.  With no partitions at all the
+        # cross-check above already reported it once, so the layer is skipped
+        # instead of repeating the same message under a second prefix.
+        if partitions:
+            try:
+                collect_partitions(partitions)
+            except PartitionError as exc:
+                errors.append(f"partitions: {exc}")
+            try:
+                check_partition_ranges(partitions)
+            except PartitionError as exc:
+                errors.append(f"partitions: {exc}")
 
         # Report ambiguous auto-detected data types.
         for alignment in alignments:

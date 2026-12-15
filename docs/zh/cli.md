@@ -242,7 +242,7 @@ beastxpy container --print docker
 
 **退出码**
 
-0 已打印，1 缺少 --print，2 定义不可用。
+0 已打印，2 缺少 --print 或定义不可用。
 
 ### `beastxpy diagnose`
 
