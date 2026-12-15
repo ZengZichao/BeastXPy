@@ -616,7 +616,7 @@ def build_analysis_block(
     # Normalise here rather than only in the CLI: the analysis registry keys are
     # path_sampling / stepping_stone, while users type path-sampling /
     # stepping-stone.  Accepting either at this choke point means a library
-    # caller cannot write a config the Gate 0 parser will reject.
+    # caller cannot write a config the Config check parser will reject.
     method = normalise_method(method)
     block: Dict[str, Any] = {
         "type": method,
@@ -639,7 +639,7 @@ def build_analysis_block(
 def _clamp_cadence(raw: Dict[str, Any], chain_length: int) -> List[str]:
     """Force every ``log_every`` down to at most ``chain_length``.
 
-    Gate 0 rejects a logger cadence longer than the chain, so a short
+    Config check rejects a logger cadence longer than the chain, so a short
     comparison chain would otherwise fail before BEAST ever started.  Returns
     the list of adjustments made (recorded for transparency).
     """
@@ -1726,13 +1726,13 @@ def pairwise_log_bayes_factors(models: Sequence[ModelResult]) -> List[Dict[str, 
 
 
 def parse_config(path: Path) -> Any:
-    """Parse one configuration (Gate 0) or raise :class:`CompareError`."""
+    """Parse one configuration (Config check) or raise :class:`CompareError`."""
     try:
         return ConfigParser().parse(str(path))
     except ConfigError as exc:
         raise CompareError(
             f"{path.name}: configuration error: {exc}",
-            fix="fix the configuration (run 'beastxpy generate --config ...' to see Gate 0).",
+            fix="fix the configuration (run 'beastxpy generate --config ...' to see Config check).",
         ) from exc
     except (OSError, yaml.YAMLError) as exc:
         raise CompareError(

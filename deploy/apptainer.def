@@ -24,26 +24,38 @@ From: eclipse-temurin:17-jdk-jammy@sha256:73ed442231ec66cfe48cae0b263ce619a75ab9
         python3 python3-pip python3-dev build-essential cmake curl ca-certificates
     rm -rf /var/lib/apt/lists/*
 
-    # Native BEAGLE. Use a local tarball when one was dropped into
-    # deploy/beagle/, otherwise download the pinned official release.  Both
-    # paths must match the pinned SHA-256; a mismatch aborts the build.
-    mkdir -p /tmp/beagle
-    if [ -f /tmp/beagle-src/beagle-lib.tar.gz ]; then
-        cp /tmp/beagle-src/beagle-lib.tar.gz /tmp/beagle.tar.gz
-    else
-        curl -fsSL https://codeload.github.com/beagle-dev/beagle-lib/tar.gz/refs/tags/v4.0.1 \
-            -o /tmp/beagle.tar.gz
-    fi
-    echo "9d258cd9bedd86d7c28b91587acd1132f4e01d4f095c657ad4dc93bd83d4f120  /tmp/beagle.tar.gz" \
-        | sha256sum -c -
-    tar -xzf /tmp/beagle.tar.gz -C /tmp/beagle --strip-components=1
-    cd /tmp/beagle
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_CUDA=OFF
-    cmake --build build --parallel "$(nproc)"
-    cmake --install build
+    # Native BEAGLE, both ABIs: 3.1.2 for BEAST 1.10.4 and 4.0.1 for BEAST X
+    # 10.5.0. A tarball dropped into deploy/beagle/ as
+    # beagle-lib-<version>.tar.gz (beagle-lib.tar.gz is accepted for 4.0.1) is
+    # used instead of downloading; every path must match the pinned SHA-256.
+    build_beagle() {
+        version="$1"; url="$2"; sha="$3"
+        mkdir -p "/tmp/beagle-${version}"
+        if [ -f "/tmp/beagle-src/beagle-lib-${version}.tar.gz" ]; then
+            cp "/tmp/beagle-src/beagle-lib-${version}.tar.gz" "/tmp/beagle-${version}.tar.gz"
+        elif [ "${version}" = "4.0.1" ] && [ -f /tmp/beagle-src/beagle-lib.tar.gz ]; then
+            cp /tmp/beagle-src/beagle-lib.tar.gz "/tmp/beagle-${version}.tar.gz"
+        else
+            curl -fsSL "${url}" -o "/tmp/beagle-${version}.tar.gz"
+        fi
+        echo "${sha}  /tmp/beagle-${version}.tar.gz" | sha256sum -c -
+        tar -xzf "/tmp/beagle-${version}.tar.gz" -C "/tmp/beagle-${version}" --strip-components=1
+        cmake -S "/tmp/beagle-${version}" -B "/tmp/beagle-${version}/build" \
+              -DCMAKE_BUILD_TYPE=Release -DBUILD_CUDA=OFF
+        cmake --build "/tmp/beagle-${version}/build" --parallel "$(nproc)"
+        cmake --install "/tmp/beagle-${version}/build" --prefix "/opt/beagle/${version}"
+        rm -rf "/tmp/beagle-${version}" "/tmp/beagle-${version}.tar.gz"
+        test -e "/opt/beagle/${version}/lib/libhmsbeagle.so"
+    }
+    build_beagle 3.1.2 \
+        https://codeload.github.com/beagle-dev/beagle-lib/tar.gz/refs/tags/v3.1.2 \
+        dd872b484a3a9f0bce369465e60ccf4e4c0cd7bd5ce41499415366019f236275
+    build_beagle 4.0.1 \
+        https://codeload.github.com/beagle-dev/beagle-lib/tar.gz/refs/tags/v4.0.1 \
+        9d258cd9bedd86d7c28b91587acd1132f4e01d4f095c657ad4dc93bd83d4f120
+    rm -rf /tmp/beagle-src
+    printf '%s\n' /opt/beagle/3.1.2/lib /opt/beagle/4.0.1/lib > /etc/ld.so.conf.d/beagle.conf
     ldconfig
-    rm -rf /tmp/beagle /tmp/beagle-src /tmp/beagle.tar.gz
-    test -e /usr/local/lib/libhmsbeagle.so
 
     # BeastXPy itself. The BEAST jars are committed under
     # beastxpy/tools/jars/, so Gate 3 works without network access.
@@ -62,7 +74,8 @@ From: eclipse-temurin:17-jdk-jammy@sha256:73ed442231ec66cfe48cae0b263ce619a75ab9
     export LANG=C.UTF-8
     export LC_ALL=C.UTF-8
     export PYTHONUNBUFFERED=1
-    export BEASTX_BEAGLE_10_5_0_LIB=/usr/local/lib
+    export BEASTX_BEAGLE_1_10_4_LIB=/opt/beagle/3.1.2/lib
+    export BEASTX_BEAGLE_10_5_0_LIB=/opt/beagle/4.0.1/lib
 
 %runscript
     exec beastxpy "$@"
@@ -74,14 +87,14 @@ From: eclipse-temurin:17-jdk-jammy@sha256:73ed442231ec66cfe48cae0b263ce619a75ab9
     BeastXPy 0.1.2 - reproducible BEAST 1 divergence-time estimation.
 
     The image contains Python, a JDK 17, the BEAST 1.10.4 and BEAST X 10.5.0
-    jars that ship with the repository, and native BEAGLE 4.0.1 for BEAST X
-    10.5.0. It runs as the unprivileged user `beastxpy` and its entrypoint is
-    `beastxpy`.
+    jars that ship with the repository, and native BEAGLE for both ABIs
+    (3.1.2 for BEAST 1.10.4, 4.0.1 for BEAST X 10.5.0). It runs as the
+    unprivileged user `beastxpy` and its entrypoint is `beastxpy`.
 
     Example:
         apptainer run beastxpy_0.1.2.sif --help
         apptainer exec --bind "$PWD:/work" beastxpy_0.1.2.sif \
-            beastxpy generate --config /work/config.yaml --help
+            beastxpy generate --config /work/config.yaml --output /work/out.xml
 
-    BEAGLE 3.1.0 (the ABI BEAST 1.10.4 needs) is not bundled; bind-mount it and
-    set BEASTX_BEAGLE_1_10_4_LIB if you need native likelihoods on 1.10.4.
+    `beastxpy check-environment` shows both BEAGLE libraries as FOUND and
+    `beastxpy run` executable for either BEAST version.

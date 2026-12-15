@@ -12,7 +12,7 @@ The report includes the assessment if it can find one. Normal order:
 beastxpy assess runs/demo --json runs/demo/assessment.json
 ```
 
-You can skip this step: `report` then follows the first honesty rule below.
+You can skip this step: `report` then follows the first honesty rule below. The work directory may be the one `beastxpy run` wrote (`1/`, `seed_1/` or `chain_1/` sub-directories) or one that contains it a level down under `raw/`, `chains/`, `runs/` or `results/`; `--workdir PATH` is an alias of the `WORKDIR` positional.
 
 ## Step 2 — Render
 
@@ -35,14 +35,15 @@ The file has no external CSS, JavaScript, fonts or images: it opens from `file:/
 
 ## Sections
 
-Conclusion, provenance and fingerprints, Gate 0-3 status, automatic priors (when the generated XML contains `BXP auto prior` annotations), diagnostics, run metadata, trace and assessment summary, a hashed file manifest, and the limitations.
+Conclusion, provenance and fingerprints, check status (config, XML structure, model, Java validation), automatic priors (when the generated XML contains `BXP auto prior` annotations), diagnostics, run metadata, trace and assessment summary, a hashed file manifest, and the limitations.
 
 The automatic-prior section lists the parameter, the emitted distribution and the XML source. It is extracted from the generated document, not inferred from the YAML; a workdir without a generated XML says so.
 
 ## Honesty rules
 
 * If `assess` was not run, the report says **not assessed / 未评估** and shows no diagnostic numbers. It never estimates or back-fills them.
-* A Gate that did not run is shown as `not-run` with its reason, never as a tick.
+* If an assessment file is found but its recorded seeds do not match the chains in the work directory, the report says `assessment: found but not used (it does not describe this workdir)` and quotes no verdict from it.
+* A check that did not run is shown as `not-run` with its reason, never as a tick.
 * Every user-supplied string is HTML-escaped before it is written.
 
 ## Languages

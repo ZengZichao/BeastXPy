@@ -1,0 +1,10 @@
+== run without native BEAGLE
+run refused: no native BEAGLE library found for BEAST 1.10.4; BEAST cannot evaluate <treeLikelihood> without it, so the run was not started and no seed directory was created
+  next step: install BEAGLE 3.1.x, then export BEASTX_BEAGLE_1_10_4_LIB=/path/to/the/directory that contains libhmsbeagle-jni.so (Linux), libhmsbeagle-jni.jnilib (macOS) or hmsbeagle64.dll (Windows); run `beastxpy check-environment` to confirm. If the JVM finds the library another way, re-run with --allow-no-beagle.
+exit=2
+workdir exists: no
+
+== run with --allow-no-beagle (escape hatch)
+  seed 1: FAILED (exit 1) in 0.4s [log: run_nb2/1/run.log]
+fingerprint: BXP-81d7f5711b6d-0.1.2 (content: BXP-81d7f5711b6d21b7)
+workdir exists: yes

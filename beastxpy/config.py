@@ -1,6 +1,6 @@
 """Strict YAML configuration parsing for BeastXPy.
 
-``ConfigParser`` implements Gate 0 of the four-check scheme: every rule that
+``ConfigParser`` implements Config check of the four-check scheme: every rule that
 can be applied while the YAML and the alignment files are being read is applied
 here, fail-fast, before any XML exists. Unknown keys, quoted booleans,
 out-of-domain priors, illegal characters, provenance violations, `tree:
@@ -225,7 +225,7 @@ CONFIG_FIELD_AUDIT: Dict[str, Dict[str, str]] = {
         "consumer": "CalibrationPoint.is_root -> global taxa tmrca/prior/constraint/log",
         "status": "implemented",
     },
-    "calibrations[].provenance": {"consumer": "provenance comment + Gate 0", "status": "validated"},
+    "calibrations[].provenance": {"consumer": "provenance comment + Config check", "status": "validated"},
     "parameter_priors": {"consumer": "model.py explicit priors", "status": "implemented"},
     "mcmc.chain_length": {"consumer": "model.py <mcmc chainLength>", "status": "implemented"},
     "mcmc.pre_burnin": {"consumer": "model.py <mcmc preBurnin>", "status": "implemented"},
@@ -271,7 +271,7 @@ RECOGNIZED_PARAMETER_KEYS = (
 
 
 class ConfigError(ValueError):
-    """Raised when a configuration file fails Gate 0 checks."""
+    """Raised when a configuration file fails the config check."""
 
 
 def _fail(errors: List[str], message: str) -> None:
@@ -301,6 +301,20 @@ _UniqueKeySafeLoader.add_constructor(
 # ---------------------------------------------------------------------------
 # Validation helpers
 # ---------------------------------------------------------------------------
+
+
+def _format_error_list(errors: List[str]) -> str:
+    """Render several configuration problems as one readable message.
+
+    A single problem stays a single sentence; several unrelated problems are
+    numbered one per line instead of being glued together with ``"; "`` (which
+    turned a typo and its follow-on symptom into one unreadable line).
+    """
+    if len(errors) == 1:
+        return errors[0]
+    lines = [f"{len(errors)} configuration problems found:"]
+    lines.extend(f"  {index}. {error}" for index, error in enumerate(errors, start=1))
+    return "\n".join(lines)
 
 
 def _check_known_keys(
@@ -392,7 +406,7 @@ def _parse_real_parameter(
 
 
 class ConfigParser:
-    """Parse and validate a BeastXPy YAML configuration (Gate 0)."""
+    """Parse and validate a BeastXPy YAML configuration (Config check)."""
 
     VALID_DATA_TYPES = VALID_DATA_TYPES
     VALID_SUBSTITUTION_MODELS = VALID_SUBSTITUTION_MODELS
@@ -431,7 +445,7 @@ class ConfigParser:
 
         _check_known_keys(raw, TOP_LEVEL_KEYS, "config", errors)
         if errors:
-            raise ConfigError("; ".join(errors))
+            raise ConfigError(_format_error_list(errors))
 
         metadata = self._parse_metadata(raw.get("metadata", {}), path, errors)
         control = self._parse_control(raw.get("control", {}), errors)
@@ -533,7 +547,7 @@ class ConfigParser:
                 errors.append(gate)
 
         if errors:
-            raise ConfigError("; ".join(errors))
+            raise ConfigError(_format_error_list(errors))
 
         return BEASTConfig(
             metadata=metadata,
@@ -1385,7 +1399,7 @@ class ConfigParser:
 
         # Partial taxon-set overlap makes it impossible for both clades to be
         # monophyletic on one tree; nested/disjoint clades are fine.  Age
-        # ordering itself is Gate 2 (diagnostics) territory.
+        # ordering itself is Model check (diagnostics) territory.
         for index, left in enumerate(result):
             if left.is_root:
                 continue
@@ -2055,7 +2069,7 @@ class ConfigParser:
             return {}
         try:
             validate_analysis(analysis_type, raw, errors)
-        except Exception as exc:  # noqa: BLE001 - reported as a Gate 0 error
+        except Exception as exc:  # noqa: BLE001 - reported as a Config check error
             errors.append(f"analysis: {type(exc).__name__}: {exc}")
         return dict(raw)
 
@@ -2072,7 +2086,7 @@ class ConfigParser:
         Fragments are **off by default**: they take effect only when this block
         sets ``enabled: true`` or the command line passes
         ``--allow-custom-fragments``, and whatever is inserted must still pass
-        Gate 3 against the official BEAST jars.
+        Java validation against the official BEAST jars.
         """
         if raw is None or raw == {}:
             return {}

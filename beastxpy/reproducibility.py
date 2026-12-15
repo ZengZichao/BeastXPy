@@ -58,7 +58,7 @@ def _fingerprint_payload(config: BEASTConfig) -> Dict[str, Any]:
     payload = config.to_dict()
     payload["fingerprint_schema"] = FINGERPRINT_SCHEMA_VERSION
 
-    # Diagnostics settings influence Gate 2 only (nothing is written to XML).
+    # Diagnostics settings influence Model check only (nothing is written to XML).
     payload.pop("diagnostics", None)
 
     metadata = payload.get("metadata") or {}
@@ -370,7 +370,7 @@ def generate_methods_latex(
 ) -> str:
     """Render the methodology paragraph as LaTeX.
 
-    ``validated`` must only be true when Gate 3 actually ran and passed for
+    ``validated`` must only be true when Java validation actually ran and passed for
     every requested version; ``validation_versions`` lists those versions.
     When ``validated`` is false the paragraph explicitly states that BEAST
     parser validation was *not* performed (or that it failed, when

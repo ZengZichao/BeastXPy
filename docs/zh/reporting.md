@@ -12,7 +12,7 @@
 beastxpy assess runs/demo --json runs/demo/assessment.json
 ```
 
-这一步可以跳过：跳过后 `report` 就按下面的第一条诚实规则处理。
+这一步可以跳过：跳过后 `report` 就按下面的第一条诚实规则处理。工作目录既可以是 `beastxpy run` 写出的目录（其下为 `1/`、`seed_1/` 或 `chain_1/` 子目录），也可以是再往下一层、通过 `raw/`、`chains/`、`runs/` 或 `results/` 容器目录包含它的目录；`--workdir PATH` 是 `WORKDIR` 位置参数的别名。
 
 ## 第 2 步 —— 渲染
 
@@ -35,14 +35,15 @@ assessment: present (verdict fail)
 
 ## 章节
 
-结论、溯源与指纹、Gate 0-3 状态、自动先验（当生成 XML 含有 `BXP auto prior` 注释时）、诊断、运行元数据、trace 与评估摘要、带哈希的文件清单，以及能力边界。
+结论、溯源与指纹、各道检查的状态（配置、XML 结构、模型、Java 校验）、自动先验（当生成 XML 含有 `BXP auto prior` 注释时）、诊断、运行元数据、trace 与评估摘要、带哈希的文件清单，以及能力边界。
 
 自动先验一节列出参数、发出的分布与 XML 来源。内容从生成文档中提取，不是从 YAML 推断；工作目录没有生成 XML 时会明确说明。
 
 ## 诚实规则
 
 * 没有运行 `assess` 时，报告明确写 **not assessed / 未评估**，并且不显示任何诊断数字，绝不估算或回填。
-* 未运行的 Gate 显示为 `not-run` 并附原因，绝不会显示成对勾。
+* 若找到了评估文件，但它记录的种子与工作目录里的链不匹配，报告会写 `assessment: found but not used (it does not describe this workdir)`，不引用其中的任何判定。
+* 未运行的检查显示为 `not-run` 并附原因，绝不会显示成对勾。
 * 所有用户提供的字符串在写入前都做 HTML 转义。
 
 ## 语言

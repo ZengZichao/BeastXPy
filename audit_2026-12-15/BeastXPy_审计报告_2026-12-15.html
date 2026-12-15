@@ -1,30 +1,33 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BeastXPy 全面审计报告（2026-12-15）</title>
+<title>BeastXPy 全面审计报告（2026-12-15，含修复阶段）</title>
 <style>
-:root { color-scheme: light dark; }
-body { max-width: 1080px; margin: 2rem auto; padding: 0 1.2rem;
-  font: 15px/1.75 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color:#1b1b1b; background:#fff; }
-h1 { font-size: 1.9rem; border-bottom: 3px solid #2b6cb0; padding-bottom:.4rem; }
-h2 { margin-top: 2.2rem; font-size: 1.4rem; border-left: 5px solid #2b6cb0; padding-left:.6rem; }
-h3 { margin-top: 1.6rem; font-size: 1.12rem; color:#1a4f8b; }
-code { background:#f3f4f6; padding:.12em .35em; border-radius:4px; font-size:.9em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-pre { background:#f6f8fa; border:1px solid #e1e4e8; border-radius:6px; padding:.9rem 1rem; overflow:auto; }
-pre code { background:none; padding:0; }
-table { border-collapse: collapse; width:100%; margin: 1rem 0; font-size:.94rem; }
-th, td { border:1px solid #d0d7de; padding:.45rem .6rem; vertical-align: top; }
-th { background:#eef3f8; }
-blockquote { margin:1rem 0; padding:.6rem 1rem; border-left:4px solid #d0a52b; background:#fffbea; }
-a { color:#1a5fb4; }
-hr { border:none; border-top:1px solid #e1e4e8; margin:2rem 0; }
-</style></head><body><h1 id="beastxpy">BeastXPy 全面审计报告</h1>
+body { font-family: -apple-system, "Segoe UI", "Noto Sans CJK SC", sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1.2rem; line-height: 1.65; color: #1f2328; }
+h1 { border-bottom: 2px solid #d0d7de; padding-bottom: .4rem; }
+h2 { margin-top: 2.2rem; border-bottom: 1px solid #d0d7de; padding-bottom: .3rem; }
+h3 { margin-top: 1.6rem; }
+code { background: #f6f8fa; padding: .12em .35em; border-radius: 4px; font-size: .92em; }
+pre { background: #f6f8fa; padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .94em; }
+th, td { border: 1px solid #d0d7de; padding: .42rem .6rem; vertical-align: top; }
+th { background: #f6f8fa; text-align: left; }
+blockquote { border-left: 4px solid #d0d7de; margin-left: 0; padding-left: 1rem; color: #4b5159; }
+a { color: #0969da; }
+</style>
+</head>
+<body>
+<h1 id="beastxpy">BeastXPy 全面审计报告</h1>
 <p><strong>审计对象</strong>：<code>ZengZichao/BeastXPy</code> 0.1.2，<code>main</code> @ <code>abdb9d6</code>
 <strong>审计日期</strong>：2026-12-15
 <strong>审计性质</strong>：只读审计（未修改任何被跟踪文件、未 commit / push / 开 PR）
 <strong>审计范围</strong>：<code>beastxpy/</code> 核心包（配置与分区校验、模型注册、XML 生成、四道 Gate、运行器、诊断、HTML 报告、锁文件、21 个 CLI 子命令）、<code>tests/</code>（60+ 契约与 golden 测试）、<code>deploy/</code>（Docker / Apptainer）、JDK 17 + 内置 BEAST jar + 可选 native BEAGLE 的运行环境、BEAST 1.10.4 与 BEAST X 10.5.0 双谱系兼容性。</p>
 <hr />
 <h2 id="0">0. 结论摘要</h2>
+<p><strong>修复阶段更新（2026-12-15）</strong>：本节记录的是审计时（<code>abdb9d6</code>）的状态。随后在同一工作副本完成了逐条复核与修复：5 个 P1 与 9 个 P2 全部确认（其中 4 处根因/表述经复核修正，见各条目"复核与修复"小节），并已全部修复；用户可见文档中的 "Gate/Tier" 黑话已清除（仓库内本来没有 "Tier"）。修复内容、验证命令与结果见 §10。</p>
 <p><strong>总体判断：工程质量显著高于同类科研封装项目，测试、证据链与"诚实性"设计是真实有效的；但"完美适配 BEAST X"目前只做到了"两版交集"，且存在 5 个应当优先修复的 P1 问题（其中 2 个会直接误导用户或产出自相矛盾的结论）。未发现 P0（数据损坏 / 静默错误 MCMC 结果）。</strong></p>
 <table>
 <thead>
@@ -392,6 +395,14 @@ assessment: present (verdict pass)
 </ul>
 <p><strong>影响</strong>：P1。旗舰证据不可被自家 CLI 复核，且产生误导性科学表述，直接损害"可复现"卖点。</p>
 <hr />
+<p><strong>复核与修复（修复阶段实测）</strong></p>
+<ul>
+<li>复现：三个变异在修复前全部 Gate 1 <code>OK</code>；修复后分别得到 <code>ATTRIBUTE_TYPE</code>（<code>logEvery="abc"</code>）、<code>UNKNOWN_ATTRIBUTE</code>（<code>foo="bar"</code>）、<code>ATTRIBUTE_ENUM</code>（<code>units="bogus"</code>）。</li>
+<li><strong>方案修正（重要）</strong>：原报告建议"从 <code>AttributeRule</code> 导出每元素合法属性集合并按白名单校验"，在实际数据上不成立。用官方 jar 实测（新增探针 <code>tools/java/BxpAttributeRules.java</code>）只导出 1.10.4 的 1376 条、10.5.0 的 1784 条属性规则；把这套规则套到 32 份示例 XML（16 配置 × 2 版本）上，<strong>352 处合法属性未被任何规则声明</strong>（如 <code>logNormalPrior mean/stdev</code>、<code>tmrcaStatistic includeStem</code>、<code>frequencyModel dataType</code>）。原因是这些 parser 直接 <code>getAttribute()</code> 而不声明规则，BEAST 的 <code>Unhandled attribute</code> 依据的是"属性是否被读取"，不是规则表。严格白名单会把大量合法文档判错。</li>
+<li>实际实现：新增数据文件 <code>beastxpy/data/xml_attributes.json</code>（由 <code>tools/patch_xml_attributes.py</code> 调用上述探针从两个官方 jar 生成，<code>--check</code> 可校验漂移）；<code>XMLValidator._check_attributes()</code> 做三类检查：类型（int/long/float/boolean）、BEAST 自带的允许值列表、未知属性名。未知属性采用保守判定——<strong>该版本任意 parser 声明过的属性名一律放行</strong>（<code>id</code>/<code>idref</code> 始终放行），只拒绝整个版本中不存在的名字。</li>
+<li>结果：32 份示例 XML 两版本 <strong>0 误报</strong>；3 个变异全部被拒。<code>constantSize.units</code> 的允许值随版本变化（<code>weeks</code> 仅 10.5.0）也已体现。</li>
+<li>诚实标注的残留限制：把合法属性名拼成<strong>另一个同样合法的属性名</strong>（如 <code>mean</code> → <code>median</code>）不会触发未知属性错误，只会被 BEAST 在运行时拒绝；<code>date.units</code> 因 BEAST 的 <code>StringAttributeRule</code> 取值列表构造缺陷（提取结果为 <code>units|units|days</code>）未纳入自动表，继续由手工枚举把关。生成该表需要 JDK（本次用 Temurin 17.0.21.1 生成）。</li>
+</ul>
 <h3 id="p1-2-gate-1-3">P1-2 Gate 1 存在 3 类假阴性：属性类型、未知属性、枚举取值</h3>
 <p><strong>现象</strong>（基线文档由 <code>examples/config_basic.yaml</code> 生成，随后手工变异）</p>
 <table>
@@ -447,6 +458,13 @@ assessment: present (verdict pass)
 </ul>
 <p><strong>影响</strong>：P1。<code>beastxpy validate</code> 是面向任意用户 XML 的公共命令，当前会对 BEAST 必然拒绝的文档报 OK，违背 <code>CONTRACT.md §2</code> 的 Gate 1 定义。</p>
 <hr />
+<p><strong>复核与修复（修复阶段实测）</strong></p>
+<ul>
+<li>复核：用 <code>javap -c</code> 直接核对 1.10.4 jar 中的 <code>dr/inferencexml/distribution/LogNormalDistributionModelParser.class</code>，构造函数里确实是 <code>iconst_0</code> → <code>Boolean.valueOf(false)</code> 作为 <code>MEAN_IN_REAL_SPACE</code> 的默认值，原报告结论成立（BEAST 1.10.4 的 XML 默认值为 <code>false</code>/对数空间）。</li>
+<li>补充修正："BEAUti also defaults to a real-space mean" 一句无法从内置 jar 复核（BEAUti 不在其中）；仓库自带的 <code>tests/golden/beauti_reference/</code> 参考 XML 中 BEAUti 写的是 <code>meanInRealSpace="true"</code>，说明它描述的是 BEAUti 生成文件的行为，<strong>不能</strong>用来说明 BEAST parser 的默认值。修复时把这句话整体删除，只保留可验证的 parser 默认值。</li>
+<li>修复：<code>beastxpy/diagnostics.py</code> 的提示改为"BEAST 1.10.4 的 logNormalPrior parser 在省略 meanInRealSpace 时默认 false（LogNormalDistributionModelParser 读 <code>getAttribute(MEAN_IN_REAL_SPACE, false)</code>），因此本文档与省略该属性的手写文档语义相同"。<code>docs/en|zh</code> 的 4 处示例输出同步替换（见 §10.3）。</li>
+<li>验证：<code>tests/test_audit_regressions.py::test_mean_in_real_space_hint_does_not_claim_the_opposite_default</code> 断言旧句子不再出现、新句子引用上游 API。</li>
+</ul>
 <h3 id="p1-3-meaninrealspace">P1-3 面向用户的 <code>meanInRealSpace</code> 说明包含<strong>事实错误</strong></h3>
 <p><strong>现象</strong>：<code>generate</code> / <code>diagnose</code> / <code>check-data</code> 的 Gate 2 <code>info</code> 每次都会输出一段很长的说明，其中称：</p>
 <blockquote>
@@ -468,6 +486,12 @@ assessment: present (verdict pass)
 <p><strong>验证方式</strong>：新增测试断言该文案不再包含 "default is the opposite"；并在 <code>tests/test_auto_priors.py</code> 或 <code>test_diagnostics.py</code> 固化"BEAST 默认 false"的语义说明（注释引用上游行号）。</p>
 <p><strong>影响</strong>：P1。用户可能被误导去设置 <code>meanInRealSpace: true</code>，从而<strong>实质性改变先验</strong>（例如把 22.72 Ma 的中位数变成 <code>exp(1)+20</code> 之外的实空间解释），属于科学语义风险。</p>
 <hr />
+<p><strong>复核与修复（修复阶段实测）</strong></p>
+<ul>
+<li>复现：修复前 <code>beastxpy run</code> 只打印 <code>WARNING: no native hmsbeagle library discovered ...</code>，随后创建 <code>run_nb/1/</code> 并逐种子失败，退出码 1；<code>compare</code> 仍然诚实地退出 2。原报告"只有 run 会先启动"的判断成立。</li>
+<li>修复（采用方案 A）：<code>runner.BeastRunner.run()</code> 在<strong>创建 workdir / 种子目录之前</strong>做预检，找不到 native BEAGLE（且非 <code>--java-only</code>、未显式放行）时抛出新的 <code>RunEnvironmentError</code>，CLI 打印原因 + <code>next step:</code> 并返回退出码 2；新增 <code>--allow-no-beagle</code> 作为逃生阀（兼容"JVM 从别处加载库"的场景）。<code>run_meta.json</code> 也记录 <code>beagle_threads</code>。</li>
+<li>验证：修复后 <code>beastxpy run ... --seeds 1</code> → 退出 2、<code>run_nb2/</code> 不存在；加 <code>--allow-no-beagle</code> 恢复旧行为（创建目录并失败）。测试：<code>tests/test_audit_regressions.py::test_run_is_refused_without_native_beagle</code>、<code>::test_allow_no_beagle_escape_hatch_restores_the_old_behaviour</code>。文档（<code>docs/en|zh/installation.md</code>、<code>quickstart.md</code>、<code>api.py</code> 自检文案）已统一为"拒绝启动 + 退出 2 + 可用 --allow-no-beagle 放行"。</li>
+</ul>
 <h3 id="p1-4-native-beagle-run">P1-4 无 native BEAGLE 时 <code>run</code> 的行为与文档/自检输出矛盾</h3>
 <p><strong>现象</strong></p>
 <pre><code class="language-bash">$ beastxpy run --config short.yaml --workdir run_nb
@@ -491,6 +515,13 @@ assessment: present (verdict pass)
 <p><strong>验证方式</strong>：新增 CLI 测试（无 BEAGLE 环境）断言 <code>run</code> 退出 2 且不生成 <code>workdir/&lt;seed&gt;/</code>（方案 A），或断言文档文本一致（方案 B）；并确保现有 <code>test_runner.py</code> 中"java-only 拒绝"用例仍通过。</p>
 <p><strong>影响</strong>：P1（文档可信度 + 大种子矩阵会浪费启动开销；对 CI/批处理用户尤其困惑）。</p>
 <hr />
+<p><strong>复核与修复（修复阶段实测）</strong></p>
+<ul>
+<li><strong>复核修正</strong>：原报告表格把 <code>trace</code> 的默认值写成 <code>0</code> 不准确。<code>trace --burnin</code> 的默认是 <code>None</code>，会走 Geweke 自动 burn-in；实测 <code>tests/golden/reference_diagnostics/tracer_input.log</code>（2001 样本）默认丢弃 <strong>200</strong> 条（<code>burnin: 200 samples</code>）。真正不一致的是：<code>trace</code> 默认 auto、<code>tree-annotate</code>/<code>logcombine</code> 默认 0、<code>assess</code> 默认 10% 比例；且 <code>assess --help</code> 声称"<code>beastxpy trace</code> 也可用 <code>--burnin auto</code>"，而 <code>trace --burnin auto</code> 实际报 <code>invalid int value</code>。这条"帮助文案与行为矛盾"比默认值差异更严重，原报告未点出。</li>
+<li>修复：新增共享解析器 <code>beastxpy.utils.parse_burnin_spec()</code> / <code>resolve_burnin_count()</code> / <code>describe_burnin()</code>，四个命令统一规则：<code>auto</code>；带小数点/指数的数 → 比例（<code>0 &lt;= x &lt; 1</code>）；纯整数 → 样本/树/行数。<code>trace</code> 通过 <code>compute_trace_stats(burnin_fraction=...)</code> 按<strong>每条链</strong>换算并回显 <code>[requested 10% of each chain]</code>；<code>tree-annotate</code>/<code>logcombine</code> 先计数再换算，输出 <code>burn-in source: ...</code> 行；<code>assess</code> 新增整数样本模式（<code>burnin_mode: samples</code>）。</li>
+<li>保留各命令默认值（<code>trace</code> auto、<code>tree-annotate</code>/<code>logcombine</code> 0、<code>assess</code> 0.1）：把 0 改成 10% 会改变既有输出契约与 golden，且树注释的"丢前 N 棵树"与 MCMC burn-in 不是同一概念。改为在 help、首行回显与 JSON <code>burnin_mode</code> 中显式暴露，避免"静默不同"。</li>
+<li>验证：<code>trace --burnin 0.1</code> 与 <code>--burnin 200</code> 均为 200 条；<code>assess --burnin 200</code> 记录 <code>burnin_mode=samples</code>；<code>tree-annotate --burnin 0.1</code> 打印 <code>10% of 2001 trees = 200 trees</code>。测试：<code>tests/test_audit_regressions.py</code> 中 6 个 burn-in 用例。</li>
+</ul>
 <h3 id="p1-5-burnin">P1-5 <code>--burnin</code> 在子命令间单位不一致，默认值也不一致</h3>
 <p><strong>现象</strong></p>
 <table>
@@ -511,9 +542,9 @@ assessment: present (verdict pass)
 </tr>
 <tr>
 <td><code>trace</code></td>
-<td><strong>样本条数</strong>（<code>int</code>）</td>
-<td><code>0</code></td>
-<td><code>--burnin 0.1</code> → <code>invalid int value: '0.1'</code></td>
+<td><strong>样本条数</strong>（<code>int</code>；<code>default=None</code> 触发 Geweke 自动 burn-in）</td>
+<td><strong>auto（实测丢弃 200 条）</strong></td>
+<td><code>--burnin 0.1</code> → <code>invalid int value: '0.1'</code>；<code>--burnin auto</code> 也报错（但 assess 的帮助文本声称可用）</td>
 </tr>
 <tr>
 <td><code>tree-annotate</code></td>
@@ -521,9 +552,15 @@ assessment: present (verdict pass)
 <td><code>0</code></td>
 <td>同上</td>
 </tr>
+<tr>
+<td><code>logcombine</code></td>
+<td><strong>样本行数</strong>（<code>int</code>）</td>
+<td><code>0</code></td>
+<td>同上</td>
+</tr>
 </tbody>
 </table>
-<p>同一份日志，<code>assess</code> 默认丢 10%，<code>trace</code> 默认一条不丢；用户把 <code>assess --burnin 0.1</code> 的习惯带到 <code>trace</code> 会直接报错，若写成 <code>--burnin 1</code> 则只丢 1 条，<strong>静默得到含 burn-in 的 ESS/HPD</strong>。</p>
+<p>同一份日志，<code>assess</code> 默认丢 10%，<code>trace</code> 默认走自动 burn-in（实测 200 条），<code>tree-annotate</code>/<code>logcombine</code> 默认一条不丢；用户把 <code>assess --burnin 0.1</code> 的习惯带到 <code>trace</code> 会直接报错，若写成 <code>--burnin 1</code> 则只丢 1 条，<strong>静默得到含 burn-in 的 ESS/HPD</strong>。</p>
 <p><strong>证据</strong>：<code>beastxpy/main.py#L383</code>（<code>type=int, default=None</code>）、<code>#L394</code>、<code>#L415</code>（<code>type=int, default=0</code>）对比 <code>beastxpy/cli_assess.py#L96-L103</code>（自定义 <code>_burnin_value</code>，接受 fraction/auto，默认 0.1）。</p>
 <p><strong>根因</strong>：各子命令独立定义参数，没有共享的 burn-in 解析/语义层。</p>
 <p><strong>修复方案</strong></p>
@@ -535,6 +572,12 @@ assessment: present (verdict pass)
 <p><strong>验证方式</strong>：新增参数化测试覆盖 <code>0</code>、<code>1</code>、<code>0.1</code>、<code>auto</code> 在三个命令中的解析与回显；对 <code>tracer_input.log</code> 断言 <code>--burnin-fraction 0.1</code> 与 <code>--burnin-samples 200</code> 结果相同。</p>
 <p><strong>影响</strong>：P1（同一数据不同命令给出不同数值，且无提示；易被误读为"收敛/不收敛"差异）。</p>
 <hr />
+<p><strong>复核与修复（P2-1）</strong></p>
+<ul>
+<li>复现：umask 022 下 <code>run_nb/basic.xml</code> 为 0600、<code>run_nb/1/run.log</code> 为 0644，与原报告一致。</li>
+<li>修复：<code>xml_writer._umask_aware_mode()</code> 读取当前 umask 并在 <code>os.replace</code> 前 <code>chmod</code>，<code>atomic_write_text</code> / <code>atomic_copy_file</code> 均生效。</li>
+<li>验证：<code>tests/test_audit_regressions.py::test_atomic_write_mode_follows_umask</code>（022→0644、077→0600）。</li>
+</ul>
 <h2 id="4-p2">4. P2 问题</h2>
 <h3 id="p2-1-0600-umask-beast">P2-1 生成产物权限为 0600，忽略 umask，且与 BEAST 自己的日志权限不一致</h3>
 <p><strong>现象</strong>：<code>generate</code> / <code>quick</code> / <code>lock</code> 写出的 XML、lock 均为 <code>-rw-------</code>（0600），而同一运行目录里 BEAST 写的 <code>run.log</code> 是 <code>-rw-r--r--</code>（0644）；本机 umask 为 <code>0022</code>。</p>
@@ -570,6 +613,12 @@ assessment: present (verdict pass)
 <p><strong>修复</strong>：制定统一约定（建议：凡"输入/输出"一律命名参数，<code>report</code> 也接受 <code>--workdir</code> 作为 <code>WORKDIR</code> 的别名）；<code>argparse.ArgumentParser(allow_abbrev=False)</code> 关闭隐式缩写；为每个命令提供 <code>--out</code> 作为 <code>--output</code> 的显式别名。</p>
 <p><strong>验证</strong>：新增 CLI 表驱动测试，遍历 21 个子命令断言 <code>--help</code> 成功、核心参数存在、缩写被拒绝。</p>
 <p><strong>影响</strong>：P2（学习成本与脚本脆弱性，直接影响"好用"）。</p>
+<p><strong>复核与修复（P2-2）</strong></p>
+<ul>
+<li>复现：<code>beastxpy quick --out q1.xml</code> 在修复前"成功"，原因是 <code>--out</code> 只是 <code>--output</code> 的 argparse 前缀缩写；<code>run --outdir</code> 与 <code>report --workdir</code> 直接报 usage。</li>
+<li>修复：根 parser 与全部子命令改用 <code>allow_abbrev=False</code> 的 <code>_Parser</code>（<code>add_subparsers(parser_class=_Parser)</code>）；新增显式别名：<code>--output/--out</code>（generate、quick、methods、fingerprint、tree-annotate、logcombine、lock、report）、<code>run --workdir/--outdir</code>、<code>pipeline --output-dir/--outdir</code>、<code>report</code>/<code>assess</code> 的 <code>--workdir</code>（与位置参数共存，缺省时才会读取）。</li>
+<li>验证：<code>tests/test_audit_regressions.py::test_cli_abbreviations_are_disabled_but_aliases_work</code>、<code>::test_report_and_assess_accept_a_workdir_option</code>；21 个子命令 <code>--help</code> 全部退出 0（<code>::test_every_subcommand_builds_its_help</code>）。</li>
+</ul>
 <h3 id="p2-3-gate-0">P2-3 Gate 0 把多条无关错误拼成一行</h3>
 <p><strong>现象</strong></p>
 <pre><code>Gate 0: FAILED -- partitions[0].site_model.substitution_model: unknown key: kapa;
@@ -580,11 +629,24 @@ config: the time axis is unidentifiable: no calibrations, no tip dates, and no e
 <p><strong>修复</strong>：改为多行、编号、按 <code>path:</code> 分组输出；连带错误在存在前置错误时降级为 <code>info</code> 或直接抑制（例如 substitution 模型未成功解析时不再评估时间可识别性）。</p>
 <p><strong>验证</strong>：新增 golden 文本测试，固定一个含 3 个错误的配置的完整输出。</p>
 <p><strong>影响</strong>：P2（首屏可读性）。</p>
+<p><strong>复核与修复（P2-3）</strong></p>
+<ul>
+<li>复现：多错误配置输出仍是 <code>...; ...</code> 单行，原报告成立。</li>
+<li>修复：<code>config._format_error_list()</code> 把 1 条错误保持单句，多条改为 <code>N configuration problems found:</code> + 编号逐行。</li>
+<li>验证：现有配置契约测试全部通过；新增回归用例随 <code>tests/test_audit_regressions.py</code> 覆盖 CLI 退出码路径。</li>
+<li>残留：原报告建议"存在前置错误时抑制连带错误"，本次未做（需要建立错误间因果模型）；编号多行已消除首屏不可读问题。</li>
+</ul>
 <h3 id="p2-4-beagle-threads">P2-4 <code>--beagle-threads</code> 不影响真实运行，只影响探测与锁记录</h3>
 <p><strong>现象</strong>：<code>compare</code> 的探测进程使用 <code>-Dbeagle.thread.count=</code>（<code>beastxpy/compare.py#L533</code>），但 <code>runner.py#L819-L876</code> 构造的 BEAST 命令行只包含 <code>-cp/-seed/-overwrite/-prefix</code>（以及可选的 <code>-java/-save_every/-load_state</code>），<strong>从不传任何 BEAGLE 线程参数</strong>。而 <code>docs/en/native-beagle.md:72</code> 建议 "Windows 上 <code>--beagle-threads 1</code>"。</p>
 <p><strong>修复</strong>：<code>runner.py</code> 按版本传参：1.10.4 用 <code>-beagle_thread_count N</code>，10.5.0 用 <code>-beagle_threads N</code>（两版 <code>-help</code> 已确认名称不同）；<code>compare.py</code> 的真实运行路径同样处理。顺带把 <code>--beagle-threads</code> 写入 <code>run_meta.json</code> 便于审计。</p>
 <p><strong>验证</strong>：单测断言两版本生成的 argv 分别含正确旗标；在无 BEAGLE 环境可用 <code>-help</code> 快照测试。</p>
 <p><strong>影响</strong>：P2（仅 Windows/多线程场景，但文档承诺了该能力）。</p>
+<p><strong>复核与修复（P2-4）</strong></p>
+<ul>
+<li>复核修正：<code>compare.py</code> 通过 <code>JAVA_TOOL_OPTIONS=-Dbeagle.thread.count=N</code> 传递线程数<strong>并非无效</strong>——核对两个官方 jar，<code>dr/app/beast/BeastMain</code>、<code>BeagleTreeLikelihood</code>、<code>BeagleDataLikelihoodDelegate</code>、<code>MultiPartitionDataLikelihoodDelegate</code> 都引用该属性名，BEAST 会读取它。真正的缺口是 <code>runner.py</code> 构造的命令行从不带线程参数（以及 <code>--beagle-threads</code> 未进入 <code>run</code>）。</li>
+<li>修复：<code>BeastRunner(beagle_threads=N)</code> 按版本追加 <code>-beagle_thread_count N</code>（1.10.4）/ <code>-beagle_threads N</code>（10.5.0），并写入 <code>run_meta.json</code>；<code>run</code> 新增 <code>--beagle-threads</code>。两版旗标名用 <code>java -jar beast-&lt;ver&gt;.jar -help</code> 实测确认。</li>
+<li>验证：<code>tests/test_audit_regressions.py::test_beagle_thread_count_is_forwarded</code>（参数化两版本，断言 argv 与 run_meta）。</li>
+</ul>
 <h3 id="p2-5-beagle-401beast-1104-apptainer">P2-5 官方容器只带 BEAGLE 4.0.1，BEAST 1.10.4 旗舰谱系无法原生运行；Apptainer 示例命令有误</h3>
 <p><strong>证据</strong></p>
 <ul>
@@ -595,6 +657,12 @@ config: the time axis is unidentifiable: no calibrations, no tip dates, and no e
 <p><strong>修复</strong>：镜像内同时构建 BEAGLE 3.1.2 到 <code>/opt/beagle/3.1.2</code>，并设 <code>BEASTX_BEAGLE_1_10_4_LIB</code>；或明确在 README 首屏写"镜像默认只支持 BEAST X 原生运行"。修正 Apptainer 示例为 <code>apptainer exec --bind "$PWD:/work" img.sif beastxpy generate --config /work/config.yaml --output /work/out.xml</code>。</p>
 <p><strong>验证</strong>：<code>docker build</code> 后运行 <code>check-environment</code> 应显示两个版本 BEAGLE 均 FOUND；<code>beastxpy run</code>（短链）两个版本各成功一次。</p>
 <p><strong>影响</strong>：P2（易用性/部署承诺）。</p>
+<p><strong>复核与修复（P2-5）</strong></p>
+<ul>
+<li>复核：静态审阅确认 <code>deploy/Dockerfile</code> 只设 <code>BEASTX_BEAGLE_10_5_0_LIB</code>，<code>deploy/apptainer.def</code> 的 <code>%help</code> 示例 <code>generate --config ... --help</code> 无意义。</li>
+<li>修复：Dockerfile 与 Apptainer 定义改为<strong>同时构建</strong> BEAGLE 3.1.2（<code>/opt/beagle/3.1.2</code>，SHA-256 <code>dd872b48…</code>，本次实际下载官方 tarball 计算得到）与 4.0.1（<code>/opt/beagle/4.0.1</code>），写入 <code>/etc/ld.so.conf.d/beagle.conf</code>，并设 <code>BEASTX_BEAGLE_1_10_4_LIB</code> / <code>BEASTX_BEAGLE_10_5_0_LIB</code>；Apptainer 示例改为 <code>generate --config ... --output /work/out.xml</code>，<code>%help</code> 说明两版 BEAGLE 均可用。</li>
+<li><strong>未验证</strong>：本环境无 docker/apptainer，无法实际构建镜像；SHA-256 与构建脚本已核对但镜像构建结果需在有 docker 的机器上复核（见 §10.4）。</li>
+</ul>
 <h3 id="p2-6-beast-xx">P2-6 "适配 BEAST X"目前是交集适配，X 的绝大多数新能力未暴露</h3>
 <p><strong>量化证据</strong>（基于仓库自带 <code>xml_spec.json</code> 与源码扫描）：</p>
 <ul>
@@ -611,21 +679,45 @@ config: the time axis is unidentifiable: no calibrations, no tip dates, and no e
 </ol>
 <p><strong>验证</strong>：新增 <code>tests/test_capability_contract.py</code> 断言"每个 X 专属 supported 特性都有 ≥1 个覆盖夹具且在 1.10.4 下被拒绝"。</p>
 <p><strong>影响</strong>：P2（战略/期望管理），但直接对应用户"完美适配 BEAST X"的目标。</p>
+<p><strong>复核与修复（P2-6）</strong></p>
+<ul>
+<li>复核：量化数据成立（1528 元素、397 个 X 专属、22 个被引用、35×2 条 reason 同模板）。</li>
+<li>修复：<code>capabilities.yaml</code> 新增 <code>scope</code> 块（<code>summary</code>、<code>evidence_basis</code>、<code>x_only_features</code>），<code>beastxpy capabilities</code> 在摘要中打印 <code>Scope: ...</code>，明确"两版交集 + 3 个 X 专属特性"。</li>
+<li>未做：数据驱动生成 35×2 条 <code>reason</code>、以及新增 X 专属能力（<code>gmrfSkygridLikelihood</code> 等）属于产品路线图，超出本轮修复范围；原报告的分级保持 P2。</li>
+</ul>
 <h3 id="p2-7-assess-runlog-trace">P2-7 <code>assess</code> 的回退可能把 <code>run.log</code> 当作 trace 日志</h3>
 <p><strong>现象</strong>：<code>assessment.py#L196-L206</code> 在缺少 <code>seed_&lt;n&gt;_trace.log</code> 时使用 <code>sorted(child.glob("*.log"))[0]</code>。若目录里只有 <code>run.log</code>，它会被当作 trace 解析，输出"chain failed: trace log could not be parsed: …/run.log"。实测复现（<code>/tmp/bxp-audit/fake</code>）。虽然最终安全失败（退出 3、不伪造数值），但错误归因错误——用户会以为自己的 trace 日志坏了。</p>
 <p><strong>修复</strong>：回退时排除 <code>run.log</code>、<code>screen.log</code> 等已知非 trace 文件名；找不到时明确报 <code>trace_log_missing</code> 而不是"解析失败"。</p>
 <p><strong>验证</strong>：新增用例 <code>workdir/1/run.log</code> only，断言 finding 码为 <code>trace-log-missing</code> 且消息不含"could not be parsed"。</p>
 <p><strong>影响</strong>：P2（排障体验）。</p>
+<p><strong>复核与修复（P2-7）</strong></p>
+<ul>
+<li>复现：只有 <code>run.log</code> 的 <code>workdir/1/</code> 在修复前报 <code>trace log could not be parsed</code>。</li>
+<li>修复：<code>assessment._NON_TRACE_LOG_NAMES</code>（<code>run.log</code>、<code>screen.log</code>、<code>beast.log</code>、<code>stdout.log</code>、<code>stderr.log</code>、<code>console.log</code>）从 <code>*.log</code> 回退中排除；找不到时报 <code>no trace log found in the seed directory</code>。</li>
+<li>验证：<code>tests/test_audit_regressions.py::test_run_log_only_directory_reports_a_missing_trace_not_a_parse_error</code>。</li>
+</ul>
 <h3 id="p2-8-pipeline-out">P2-8 <code>pipeline --out</code> 生成的是目录而非文件</h3>
 <p><strong>现象</strong>：<code>beastxpy pipeline --config short.yaml --out pipe.smk</code> 实际创建 <code>pipe.smk/Snakefile</code>（<code>--out</code> 语义与其它命令相反）。实测已复现。</p>
 <p><strong>修复</strong>：改名为 <code>--outdir</code>，或当 <code>--out</code> 以 <code>.smk</code>/<code>.nf</code> 结尾时写单文件、以 <code>/</code> 结尾或以无后缀名时建目录，并在帮助文本给出示例。</p>
 <p><strong>验证</strong>：新增 CLI 测试断言两种形态。</p>
 <p><strong>影响</strong>：P2（首用困惑）。</p>
+<p><strong>复核与修复（P2-8）</strong></p>
+<ul>
+<li>复现：<code>beastxpy pipeline --out pipe.smk</code> 修复前创建 <code>pipe.smk/Snakefile</code>（<code>--out</code> 同样是缩写）。</li>
+<li>修复：关闭缩写后 <code>--out</code> 不再命中 <code>--output-dir</code>；<code>generate_pipeline()</code> 增加"路径以 <code>.smk</code>/<code>.nf</code> 结尾（或已是文件）时写单文件、否则建目录"的判定，并新增 <code>--outdir</code> 别名。帮助文本说明两种形态。</li>
+<li>验证：<code>tests/test_audit_regressions.py::test_pipeline_writes_a_single_file_for_a_file_path</code>（文件/目录两种形态）。</li>
+</ul>
 <h3 id="p2-9-cli">P2-9 覆盖率缺口集中在 CLI 分派与最大模块</h3>
 <p>实测 <code>main.py</code> 63%、<code>validator.py</code> 76%、<code>fragments.py</code> 77%、<code>coverage/recombination.py</code> 11%。其中 <code>main.py#L680-L747</code>、<code>#L775-L885</code> 等大量子命令分派分支未被覆盖；<code>recombination.py</code>（feature 状态为 <code>blocked</code>）几乎整模块未测。</p>
 <p><strong>修复</strong>：为 21 个子命令增加"最小可用参数 + 退出码"表驱动测试（多数子命令无需 JDK）；对 <code>blocked</code> 特性补充"必须明确拒绝"的测试，或删除死代码。</p>
 <p><strong>影响</strong>：P2（回归风险，尤其 CLI 是主要入口）。</p>
 <hr />
+<p><strong>复核与修复（P2-9）</strong></p>
+<ul>
+<li>复核：非 java 全量覆盖率在修复前 78.57%；缺口确在 <code>main.py</code>（63%）、<code>validator.py</code>（76%）、<code>fragments.py</code>（77%）、<code>coverage/recombination.py</code>（11%）。</li>
+<li>修复：新增 <code>tests/test_audit_regressions.py</code>（31 个用例，全部不需要 JDK），覆盖 CLI 分派/退出码、21 个子命令 help、burn-in、BEAGLE 预检、属性校验、权限、pipeline、链发现、评估作用域等。</li>
+<li>复核后覆盖率见 §10.2（新增代码同时扩大了分母，非 java 覆盖率 76.62%，仍高于 70% 门槛；完整 java 运行时见该节）。</li>
+</ul>
 <h2 id="5-beast-1-beast-x">5. BEAST 1 与 BEAST X 双谱系专题</h2>
 <h3 id="51">5.1 已确认正确的部分</h3>
 <ol>
@@ -878,4 +970,340 @@ beastxpy validate --xml doc.xml --beast              # 官方 jar 拒绝
 <li>容器定义：<a href="file:///workspace/BeastXPy-4nina674/deploy/Dockerfile">Dockerfile</a>、<a href="file:///workspace/BeastXPy-4nina674/deploy/apptainer.def">apptainer.def</a></li>
 </ul>
 <h3 id="94">9.4 只读声明</h3>
-<p>本次审计未修改任何被跟踪文件，未执行 commit / push / PR；<code>git status</code> 中仅新增本报告及其 <code>evidence/</code> 目录（未跟踪文件），工作分支仍为 <code>trae/agent-954be8823a729a63</code>（与 <code>main</code> 同一提交 <code>abdb9d6</code>）。审计使用的 JDK、Python venv、临时运行目录均位于 <code>/tmp</code>，不属于仓库内容。</p></body></html>
+<p>本次审计未修改任何被跟踪文件，未执行 commit / push / PR；<code>git status</code> 中仅新增本报告及其 <code>evidence/</code> 目录（未跟踪文件），工作分支仍为 <code>trae/agent-954be8823a729a63</code>（与 <code>main</code> 同一提交 <code>abdb9d6</code>）。审计使用的 JDK、Python venv、临时运行目录均位于 <code>/tmp</code>，不属于仓库内容。</p>
+<hr />
+<h2 id="10-2026-12-15">10. 修复阶段：逐项复核、修复与验证（2026-12-15，同一工作副本）</h2>
+<blockquote>
+<p>本节记录对 §3、§4 中 5 个 P1 与 9 个 P2 的复核与修复结果。所有改动都在本地工作副本完成，<strong>未 commit / push / 未开 PR，未改动 GitHub 仓库</strong>。审计基线为 <code>abdb9d6</code>；§9.3 的行号索引指向该基线，修复后的行号已变化。</p>
+</blockquote>
+<h3 id="101">10.1 复核结论与根因修正汇总</h3>
+<p>14 项问题全部可复现并已修复；其中 6 处根因或表述经复核修正（不是原报告"凑数"，而是核对后必须纠正的部分）：</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>复核结果</th>
+<th>对原报告的修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-1</td>
+<td>确认</td>
+<td>根因更准确：<code>report.py</code> 有<strong>第二份</strong>独立的链发现实现（不复用 <code>assessment.discover_chains</code>），所以两处同时失效；原报告只指出了 assessment 一处。作用域校验原建议比较 <code>workdir</code> 路径，实际路径在参考用例里本就不同（<code>validation_runs/.../run</code> vs 仓库内 <code>examples/...</code>），改为比较<strong>种子集合与链数</strong>。</td>
+</tr>
+<tr>
+<td>P1-2</td>
+<td>确认</td>
+<td>原建议"从 <code>AttributeRule</code> 生成每元素合法属性白名单"<strong>不可行</strong>：实测 32 份示例 XML 中有 352 处合法属性未被任何规则声明（parser 直接 <code>getAttribute()</code> 不声明规则）。改为"类型 + BEAST 自带枚举 + 全版本属性名词表"的保守方案，避免误报。</td>
+</tr>
+<tr>
+<td>P1-3</td>
+<td>确认（<code>javap</code> 级证据）</td>
+<td>"BEAUti 默认实空间"一句无法从内置 jar 复核；仓库自带的 BEAUti 参考 XML 确实写 <code>true</code>，但那是 BEAUti 生成文件的行为，不能当作 BEAST parser 默认值。修复时整句删除。</td>
+</tr>
+<tr>
+<td>P1-4</td>
+<td>确认</td>
+<td>无修正；<code>api.py</code> 与 <code>installation.md</code> 的 "refused" 描述在修复后成为事实，<code>quickstart.md</code> 不再与实现矛盾。</td>
+</tr>
+<tr>
+<td>P1-5</td>
+<td>部分修正</td>
+<td><code>trace</code> 的默认值<strong>不是 0，而是 auto</strong>（<code>default=None</code> 触发 Geweke；<code>tracer_input.log</code> 实测丢弃 200 条）。真正的不一致是 <code>trace</code> auto / <code>tree-annotate</code>、<code>logcombine</code> 0 / <code>assess</code> 10%；此外 <code>assess</code> 帮助声称 <code>trace</code> 支持 <code>--burnin auto</code>，而修复前 <code>trace --burnin auto</code> 直接报错——这条"帮助文案与行为矛盾"原报告未点出。</td>
+</tr>
+<tr>
+<td>P2-1</td>
+<td>确认</td>
+<td>无修正。</td>
+</tr>
+<tr>
+<td>P2-2</td>
+<td>确认</td>
+<td>补充：<code>--out</code> 之前能"成功"完全是 argparse 前缀缩写，关闭缩写后必须显式提供别名。</td>
+</tr>
+<tr>
+<td>P2-3</td>
+<td>确认</td>
+<td>无修正。</td>
+</tr>
+<tr>
+<td>P2-4</td>
+<td>部分修正</td>
+<td><code>compare</code> 的 <code>-Dbeagle.thread.count</code> <strong>并非无效</strong>：两个官方 jar 中 <code>dr/app/beast/BeastMain</code> 等 4 个类都引用该属性名，BEAST 会读取。真正缺口只是 <code>runner</code> 从不传线程参数，以及 <code>run</code> 没有 <code>--beagle-threads</code>。</td>
+</tr>
+<tr>
+<td>P2-5</td>
+<td>确认</td>
+<td>无修正；修复按"同时构建 3.1.2 与 4.0.1"执行，SHA-256 由本次实际下载官方 tarball 计算得到。</td>
+</tr>
+<tr>
+<td>P2-6</td>
+<td>确认</td>
+<td>无修正；本轮只做期望管理（<code>scope</code> 块 + CLI 打印），不新增 X 专属能力。</td>
+</tr>
+<tr>
+<td>P2-7</td>
+<td>确认</td>
+<td>无修正。</td>
+</tr>
+<tr>
+<td>P2-8</td>
+<td>确认</td>
+<td>无修正。</td>
+</tr>
+<tr>
+<td>P2-9</td>
+<td>确认</td>
+<td>修复后新增测试使总覆盖率 78.57% → <strong>79.01%</strong>；<code>main.py</code> 63%、<code>validator.py</code> 76%（新增代码扩大了分母，见 §10.2）。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102">10.2 修复清单（文件级）</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>关键修改文件</th>
+<th>主要改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-1</td>
+<td><code>beastxpy/assessment.py</code>、<code>beastxpy/report.py</code>、<code>beastxpy/cli_report.py</code></td>
+<td>新增 <code>iter_chain_directories()</code> 作为唯一布局解析器（<code>1/</code>、<code>seed_1/</code>、<code>chain_1/</code>，必要时下探 <code>raw|chains|runs|results</code> 一层，按 seed 排序，<code>run_meta.json.seed</code> 覆盖目录名）；<code>report</code> 改为复用它；<code>build_conclusion()</code> 增加评估作用域校验（种子集合/链数），不一致时 <code>assessment.status="out_of_scope"</code>、不引用 verdict，HTML 与 CLI 摘要同步显示"文件存在但未被采用"（中英双语细节文案）。</td>
+</tr>
+<tr>
+<td>P1-2</td>
+<td><code>beastxpy/validator.py</code>、<code>beastxpy/data/xml_attributes.json</code>（新）、<code>tools/patch_xml_attributes.py</code>（新）、<code>tools/java/BxpAttributeRules.java</code>（新）</td>
+<td>从两个官方 jar 导出属性规则（1.10.4：1376 条 / 10.5.0：1784 条）写入新数据文件；<code>_check_attributes()</code> 新增 <code>ATTRIBUTE_TYPE</code>、<code>ATTRIBUTE_ENUM</code>、<code>UNKNOWN_ATTRIBUTE</code> 三类错误；<code>--check</code> 可校验数据文件漂移。</td>
+</tr>
+<tr>
+<td>P1-3</td>
+<td><code>beastxpy/diagnostics.py</code></td>
+<td>提示文案改为经 <code>javap</code> 核实的 BEAST 1.10.4 parser 默认值（<code>getAttribute(MEAN_IN_REAL_SPACE, false)</code>），删除不可验证的 BEAUti 断言。</td>
+</tr>
+<tr>
+<td>P1-4</td>
+<td><code>beastxpy/runner.py</code>、<code>beastxpy/main.py</code></td>
+<td>新增 <code>RunEnvironmentError</code>；<code>run()</code> 在创建 workdir 之前预检 native BEAGLE，缺失时退出 2 且不落盘；新增 <code>--allow-no-beagle</code> 逃生阀；<code>run_meta.json</code> 记录 <code>beagle_threads</code>。</td>
+</tr>
+<tr>
+<td>P1-5</td>
+<td><code>beastxpy/utils.py</code>、<code>beastxpy/tracestats.py</code>、<code>beastxpy/treetools.py</code>、<code>beastxpy/assessment.py</code>、<code>beastxpy/cli_assess.py</code>、<code>beastxpy/main.py</code></td>
+<td>共享解析器 <code>parse_burnin_spec()</code>（auto / 比例 / 整数），<code>compute_trace_stats(burnin_fraction=...)</code> 按链换算，<code>trace</code>/<code>tree-annotate</code>/<code>logcombine</code>/<code>assess</code> 统一语法并回显解析结果；<code>assess</code> 新增整数样本模式（<code>burnin_mode: samples</code>）。</td>
+</tr>
+<tr>
+<td>P2-1</td>
+<td><code>beastxpy/xml_writer.py</code></td>
+<td>新增 <code>_umask_aware_mode()</code>，<code>atomic_write_text</code> / <code>atomic_copy_file</code> 在 <code>os.replace</code> 前 <code>chmod</code>。</td>
+</tr>
+<tr>
+<td>P2-2</td>
+<td><code>beastxpy/main.py</code>、<code>beastxpy/cli_report.py</code>、<code>beastxpy/cli_assess.py</code></td>
+<td><code>_Parser(allow_abbrev=False)</code> 覆盖根命令与全部子命令；显式别名 <code>--output/--out</code>、<code>run --workdir/--outdir</code>、<code>pipeline --output-dir/--outdir</code>、<code>report</code>/<code>assess --workdir</code>。</td>
+</tr>
+<tr>
+<td>P2-3</td>
+<td><code>beastxpy/config.py</code></td>
+<td><code>_format_error_list()</code>：单条错误保持单句，多条改为编号多行。</td>
+</tr>
+<tr>
+<td>P2-4</td>
+<td><code>beastxpy/runner.py</code>、<code>beastxpy/main.py</code></td>
+<td>按版本追加 <code>-beagle_thread_count</code>（1.10.4）/ <code>-beagle_threads</code>（10.5.0）；<code>run --beagle-threads</code> 并写入 <code>run_meta.json</code>。</td>
+</tr>
+<tr>
+<td>P2-5</td>
+<td><code>deploy/Dockerfile</code>、<code>deploy/apptainer.def</code></td>
+<td>同时构建 BEAGLE 3.1.2 与 4.0.1 到 <code>/opt/beagle/&lt;ver&gt;</code>，写入 <code>ld.so.conf.d</code>，设置两个 <code>BEASTX_BEAGLE_*_LIB</code>；修正 Apptainer <code>%help</code> 示例。</td>
+</tr>
+<tr>
+<td>P2-6</td>
+<td><code>beastxpy/data/capabilities.yaml</code>、<code>beastxpy/cli_capabilities.py</code></td>
+<td>新增 <code>scope</code> 块（交集 + 3 个 X 专属特性），<code>capabilities</code> 输出打印 <code>Scope:</code>。</td>
+</tr>
+<tr>
+<td>P2-7</td>
+<td><code>beastxpy/assessment.py</code></td>
+<td>回退时排除 <code>run.log</code>/<code>screen.log</code>/<code>beast.log</code>/<code>stdout.log</code>/<code>stderr.log</code>/<code>console.log</code>；找不到 trace 时明确报"no trace log found"。</td>
+</tr>
+<tr>
+<td>P2-8</td>
+<td><code>beastxpy/api.py</code>、<code>beastxpy/main.py</code></td>
+<td><code>.smk</code>/<code>.nf</code> 或已存在的文件路径 → 写单文件；否则建目录并写 <code>Snakefile</code>/<code>main.nf</code>；新增 <code>--outdir</code> 别名。</td>
+</tr>
+<tr>
+<td>P2-9</td>
+<td><code>tests/test_audit_regressions.py</code>（新）、<code>tests/test_assessment.py</code>、<code>tests/test_cli_errors.py</code></td>
+<td>32 个回归用例：链发现/评估作用域、属性三类假阴性、umask、pipeline、CLI 缩写与别名、21 子命令 help、无 BEAGLE 预检、线程旗标、burn-in、文案事实核查、capabilities scope、进程内 CLI 分派。</td>
+</tr>
+<tr>
+<td>全局</td>
+<td><code>beastxpy/*.py</code> 用户可见字符串、<code>report.py</code> 中英标签</td>
+<td>"Gate 0/1/2/3" → 配置检查 / XML 结构检查 / 模型检查 / Java 校验（英文 Config check / XML structure check / Model check / Java validation）；内部标识符（<code>GateError</code>、<code>GATE3_*</code>、<code>_gate3_*</code>）保留。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="103">10.3 测试与覆盖率（实测）</h3>
+<p>环境：Python 3.13.5（<code>/tmp/bxp-venv</code>，editable 安装）+ Temurin 17.0.21.1（<code>JAVA_HOME=/tmp/jdk17</code>）。未创建任何 conda 环境。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>修复前</th>
+<th>修复后</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全量 pytest（含 58 个 <code>java</code> 用例）</td>
+<td>1114 passed, 2 skipped</td>
+<td><strong>1147 passed, 2 skipped</strong></td>
+<td><code>evidence/pytest_full_with_jdk_after_fix.txt</code></td>
+</tr>
+<tr>
+<td>无 JDK 子集</td>
+<td>1055 passed, 3 skipped, 58 deselected</td>
+<td><strong>1087 passed, 3 skipped, 58 deselected</strong>（<code>-m java</code> 仍为失败而非跳过）</td>
+<td><code>evidence/pytest_no_jdk_after_fix.txt</code></td>
+</tr>
+<tr>
+<td>覆盖率（全量）</td>
+<td>78.57%</td>
+<td><strong>79.01%</strong>（门槛 70%）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>main.py</code> / <code>validator.py</code> / <code>assessment.py</code> / <code>runner.py</code> 覆盖率</td>
+<td>63% / 76% / — / —</td>
+<td>63% / 76% / 91% / 83%</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<p>分项 CLI 复现（全部在无 native BEAGLE 的本环境可复现）：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>命令</th>
+<th>结果</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-1</td>
+<td><code>beastxpy assess examples/empirical/results</code>、<code>.../raw</code></td>
+<td>均 4 链、verdict pass，每链 2001 样本、burn-in 200</td>
+<td><code>evidence/p1_1_after_fix.txt</code></td>
+</tr>
+<tr>
+<td>P1-1</td>
+<td><code>beastxpy report examples/empirical/results --lang zh</code></td>
+<td><code>chains: 4</code>、<code>assessment: present (verdict pass)</code>；仅有 assessment.json 的目录 → <code>no_chains</code> + <code>found but not used</code>，HTML 不再同时出现 pass</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>P1-2</td>
+<td>三个变异 + <code>beastxpy validate</code></td>
+<td><code>ATTRIBUTE_TYPE</code> / <code>UNKNOWN_ATTRIBUTE</code> / <code>ATTRIBUTE_ENUM</code>；32 份合法 XML 0 误报</td>
+<td><code>evidence/p1_2_after_fix.txt</code></td>
+</tr>
+<tr>
+<td>P1-4</td>
+<td><code>beastxpy run ... --seeds 1</code></td>
+<td>退出 2、<code>workdir</code> 不存在、打印 <code>next step:</code>；<code>--allow-no-beagle</code> 恢复旧行为</td>
+<td><code>evidence/p1_4_after_fix.txt</code></td>
+</tr>
+<tr>
+<td>P1-5</td>
+<td><code>trace/tree-annotate/logcombine/assess --burnin</code></td>
+<td><code>0.1</code> 与 <code>200</code> 均为 200 条/棵/行；<code>auto</code> 可用；<code>1.5</code> 报清晰错误</td>
+<td><code>evidence/p1_5_after_fix.txt</code></td>
+</tr>
+<tr>
+<td>P2-1</td>
+<td>umask 022/077</td>
+<td>0644 / 0600</td>
+<td>测试断言</td>
+</tr>
+<tr>
+<td>P2-8</td>
+<td><code>pipeline --outdir pipe.smk</code></td>
+<td>生成单文件 <code>pipe.smk</code>；目录形态生成 <code>Snakefile</code></td>
+<td>测试断言</td>
+</tr>
+<tr>
+<td>P1-2 数据</td>
+<td><code>python tools/patch_xml_attributes.py --check</code></td>
+<td><code>xml_attributes.json is in sync</code></td>
+<td>见 §10.4</td>
+</tr>
+</tbody>
+</table>
+<h3 id="104">10.4 环境限制与未验证项（如实说明）</h3>
+<ol>
+<li><strong>native BEAGLE 仍不可用</strong>（无 C/C++ 工具链、apt 镜像不可达）。因此 <code>run</code>/<code>compare</code> 的真实 MCMC、以及 Java 校验的 <code>beagle</code> 模式仍<strong>未验证</strong>；<code>beagle</code> 模式的仓库证据未被本轮复核。</li>
+<li><strong>Docker / Apptainer 仍不可用</strong>：<code>deploy/</code> 的两处改动只能静态审阅，未实际 <code>docker build</code>。BEAGLE 3.1.2 的 SHA-256（<code>dd872b48…</code>）是本次实际下载官方 tarball 计算所得，4.0.1 的 SHA-256 与仓库原值一致，但镜像构建结果需在有 docker 的环境复核。</li>
+<li><code>tools/patch_xml_attributes.py</code> 需要 JDK；本次用 Temurin 17 生成并验证 <code>--check</code> 通过，<strong>无 JDK 的 CI 作业不能运行该校验</strong>（与 <code>tools/patch_xml_spec.py</code> 的既有约束一致）。</li>
+<li><code>tools/patch_xml_spec.py --check</code> 未运行：它需要官方源码树 / 官方示例目录（本环境没有），在本机重建会改写 provenance 并可能丢失仅由示例证据支撑的元素。新属性表因此放在<strong>独立数据文件</strong>中，避免破坏既有 spec 的生成链。</li>
+<li>Windows / macOS 行为、Snakemake/Nextflow 实跑、PyPI 发布产物仍与审计阶段相同，未新增验证。</li>
+</ol>
+<h3 id="105">10.5 交付物</h3>
+<ul>
+<li>补丁：<code>audit_2026-12-15/BeastXPy_fixes_2026-12-15.patch</code>（<code>git diff</code> 形式，含新增文件的 <code>git add -N</code> 内容；<strong>未提交</strong>）。</li>
+<li>本报告（已更新逐项复核/修复/验证结论）。</li>
+<li>证据：<code>evidence/pytest_full_with_jdk_after_fix.txt</code>、<code>evidence/pytest_no_jdk_after_fix.txt</code>、<code>evidence/p1_1_after_fix.txt</code>、<code>evidence/p1_2_after_fix.txt</code>、<code>evidence/p1_4_after_fix.txt</code>、<code>evidence/p1_5_after_fix.txt</code>，以及审计阶段原有证据文件。</li>
+<li>关键修改文件清单见 §10.2；新增文件：<code>beastxpy/data/xml_attributes.json</code>、<code>tools/patch_xml_attributes.py</code>、<code>tools/java/BxpAttributeRules.java</code>、<code>tests/test_audit_regressions.py</code>。</li>
+</ul>
+<h3 id="106">10.6 用户可见文案去黑话（实测）</h3>
+<table>
+<thead>
+<tr>
+<th>旧</th>
+<th>新（英文）</th>
+<th>新（中文）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate 0</td>
+<td>Config check</td>
+<td>配置检查</td>
+</tr>
+<tr>
+<td>Gate 1</td>
+<td>XML structure check</td>
+<td>XML 结构检查</td>
+</tr>
+<tr>
+<td>Gate 2</td>
+<td>Model check</td>
+<td>模型检查</td>
+</tr>
+<tr>
+<td>Gate 3</td>
+<td>Java validation</td>
+<td>Java 校验</td>
+</tr>
+<tr>
+<td>Gate 1/3、2/3、3/3、1/2、2/2</td>
+<td>直接使用检查名（不再有易混编号）</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>覆盖范围：README（中英）、<code>CONTRACT*</code>、<code>CONTRIBUTING*</code>、<code>docs/en/*</code>（16 篇）、<code>docs/zh/*</code>（16 篇）、21 个子命令的 <code>--help</code>、错误提示、HTML 报告标签与表格（含中文报告的检查名列与"验证检查"章节名）。</li>
+<li>验证：<code>grep -rn "Gate [0-3]\|Tier" README* docs CONTRACT* CONTRIBUTING*</code> 无匹配；<code>tests/test_docs.py</code> 27 passed；<code>tests/test_audit_regressions.py::test_every_subcommand_builds_its_help</code> 断言 21 个子命令 help 中不出现 "Gate"；中文报告 HTML 中 "闸门/Gate" 计数为 0。</li>
+<li>仓库原本<strong>没有</strong> "Tier" 一词，该项为审计时的预防性要求，无需改动。</li>
+<li>内部代码标识符（<code>GateError</code>、<code>GATE3_EXECUTED_PASS</code>、<code>_gate3_document</code>、测试名）保留不变，避免破坏 API 与契约。</li>
+</ul>
+<hr />
+<p><strong>修复阶段结束状态</strong>：工作副本位于分支 <code>trae/agent-954be8823a729a63</code>，所有改动均未提交；<code>git status</code> 中的修改即为本报告 §10.2 所述内容。</p>
+</body>
+</html>

@@ -437,6 +437,17 @@ def write_xml(
 # ---------------------------------------------------------------------------
 
 
+def _umask_aware_mode() -> int:
+    """File mode a normal ``open(..., "w")`` would produce (0666 & ~umask).
+
+    ``tempfile.mkstemp`` always creates 0600; without this the XML/lock/report
+    artefacts are unreadable for collaborators on a shared HPC filesystem.
+    """
+    current = os.umask(0)
+    os.umask(current)
+    return 0o666 & ~current
+
+
 def atomic_write_text(
     path: str,
     text: str,
@@ -464,6 +475,7 @@ def atomic_write_text(
             handle.write(normalised)
             handle.flush()
             os.fsync(handle.fileno())
+        os.chmod(temp_name, _umask_aware_mode())
         os.replace(temp_name, target)
     except BaseException:
         try:
@@ -488,6 +500,7 @@ def atomic_copy_file(source: str, path: str) -> Path:
                 out_handle.write(chunk)
             out_handle.flush()
             os.fsync(out_handle.fileno())
+        os.chmod(temp_name, _umask_aware_mode())
         os.replace(temp_name, target)
     except BaseException:
         try:

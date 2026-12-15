@@ -44,7 +44,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
-from .utils import hpd_interval
+from .utils import BURNIN_AUTO, hpd_interval
 
 #: A one-dimensional sample sequence: either a plain Python sequence or an
 #: ``numpy`` array.  ``numpy.ndarray`` does not satisfy ``Sequence[float]`` in
@@ -451,6 +451,7 @@ def compute_trace_stats(
     ess_threshold: float = 200.0,
     chains: Optional[Sequence[Tuple[int, int]]] = None,
     include_non_parameters: bool = False,
+    burnin_fraction: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Compute Tracer-inspired statistics for every model-parameter column.
 
@@ -462,6 +463,10 @@ def compute_trace_stats(
         chains: Optional ``(start, end)`` row ranges of concatenated chains.
         include_non_parameters: Also analyse ``state``/``sample`` columns
             (default: excluded; see :data:`NON_PARAMETER_COLUMNS`).
+        burnin_fraction: Fraction of *each chain* discarded from its start
+            (mutually exclusive with ``burnin``).  ``--burnin 0.1`` reaches
+            this parameter, so a fraction means the same thing in every CLI
+            command.
 
     Returns:
         A dict with ``burnin``, ``columns`` (list of stat dicts), ``warnings``,
@@ -493,18 +498,44 @@ def compute_trace_stats(
         if include_non_parameters or name.strip().lower() not in NON_PARAMETER_COLUMNS
     ]
 
-    if burnin is None:
-        automatic = auto_burnin(
-            {name: values[name] for name in parameter_names}, chains=chain_ranges
-        )
-        if automatic is None:
-            burnin = 0
-            burnin_status = "not_computable"
-        else:
-            burnin = automatic
-            burnin_status = "auto"
+    if burnin_fraction is not None:
+        if burnin is not None:
+            raise ValueError("pass either burnin or burnin_fraction, not both")
+        fraction = float(burnin_fraction)
+        if not 0.0 <= fraction < 1.0:
+            raise ValueError(
+                f"burnin_fraction must satisfy 0 <= value < 1, got {burnin_fraction!r}"
+            )
+        burnin_status = "fraction"
+        chain_burnins = [
+            min(int(math.floor(fraction * max(0, end - start))), max(0, end - start - 2))
+            for start, end in chain_ranges
+        ]
+        requested_burnin = max(chain_burnins) if chain_burnins else 0
+        burnin = requested_burnin
+        clamped = 0
     else:
-        burnin_status = "explicit"
+        if burnin is None:
+            automatic = auto_burnin(
+                {name: values[name] for name in parameter_names}, chains=chain_ranges
+            )
+            if automatic is None:
+                burnin = 0
+                burnin_status = "not_computable"
+            else:
+                burnin = automatic
+                burnin_status = "auto"
+        else:
+            burnin_status = "explicit"
+        requested_burnin = int(max(0, burnin))
+        # Burn-in is applied inside every chain.  A chain must keep at least two
+        # samples; chains shorter than that are clamped individually (and reported)
+        # rather than forcing every chain down to the shortest one.
+        chain_burnins = [
+            min(requested_burnin, max(0, end - start - 2)) for start, end in chain_ranges
+        ]
+        clamped = sum(1 for keep in chain_burnins if keep != requested_burnin)
+        burnin = max(chain_burnins) if chain_burnins else 0
 
     warnings_list: List[str] = []
     if burnin_status == "not_computable":
@@ -514,13 +545,6 @@ def compute_trace_stats(
             "discarded, but burn-in=0 is not an estimate of convergence. Pass an "
             "explicit burn-in fraction (for example --burnin 0.1)."
         )
-    requested_burnin = int(max(0, burnin))
-    # Burn-in is applied inside every chain.  A chain must keep at least two
-    # samples; chains shorter than that are clamped individually (and reported)
-    # rather than forcing every chain down to the shortest one.
-    chain_burnins = [min(requested_burnin, max(0, end - start - 2)) for start, end in chain_ranges]
-    clamped = sum(1 for keep in chain_burnins if keep != requested_burnin)
-    burnin = max(chain_burnins) if chain_burnins else 0
     if clamped and requested_burnin > 0:
         warnings_list.append(
             f"requested burn-in {requested_burnin} leaves fewer than 2 samples in "
@@ -668,6 +692,9 @@ def compute_trace_stats(
     return {
         "burnin": burnin,
         "burnin_status": burnin_status,
+        "burnin_fraction": (
+            None if burnin_fraction is None else float(burnin_fraction)
+        ),
         "columns": columns,
         "warnings": warnings_list,
         "n_chains": len(chain_ranges),
@@ -762,6 +789,8 @@ def format_stats_table(result: Dict[str, Any], ess_threshold: float = 200.0) -> 
     lines = [
         f"burnin: {result['burnin']} samples (removed inside every chain; clamped to keep 2 samples)",
     ]
+    if result.get("burnin_fraction") is not None:
+        lines[0] += f" [requested {result['burnin_fraction'] * 100:.4g}% of each chain]"
     if result.get("n_chains", 1) > 1:
         lines.append(f"chains: {result['n_chains']} (statistics combined per chain)")
     lines.extend(
@@ -852,11 +881,20 @@ def trace_command(
     """Full ``trace`` pipeline; returns the machine-readable result dict."""
     parsed = parse_trace_log(log_path)
     chains = [(c["start"], c["end"]) for c in parsed.get("chains", [])]
+    burnin_fraction: Optional[float] = None
+    if isinstance(burnin, str):
+        if burnin != BURNIN_AUTO:
+            raise ValueError(f"unknown burn-in specification: {burnin!r}")
+        burnin = None
+    elif isinstance(burnin, float):
+        burnin_fraction = burnin
+        burnin = None
     result = compute_trace_stats(
         parsed["values"],
         burnin=burnin,
         ess_threshold=ess_threshold,
         chains=chains or None,
+        burnin_fraction=burnin_fraction,
     )
     result["path"] = log_path
     result["n_samples"] = parsed["n_samples"]

@@ -10,18 +10,18 @@ Numbering note: the public references keep their historical numbers. §3, §4 an
 
 BeastXPy is a workflow layer for BEAST 1.10.4 and BEAST X 10.5.0. It does not replace BEAST, does not assert that a model is biologically adequate, and does not declare MCMC convergence. Every number it reports is either computed from the named input artefact or reported as `not_computable` with a reason.
 
-## §2 Gates
+## §2 Checks
 
-| Gate | Question | Engine | Failure behaviour |
+| Check | Question | Engine | Failure behaviour |
 |---|---|---|---|
-| 0 | Is the YAML a valid, self-consistent analysis? | pure Python | generation/run aborts, exit 1 |
-| 1 | Is the generated XML structurally valid BEAST 1? | pure Python | generation/run aborts, exit 1 |
-| 2 | Are calibrations and data usable and non-contradictory? | pure Python | errors abort; warnings/info are reported |
-| 3 | Does the official BEAST jar accept and instantiate it? | Java | exit 2 when not run, exit 3 when BEAST rejects it |
+| Config check | Is the YAML a valid, self-consistent analysis? | pure Python | generation/run aborts, exit 1 |
+| XML structure check | Is the generated XML structurally valid BEAST 1? | pure Python | generation/run aborts, exit 1 |
+| Model check | Are calibrations and data usable and non-contradictory? | pure Python | errors abort; warnings/info are reported |
+| Java validation | Does the official BEAST jar accept and instantiate it? | Java | exit 2 when not run, exit 3 when BEAST rejects it |
 
-Gate 3 has four low-level states: `executed-pass`, `executed-fail`, `not-run` and `environment-missing`. The public API collapses `environment-missing` into `not-run` while preserving `raw_status` and `environment_error`. A gate that did not execute is never rendered as `OK`.
+Java validation has four low-level states: `executed-pass`, `executed-fail`, `not-run` and `environment-missing`. The public API collapses `environment-missing` into `not-run` while preserving `raw_status` and `environment_error`. A check that did not execute is never rendered as `OK`.
 
-The Gate-3 mode is always recorded and shown in the CLI output:
+The Java validation mode is always recorded and shown in the CLI output:
 
 | Mode | Likelihood |
 |---|---|
@@ -75,8 +75,8 @@ Exit codes: 0 = no findings or info only, 1 = warnings, 2 = errors.
 ## §7 -- `assess` command surface
 
 ```
-beastxpy assess <workdir> [--trace PATH ...] [--trees PATH ...]
-                [--burnin FRACTION|auto] [--ess MIN]
+beastxpy assess <workdir> [--workdir DIR] [--trace PATH ...] [--trees PATH ...]
+                [--burnin FRACTION|SAMPLES|auto] [--ess MIN]
                 [--psrf MAX] [--strict] [--json PATH]
                 [--html PATH] [-q]
 ```
@@ -106,7 +106,7 @@ Per-chain entries always include `seed`, `status`, `trace_log`, `tree_log`, `run
 Every prior that BeastXPy adds because the configuration did not specify one is:
 
 1. marked in the generated XML with a comment beginning `BXP auto prior (` followed by that prior's provenance label, for example `BEAUti-1.10.4 convention`;
-2. reported as a Gate-2 `info` finding with code `AUTO_PRIOR`, visible in `generate --beast-validate` output;
+2. reported as a model-check `info` finding with code `AUTO_PRIOR`, visible in `generate --beast-validate` output;
 3. listed in the `report` HTML section "Automatic priors";
 4. overridable under `parameter_priors` in the YAML.
 

@@ -2,7 +2,7 @@
 
 [English](faq.md) | [中文](../zh/faq.md)
 
-**Do I need to install BEAST?** No. Both jars ship in `beastxpy/tools/jars/`. You need a JDK for Gate 3 and for running BEAST, and native BEAGLE for a real likelihood.
+**Do I need to install BEAST?** No. Both jars ship in `beastxpy/tools/jars/`. You need a JDK for Java validation and for running BEAST, and native BEAGLE for a real likelihood.
 
 **Do I need native BEAGLE?** For `run` and `compare`, yes. For `generate`, `validate`, `check-data`, `assess`, `report` and `lock`, no.
 
@@ -14,7 +14,7 @@
 
 **Is a `pass` verdict a convergence statement?** No. See [limitations](limitations.md).
 
-**Can I use my own XML?** Yes - that is what BEAST is for. `custom_fragments` only supports a small allow-list of inert elements and always forces Gate 3.
+**Can I use my own XML?** Yes - that is what BEAST is for. `custom_fragments` only supports a small allow-list of inert elements and always forces Java validation.
 
 **Why is `codon` rejected?** The official BEAST parsers cannot apply `<convert dataType="codon">` on either version. Use `srd06`, or a BEAST build whose parser accepts it.
 

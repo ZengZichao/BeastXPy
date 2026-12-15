@@ -1,0 +1,20 @@
+== trace --burnin 0.1
+burnin: 200 samples (removed inside every chain; clamped to keep 2 samples) [requested 10% of each chain]
+== trace --burnin 200
+burnin: 200 samples (removed inside every chain; clamped to keep 2 samples)
+== trace --burnin auto
+burnin: 200 samples (removed inside every chain; clamped to keep 2 samples)
+== assess --burnin 200
+assess: examples/empirical/results -> verdict pass (4 chain(s), strict=False)
+thresholds: burnin=200 ess=200.0 psrf=1.01 operator=[0.01, 0.95]
+== tree-annotate --burnin 0.1
+warning: pure-Python node ages are relative to the youngest tip; supply --tip-dates for a heterochronous tree
+method: python-fallback
+burn-in: 200 trees
+burn-in source: 10% of 2001 trees = 200 trees
+== logcombine --burnin 0.1
+method: LogCombiner
+burn-in: 200 rows per input log
+burn-in source: 10% of the shortest input log (2001 rows) = 200 rows per file
+== invalid: --burnin 1.5
+beastxpy trace: error: argument --burnin: a fractional burn-in must satisfy 0 <= value < 1, got '1.5'; write 200 (no decimal point) for a sample/tree count

@@ -28,7 +28,7 @@ Either set `enabled: true` in the config or keep it false and pass `--allow-cust
 beastxpy generate --config demo.yaml --output demo.xml --allow-custom-fragments
 ```
 
-The spliced document passes through the same gates as any other. Gate 0 rejects a bad fragment with named reasons and a `next step:` line:
+The spliced document passes through the same checks as any other. The config check rejects a bad fragment with named reasons and a `next step:` line:
 
 ```
 error: refusing to generate: fragment 'root-height-stat': anchor ambiguous -- 3 elements match tag=<speciationLikelihood>
@@ -51,9 +51,9 @@ Fragments may declare taxa and taxon sets, numeric `parameter` elements, read-on
 * `file:` paths that escape the config directory, and absolute paths
 * anything that would reach `mcmc`, the `loggers`, the `operators` or another core block
 
-## Gate 3 is mandatory
+## Java validation is mandatory
 
-A spliced document is marked `custom` in the provenance record and **must** pass Gate 3 against the official BEAST jars. If validation fails, generation is refused - and `--allow-unvalidated` does not override this.
+A spliced document is marked `custom` in the provenance record and **must** pass Java validation against the official BEAST jars. If validation fails, generation is refused - and `--allow-unvalidated` does not override this.
 
 `beastxpy run` applies the same block and the same `--allow-custom-fragments` flag before it hands the XML to BEAST: the fragment is either spliced into the document that is executed, or absent because you did not opt in. A run never drops a configured fragment silently, and the provenance record is written to each seed's `run_meta.json` under `custom_fragments` with `requires_gate3: true`.
 

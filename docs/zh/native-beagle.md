@@ -2,7 +2,7 @@
 
 [English](../en/native-beagle.md) | [中文](native-beagle.md)
 
-真实 MCMC 似然需要原生 hmsbeagle JNI 库。缺少时 BEAST 会退回纯 Java 实现，而它从未实现位点对数似然入口，因此运行会在第一次评估时就停下，而不是产出一条只是看起来真实的链。
+真实 MCMC 似然需要原生 hmsbeagle JNI 库。缺少时 BEAST 会退回纯 Java 实现，而它从未实现位点对数似然入口，因此 `beastxpy run` 会拒绝启动，而不是产出一条只是看起来真实的链。
 
 ## 第 1 步 —— 获取正确的版本
 
@@ -30,7 +30,7 @@ export BEASTX_BEAGLE_10_5_0_LIB="/opt/beagle/4.0.1"
 beastxpy check-environment
 ```
 
-`check-environment` 报告 jar 与 Java。要确认 BEAST 本身能用这个库，做一次经过 Gate 3 校验的生成——设置了变量后，Gate 3 会以 `beagle` 模式（最强校验）运行：
+`check-environment` 报告 jar 与 Java。要确认 BEAST 本身能用这个库，做一次经过 Java 校验的生成——设置了变量后，Java 校验会以 `beagle` 模式（最强校验）运行：
 
 ```
 beastxpy generate --config examples/config_subst_jc69.yaml \
@@ -41,7 +41,7 @@ beastxpy generate --config examples/config_subst_jc69.yaml \
 
 ## `run` 如何使用它
 
-`beastxpy run` 会像 Gate 3 一样把探测到的目录暴露给 BEAST 进程：`-Djava.library.path=<dir>` **加上**动态链接器路径（Linux 的 `LD_LIBRARY_PATH`、macOS 的 `DYLD_LIBRARY_PATH`、Windows 的 `PATH`）。后一半很关键：BEAGLE 通过 `dlopen`/`LoadLibrary` 按裸库文件名加载资源插件（`libhmsbeagle-cpu.so` 等），走的是动态链接器路径而不是 `java.library.path`。只设 `-Djava.library.path` 会得到：
+`beastxpy run` 会像 Java 校验一样把探测到的目录暴露给 BEAST 进程：`-Djava.library.path=<dir>` **加上**动态链接器路径（Linux 的 `LD_LIBRARY_PATH`、macOS 的 `DYLD_LIBRARY_PATH`、Windows 的 `PATH`）。后一半很关键：BEAGLE 通过 `dlopen`/`LoadLibrary` 按裸库文件名加载资源插件（`libhmsbeagle-cpu.so` 等），走的是动态链接器路径而不是 `java.library.path`。只设 `-Djava.library.path` 会得到：
 
 ```
 Unable to load CPU plugin!
@@ -77,6 +77,6 @@ Windows 上请传 `--beagle-threads 1`。多线程 BEAGLE 在那里不够稳定�
 |---|---|
 | `validate --beast` | 否（回退到 java-core 校验工装） |
 | `generate --beast-validate` | 否（同上） |
-| `run` | 是——BeastXPy 的文档全部含 `<treeLikelihood>` |
+| `run` | 是——BeastXPy 的文档全部含 `<treeLikelihood>`；探测不到库时会在创建任何种子目录之前被拒绝并以退出码 2 结束，`--allow-no-beagle` 可跳过这项探测 |
 | `compare` | 是，缺失时直接失败关闭 |
 | `assess`、`report`、`lock`、`check-data` | 否 |

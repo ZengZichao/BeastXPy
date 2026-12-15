@@ -2,17 +2,17 @@
 
 The facade runs the same pipeline as the CLI:
 
-* ``generate_xml`` / ``quick_generate`` -- Gate 0 -> 1 -> 2 -> (optional) 3,
+* ``generate_xml`` / ``quick_generate`` -- Config check -> 1 -> 2 -> (optional) 3,
   writing the XML only after every gate passes;
 * ``diagnose`` -- Gate-2 reports, plots and (optional) sensitivity variants;
-* ``validate_xml`` -- Gate 1 (pure Python) and optionally Gate 3 (BEAST);
+* ``validate_xml`` -- XML structure check (pure Python) and optionally Java validation (BEAST);
 * ``run_analysis`` / ``analyze_trace`` / ``annotate_tree`` / ``combine_logs``
   -- post-generation pipelines;
 * ``generate_methods`` / ``generate_fingerprint`` / ``generate_pipeline``
   -- reproducibility artefacts;
 * ``list_models`` / ``check_environment`` -- registry and environment probes.
 
-Gate 3 (BEAST parser instantiation) has four low-level states
+Java validation (BEAST parser instantiation) has four low-level states
 (``executed-pass`` / ``executed-fail`` / ``not-run`` /
 ``environment-missing``).  This facade reports ``passed`` (the requested
 version(s) really ran and returned success), ``failed`` (BEAST ran and
@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import __version__
+from ._contracts import check_label
 from .config import ConfigError, ConfigParser
 from .diagnostics import DiagnosticFinding, diagnose_config, run_diagnostics
 from .model import ModelAssembler
@@ -109,7 +110,7 @@ class GateError(RuntimeError):
         self.gate_name = gate_name
         self.findings = findings
         self.outcomes = outcomes or []
-        super().__init__(message or f"gate {gate_name} failed")
+        super().__init__(message or f"{check_label(gate_name)} failed")
 
 
 @dataclass
@@ -235,7 +236,7 @@ class BeastXPy:
     # Generation
     # ------------------------------------------------------------------
     def parse_config(self, config_path: str):
-        """Gate 0: parse and strictly validate a YAML configuration."""
+        """Config check: parse and strictly validate a YAML configuration."""
         try:
             return ConfigParser().parse(config_path)
         except ConfigError as exc:
@@ -264,7 +265,7 @@ class BeastXPy:
         allow_custom_fragments: bool = False,
         config_path: Optional[str] = None,
     ) -> GenerationResult:
-        """Shared generation pipeline after Gate 0 (per requested version)."""
+        """Shared generation pipeline after Config check (per requested version)."""
         versions = self._target_versions(config, beast_version)
         result = GenerationResult(beast_validate_requested=beast_validate)
 
@@ -287,7 +288,7 @@ class BeastXPy:
                     "data pre-check failed: " + "; ".join(item["message"] for item in errors[:5]),
                 )
 
-        # Custom fragments are opt-in.  Turning them on forces Gate 3: a
+        # Custom fragments are opt-in.  Turning them on forces Java validation: a
         # spliced document is never handed out unvalidated.
         fragments_spec = None
         fragments_envelope = None
@@ -307,7 +308,7 @@ class BeastXPy:
             result.beast_validate_requested = True
             result.warnings.append(
                 "custom fragments enabled: the document is marked 'custom' and "
-                "must pass Gate 3 against the official BEAST jars"
+                "must pass Java validation against the official BEAST jars"
             )
 
         documents: List[GeneratedDocument] = []
@@ -340,7 +341,7 @@ class BeastXPy:
 
         result.documents = documents
 
-        # Gate 2 is version-independent: run it once over the parsed config.
+        # Model check is version-independent: run it once over the parsed config.
         report = run_diagnostics(
             config,
             overlap_threshold=float((config.diagnostics or {}).get("overlap_threshold", 0.15)),
@@ -367,8 +368,7 @@ class BeastXPy:
             raise GateError(
                 "2",
                 report.findings,
-                "gate 2 failed: "
-                + "; ".join(f.message for f in report.findings if f.severity == "error"),
+                "; ".join(f.message for f in report.findings if f.severity == "error"),
             )
 
         if beast_validate:
@@ -393,11 +393,11 @@ class BeastXPy:
         failing = [d.gate3 for d in documents if d.gate3 is not None and d.gate3.status != "passed"]
         if failing and fragments_spec is not None:
             # A spliced document is never handed out unvalidated, not even with
-            # --allow-unvalidated: custom fragments must earn their Gate 3 pass.
+            # --allow-unvalidated: custom fragments must earn their Java validation pass.
             raise GateError(
                 "3",
                 [g.as_dict() for g in failing],
-                "custom fragments must pass Gate 3; refusing to generate: "
+                "custom fragments must pass Java validation; refusing to generate: "
                 + "; ".join(
                     f"BEAST {g.version}: {g.status}" + (f" -- {g.reason}" if g.reason else "")
                     for g in failing
@@ -408,8 +408,7 @@ class BeastXPy:
             raise GateError(
                 "3",
                 [g.as_dict() for g in failing],
-                "gate 3 did not pass: "
-                + "; ".join(
+                "; ".join(
                     f"BEAST {g.version}: {g.status}" + (f" -- {g.reason}" if g.reason else "")
                     for g in failing
                 ),
@@ -549,7 +548,7 @@ class BeastXPy:
         allow_unvalidated: bool,
         sidecar_files: Optional[Dict[str, str]] = None,
     ) -> Gate3Result:
-        """Run Gate 3 for one version of an in-memory document.
+        """Run Java validation for one version of an in-memory document.
 
         The document and every relative sidecar it references are staged in a
         temporary directory, because BEAST resolves ``fileName`` attributes
@@ -563,7 +562,7 @@ class BeastXPy:
             return self._gate3_path(str(xml_path), version, allow_unvalidated)
 
     def _gate3_path(self, xml_path: str, version: str, allow_unvalidated: bool) -> Gate3Result:
-        """Run Gate 3 for one version against an existing path.
+        """Run Java validation for one version against an existing path.
 
         Distinguishes environment problems (missing Java/jar -> not-run) from
         XML problems (BEAST ran and failed -> failed) and never fabricates a
@@ -608,7 +607,7 @@ class BeastXPy:
 
     @staticmethod
     def _validate_with_strongest_core(xml_path: str, version: str) -> Any:
-        """Gate 3 using BEAST's real (native BEAGLE) likelihood core if there is one.
+        """Java validation using BEAST's real (native BEAGLE) likelihood core if there is one.
 
         ``java_core`` replaces the BEAGLE tree-likelihood parser with BEAST's
         legacy pure-Java one, so it validates less of what BEAST will actually
@@ -630,7 +629,7 @@ class BeastXPy:
         warnings.warn(
             f"native BEAGLE for BEAST {version} is installed but unusable "
             f"({report.strip().splitlines()[-1][:160] if report.strip() else 'no detail'}); "
-            "Gate 3 fell back to BEAST's legacy Java likelihood core. Install a "
+            "Java validation fell back to BEAST's legacy Java likelihood core. Install a "
             "working hmsbeagle to validate the likelihood BEAST will actually build.",
             RuntimeWarning,
             stacklevel=4,
@@ -737,9 +736,9 @@ class BeastXPy:
     def _gate3(
         self, xml_str: str, config, output: str, allow_unvalidated: bool
     ) -> List[Gate3Result]:
-        """Run Gate 3 for every requested version of ``xml_str``.
+        """Run Java validation for every requested version of ``xml_str``.
 
-        Returns the per-version outcomes; raises :class:`GateError` (gate 3)
+        Returns the per-version outcomes; raises :class:`GateError` (Java validation)
         when a requested validation did not pass and ``allow_unvalidated`` is
         false.
         """
@@ -937,7 +936,7 @@ class BeastXPy:
         visualize: bool = True,
         sensitivity: bool = False,
     ):
-        """Run calibration diagnostics (Gate 2) and write reports/plots."""
+        """Run calibration diagnostics (Model check) and write reports/plots."""
         config = self.parse_config(config_path)
         xml_path = None
         if sensitivity:
@@ -987,9 +986,9 @@ class BeastXPy:
         beast: bool = False,
         allow_unvalidated: bool = False,
     ) -> Dict[str, Any]:
-        """Gate 1 (and optionally Gate 3) against an existing XML file.
+        """XML structure check (and optionally Java validation) against an existing XML file.
 
-        Gate 1 and Gate 3 failures are reported with the correct stage and
+        XML structure check and Java validation failures are reported with the correct stage and
         error code (:class:`GateError` ``"1"`` vs ``"3"``); Gate-1 warnings
         are never attached to a Gate-3 error.  Gate-3 entries carry the
         facade ``status`` (three-state), the un-collapsed ``raw_status``
@@ -1016,7 +1015,7 @@ class BeastXPy:
         }
         if not gate1_ok:
             if beast and not allow_unvalidated:
-                raise GateError("1", findings, "gate 1 failed")
+                raise GateError("1", findings, "XML structure check failed")
             return result
         if not beast:
             return result
@@ -1037,8 +1036,7 @@ class BeastXPy:
             raise GateError(
                 "3",
                 [g.as_dict() for g in failing],
-                "gate 3 did not pass: "
-                + "; ".join(f"BEAST {g.version}: {g.status} -- {g.reason}" for g in failing),
+                "; ".join(f"BEAST {g.version}: {g.status} -- {g.reason}" for g in failing),
                 outcomes=failing,
             )
         return result
@@ -1154,12 +1152,27 @@ class BeastXPy:
         pipeline_type: str = "snakemake",
         output_dir: str = "pipeline",
     ) -> List[str]:
-        """Generate Snakemake/Nextflow pipeline files."""
+        """Generate Snakemake/Nextflow pipeline files.
+
+        ``output_dir`` is a directory unless it ends in ``.smk``/``.nf`` (or is
+        an existing file), in which case exactly that file is written and the
+        config is copied next to it.  ``--out pipe.smk`` therefore produces
+        ``pipe.smk`` instead of a ``pipe.smk/`` directory.
+        """
         config = self.parse_config(config_path)
-        out_dir = Path(output_dir)
-        out_dir.mkdir(parents=True, exist_ok=True)
-        extension = "Snakefile" if pipeline_type == "snakemake" else "main.nf"
-        target = out_dir / extension
+        out = Path(output_dir)
+        single_file = out.suffix.lower() in (".smk", ".nf") or (
+            out.exists() and out.is_file()
+        )
+        if single_file:
+            target = out
+            target.parent.mkdir(parents=True, exist_ok=True)
+            out_dir = target.parent
+        else:
+            out_dir = out
+            out_dir.mkdir(parents=True, exist_ok=True)
+            extension = "Snakefile" if pipeline_type == "snakemake" else "main.nf"
+            target = out_dir / extension
         config_name = Path(config_path).name
         generate_pipeline(config, pipeline_type, str(target), config_filename=config_name)
         # Also copy the config so the pipeline is self-contained.
@@ -1228,7 +1241,7 @@ class BeastXPy:
                     f"then export BEASTX_BEAGLE_{tag}_LIB=/path/to/the/directory "
                     "that contains libhmsbeagle-jni.so (Linux), "
                     "libhmsbeagle-jni.jnilib (macOS) or hmsbeagle64.dll (Windows). "
-                    "See docs/en/native-beagle.md. Without it Gate 3 falls back "
+                    "See docs/en/native-beagle.md. Without it Java validation falls back "
                     "to java-core (project TreeLikelihood shim; legacy Java initial posterior, "
                     "no native BEAGLE likelihood) and "
                     "`run`/`compare` are refused."

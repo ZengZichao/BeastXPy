@@ -9,7 +9,7 @@ no longer sampled) and the official ``<empiricalTreeDistributionOperator>``
 is added to move between the trees of the set.  The data likelihood, site
 model, clock model and remaining priors are reused unchanged, so the
 document stays a single coherent analysis.  The original ``<treeModel>``
-declaration is kept as an inert ``coreTreeModel`` object because Gate 1
+declaration is kept as an inert ``coreTreeModel`` object because XML structure check
 requires a ``<treeModel>`` definition whenever a likelihood is present; no
 likelihood, prior, operator or logger references it any more.
 
@@ -65,7 +65,7 @@ _TREE_STATEMENT = re.compile(
 
 
 # ---------------------------------------------------------------------------
-# Validation (Gate 0)
+# Validation (Config check)
 # ---------------------------------------------------------------------------
 def _bool(raw: Dict[str, Any], key: str, default: bool, errors: List[str]) -> bool:
     value = raw.get(key, default)
@@ -230,7 +230,7 @@ def apply(
     position = children.index(tree_model)
 
     # Keep the core tree model as an inert declaration (no operator, prior or
-    # likelihood references it any more).  Gate 1 requires a <treeModel>
+    # likelihood references it any more).  XML structure check requires a <treeModel>
     # definition in every document that carries a likelihood; renaming rather
     # than deleting it keeps that contract without affecting the analysis.
     tree_model.setdefault("attrib", {})["id"] = "coreTreeModel"

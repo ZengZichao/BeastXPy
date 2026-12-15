@@ -17,11 +17,11 @@ print(result.documents[0].gate3.status)
 
 | Method | Purpose |
 |---|---|
-| `parse_config(path)` | Gate 0 |
+| `parse_config(path)` | config check |
 | `generate_xml(path, ...)` | generate, return the primary document |
-| `generate_xml_result(path, ...)` | generate, return every document and gate result |
-| `validate_xml(path, beast=True)` | Gate 1, optionally Gate 3 |
-| `diagnose(...)` | Gate 2 detail |
+| `generate_xml_result(path, ...)` | generate, return every document and check result |
+| `validate_xml(path, beast=True)` | XML structure check, optionally Java validation |
+| `diagnose(...)` | model-check detail |
 | `run_analysis(...)` | the seed matrix |
 | `analyze_trace(...)` | trace statistics |
 | `annotate_tree(...)`, `combine_logs(...)` | tree and log post-processing |
@@ -33,7 +33,7 @@ print(result.documents[0].gate3.status)
 
 `run_analysis(..., parallel=N)` uses the same concurrent seed execution as `beastxpy run --parallel N`.
 
-`GateError` carries the gate name, the findings and a message. `ContractError` carries a `fix` attribute with the next step. Both are safe to show a user.
+`GateError` carries the check name, the findings and a message. `ContractError` carries a `fix` attribute with the next step. Both are safe to show a user.
 
 ## Output-oriented commands
 

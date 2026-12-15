@@ -32,6 +32,7 @@ from .assessment import (
     render_text_summary,
     write_html,
 )
+from .utils import parse_burnin_spec
 
 _EPILOG = """\
 Exit codes: 0 pass/warn, 1 warn under --strict, 2 unreadable inputs or no
@@ -46,15 +47,15 @@ reported as "not_computable" with a reason, never as a fabricated number.
 
 
 def _burnin_value(raw: str) -> Any:
-    """argparse converter: burn-in fraction or the literal ``auto``."""
-    if str(raw).strip().lower() == "auto":
-        return "auto"
+    """argparse converter: fraction, sample count or the literal ``auto``.
+
+    The same converter (and therefore the same meaning) is used by ``trace``,
+    ``tree-annotate`` and ``logcombine``.
+    """
     try:
-        return float(raw)
-    except (TypeError, ValueError):
-        raise argparse.ArgumentTypeError(
-            f"expected a fraction in [0, 1) or 'auto', got {raw!r}"
-        ) from None
+        return parse_burnin_spec(raw)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
 
 
 def register(sub: Any) -> None:
@@ -78,6 +79,12 @@ def register(sub: Any) -> None:
         help="directory containing <seed>/ run subdirectories (omit with --trace)",
     )
     p.add_argument(
+        "--workdir",
+        dest="workdir_option",
+        metavar="DIR",
+        help="same as the WORKDIR positional argument",
+    )
+    p.add_argument(
         "--trace",
         action="append",
         default=[],
@@ -96,11 +103,12 @@ def register(sub: Any) -> None:
         "--burnin",
         type=_burnin_value,
         default=DEFAULT_BURNIN_FRACTION,
-        metavar="FRACTION|auto",
+        metavar="FRACTION|SAMPLES|auto",
         help=(
-            "burn-in fraction discarded from every chain, or 'auto' for the "
-            "Geweke-based automatic burn-in (default: 0.1). The same option "
-            "is available in `beastxpy trace` as --burnin auto."
+            "burn-in discarded from every chain: a fraction (0.1 = 10%%), a "
+            "whole number of samples (200), or 'auto' for the Geweke-based "
+            "automatic burn-in (default: 0.1). trace, tree-annotate and "
+            "logcombine accept the same three forms."
         ),
     )
     p.add_argument(
@@ -135,6 +143,8 @@ def register(sub: Any) -> None:
 
 def cmd_assess(args: argparse.Namespace) -> int:
     """Run the assessment and return the documented exit code."""
+    if not args.workdir:
+        args.workdir = getattr(args, "workdir_option", None)
     try:
         if args.trace:
             if args.workdir:

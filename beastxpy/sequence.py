@@ -187,7 +187,7 @@ def detect_data_type(observed: set) -> Tuple[DataType, bool]:
 
     * residues outside the nucleotide alphabet -> amino acid;
     * residues inside ``{A,C,G,T,U}`` only -> nucleotide but *ambiguous*
-      (a peptide alignment over ACGT is indistinguishable; Gate 0 warns);
+      (a peptide alignment over ACGT is indistinguishable; Config check warns);
     * IUPAC ambiguity codes that are also amino-acid letters -> nucleotide
       with an ambiguity warning;
     * characters outside both alphabets -> AlignmentError.
@@ -451,7 +451,7 @@ def normalize_tip_dates(
     Returns ``{taxon: {"value": float, "direction": str, "units": str}}``.
     Units are always present in the result (never dropped) and every value is
     validated.  Raises :class:`AlignmentError` on any problem so the
-    API and Gate 0 share one implementation.
+    API and Config check share one implementation.
     """
     from .utils import parse_number
 
@@ -555,11 +555,11 @@ def parse_tip_dates(alignment: Alignment, dates: dict) -> List[Taxon]:
 # The functions below never raise for bad *data*: they report what they see so
 # ``beastxpy.datacheck`` can turn each observation into a finding with a
 # location and a fix.  They complement (never replace) the Gate-0 validation
-# above: Gate 0 rejects a broken alignment outright, while these inspectors
+# above: Config check rejects a broken alignment outright, while these inspectors
 # describe every problem per taxon/site.
 
 #: Spellings of a declared ``data_type`` that mean codon / protein-coding data.
-#: BEAST 1 XML cannot express a codon data type (Gate 0 rejects it), but
+#: BEAST 1 XML cannot express a codon data type (Config check rejects it), but
 #: ``check-data`` still inspects such an alignment for codon-level problems.
 CODON_DATA_TYPE_SPELLINGS = frozenset(
     {"codon", "codons", "codon data", "protein-coding", "protein_coding", "cds"}

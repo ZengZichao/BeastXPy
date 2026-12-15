@@ -9,11 +9,11 @@
 | 组件 | 用途 | 说明 |
 |---|---|---|
 | Python 3.10+ | 全部功能 | 已在 3.10、3.11、3.12 上测试；3.10 为最低版本 |
-| JDK 8+（推荐 17） | Gate 3、运行 BEAST | 若使用原生 BEAGLE 则需 64 位 |
-| BEAST jar | Gate 3、运行 BEAST | 仓库内自带 1.10.4 与 10.5.0 |
+| JDK 8+（推荐 17） | Java 校验、运行 BEAST | 若使用原生 BEAGLE 则需 64 位 |
+| BEAST jar | Java 校验、运行 BEAST | 仓库内自带 1.10.4 与 10.5.0 |
 | 原生 BEAGLE | 真实 MCMC 似然 | 1.10.4 配 3.1.x，10.5.0 配 4.0.x |
 
-`generate`、`validate`、`check-data`、`assess`、`report`、`lock` 等大多数命令无需原生 BEAGLE；`run` 和 `compare` 必须有（见 [原生 BEAGLE](native-beagle.md)）。
+`generate`、`validate`、`check-data`、`assess`、`report`、`lock` 等大多数命令无需原生 BEAGLE；`run` 必须有，缺库时它会拒绝启动，`compare` 则失败关闭（见 [原生 BEAGLE](native-beagle.md)）。
 
 ## 第 2 步 —— 安装软件包
 
@@ -51,7 +51,7 @@ java -version
 
 ## 第 4 步 —— 决定 BEAST jar 的来源
 
-默认使用 `beastxpy/tools/jars/` 内自带的两份 jar，因此 Gate 3 无需任何外部安装。若要改用自己的 BEAST 构建：
+默认使用 `beastxpy/tools/jars/` 内自带的两份 jar，因此 Java 校验无需任何外部安装。若要改用自己的 BEAST 构建：
 
 ```
 export BEAST_1_10_4_HOME="/path/to/BEAST v1.10.4"
@@ -69,7 +69,7 @@ python tools/build_core_wheel.py
 python -m pip install dist-core/beastxpy_core-0.1.2-py3-none-any.whl
 ```
 
-该安装下的 Gate 3 与 `run` 需要 `BEASTX_JAR`（或 `BEAST_<tag>_HOME`）；`beastxpy check-environment` 会报告缺失的 jar 以及下一步该做什么。LGPL-2.1 义务仅适用于随附的 BEAST 二进制，因此 core wheel 只适用 MIT。
+该安装下的 Java 校验与 `run` 需要 `BEASTX_JAR`（或 `BEAST_<tag>_HOME`）；`beastxpy check-environment` 会报告缺失的 jar 以及下一步该做什么。LGPL-2.1 义务仅适用于随附的 BEAST 二进制，因此 core wheel 只适用 MIT。
 
 ## 第 5 步 —— 指向原生 BEAGLE（`run` 必需）
 
@@ -81,6 +81,8 @@ export BEASTX_BEAGLE_10_5_0_LIB="/path/to/beagle-4.0.x"
 ```
 
 该目录必须包含原生库本身，而不是 BEAST 的 `lib/beagle`（那里只有 Java 封装）。`run` 会把探测到的目录自动暴露给 JVM（`-Djava.library.path` 加动态链接器路径），无需再做别的。细节与版本配对见 [原生 BEAGLE](native-beagle.md)。
+
+若探测不到原生 BEAGLE 库，`beastxpy run` 会拒绝启动：它打印 `run refused: no native BEAGLE library found ...` 以及一行 `next step:` 指出需要设置的变量，退出码 2，并且不创建任何种子目录——缺库不会白跑一遍种子矩阵，也不会留下半截日志。当 JVM 通过其他途径拿到该库时，`--allow-no-beagle` 是显式的逃生开关；`compare` 没有这个开关，直接失败关闭。
 
 ## 第 6 步 —— 验证环境
 
@@ -102,6 +104,6 @@ beagle 10.5.0: /path/to/beagle-4.0.x/lib (source env:BEASTX_BEAGLE_10_5_0_LIB)
 
 * `source` 说明每一项是通过哪种机制解析到的（`JAVA_HOME`、`PATH`、`env:BEAST_1_10_4_HOME`、`reference-install`、`packaged-fallback`）。
 * 出现 `missing:` 行且退出码为 2 表示缺少必需项——先修复再进入 [快速上手](quickstart.md)。
-* 缺少 BEAGLE 时会打印 `beagle <version>: NOT FOUND`，并为每个版本打印一行 `guidance:`，指出需要设置的确切 `BEASTX_BEAGLE_<tag>_LIB` 变量。缺少 BEAGLE 不会让 `check-environment` 失败：`generate` 与 `check-data` 仍可用，Gate 3 回退到 `java-core`，而 `run`/`compare` 会拒绝启动。
+* 缺少 BEAGLE 时会打印 `beagle <version>: NOT FOUND`，并为每个版本打印一行 `guidance:`，指出需要设置的确切 `BEASTX_BEAGLE_<tag>_LIB` 变量。缺少 BEAGLE 不会让 `check-environment` 失败：`generate` 与 `check-data` 仍可用，Java 校验回退到 `java-core`，而 `run` 会在启动前以退出码 2 拒绝运行。
 
 继续阅读[快速上手](quickstart.md)。

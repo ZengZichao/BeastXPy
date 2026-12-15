@@ -13,14 +13,14 @@ beastxpy/
   api.py             the facade every command goes through
   _contracts.py      schema ids, exit codes, JSON helpers
   utils.py           shared helpers
-  config.py          Gate 0: strict YAML parsing
-  partition.py       Gate 0: partition checks
+  config.py          config check: strict YAML parsing
+  partition.py       config check: partition checks
   datacheck.py       pre-flight data and calibration checks
   sequence.py        sequence reading and validation
   models.py          data model definitions
   calibration.py     calibration assembly
-  validator.py       Gate 1 (pure Python) and Gate 3 (official jars)
-  diagnostics.py     Gate 2 calibration diagnostics and diagnose
+  validator.py       XML structure check (pure Python) and Java validation (official jars)
+  diagnostics.py     model check: calibration diagnostics and diagnose
   model.py           XML assembly
   xml_writer.py      canonical BEAST 1 XML serialisation
   fragments.py       user-supplied XML spliced into the document
@@ -59,7 +59,7 @@ python tools/validate_coverage.py
 
 ## Rules the code follows
 
-* The behavioural contract in [`CONTRACT.md`](../../CONTRACT.md) is normative: gate states, `assess` honesty rules and data-check severities.
+* The behavioural contract in [`CONTRACT.md`](../../CONTRACT.md) is normative: check states, `assess` honesty rules and data-check severities.
 * Python 3.10-compatible typing, `from __future__ import annotations`.
 * Every file read or written with an explicit `encoding="utf-8"`.
 * `subprocess` always with an argument list, never `shell=True`.

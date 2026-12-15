@@ -12,7 +12,7 @@ Each row states, per BEAST version, whether BeastXPy can *generate and
 validate* that feature (``supported``), can do so only within a documented
 subset (``partial``), or cannot do it at all because the official BEAST jars
 reject the construct (``blocked``).  ``blocked`` rows always carry the upstream
-reason; two of them (codon GY94 and ARG recombination) are hard Gate-0
+reason; two of them (codon GY94 and ARG recombination) are hard config-check
 rejections on purpose, and no compatibility shim is described as official
 BEAST support.
 

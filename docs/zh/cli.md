@@ -24,7 +24,7 @@ beastxpy --version
 **用法**
 
 ```
-beastxpy assess [WORKDIR] [--trace PATH ...] [--trees PATH ...] [--burnin FRACTION|auto] [--ess MIN] [--psrf MAX] [--html PATH] [--strict] [--json PATH] [-q]
+beastxpy assess [WORKDIR] [--workdir DIR] [--trace PATH ...] [--trees PATH ...] [--burnin FRACTION|SAMPLES|auto] [--ess MIN] [--psrf MAX] [--html PATH] [--strict] [--json PATH] [-q]
 ```
 
 **参数**
@@ -32,9 +32,10 @@ beastxpy assess [WORKDIR] [--trace PATH ...] [--trees PATH ...] [--burnin FRACTI
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `WORKDIR` | `--` | 否（未给 `--trace` 时必填） |
+| `--workdir` | `DIR` | 否（等同于 `WORKDIR` 位置参数） |
 | `--trace` | `PATH` | 否（评估多条链时重复使用） |
 | `--trees` | `PATH` | 否（与 `--trace` 同序、一一对应） |
-| `--burnin` | `FRACTION` 或 `auto` | 否 |
+| `--burnin` | `FRACTION`、`SAMPLES` 或 `auto` | 否 |
 | `--ess` | `MIN` | 否 |
 | `--psrf` | `MAX` | 否 |
 | `--html` | `PATH` | 否 |
@@ -57,6 +58,10 @@ beastxpy assess --trace seed_1.log --trace seed_2.log \
     --trees seed_1.trees --trees seed_2.trees --burnin auto
 ```
 
+`WORKDIR` 既可以是 `beastxpy run` 写出的工作目录（其下为 `1/`、`seed_1/` 或 `chain_1/` 子目录），也可以是再往下一层、通过 `raw/`、`chains/`、`runs/` 或 `results/` 容器目录包含它的目录。因此 `examples/empirical/results` 与 `examples/empirical/results/raw` 完全等价。
+
+`--burnin` 在所有命令中含义相同：整数表示每条链开头丢弃的样本数，`0.1` 这样的分数表示每条链丢弃 10%，`auto` 表示使用 Geweke 自动 burn-in。每条链的摘要行会回显解析结果（`burnin=20`），JSON 同时记录 `burnin_fraction` 与 `burnin_samples`。
+
 **输出**
 
 摘要输出到 stdout；--json 与 --html 写文件。仅作诊断。
@@ -67,7 +72,7 @@ beastxpy assess --trace seed_1.log --trace seed_2.log \
 
 ### `beastxpy capabilities`
 
-打印功能 × BEAST 版本的支持矩阵。
+打印功能 × BEAST 版本的支持矩阵，以及它覆盖的范围：BEAST 1.10.4 与 BEAST X 10.5.0 共有的模型子集，外加三项 BEAST X 独有功能（年龄统计量、氨基酸混合模型、树报告）。
 
 **用法**
 
@@ -91,7 +96,7 @@ beastxpy capabilities
 
 **输出**
 
-对齐表格输出到 stdout；--json 写出信封。
+对齐表格输出到 stdout，最后一行是清单里的 `scope:` 摘要；--json 写出信封。
 
 **退出码**
 
@@ -241,7 +246,7 @@ beastxpy container --print docker
 
 ### `beastxpy diagnose`
 
-标定诊断（Gate 2 细节），可选敏感性扫描。
+标定诊断（模型检查细节），可选敏感性扫描。
 
 **用法**
 
@@ -288,7 +293,7 @@ beastxpy fingerprint --config CONFIG [--output OUTPUT]
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `--config` | `CONFIG` | 是 |
-| `--output` | `OUTPUT` | 否 |
+| `--output`、`--out` | `OUTPUT` | 否 |
 
 **示例**
 
@@ -306,7 +311,7 @@ beastxpy fingerprint --config examples/config_basic.yaml
 
 ### `beastxpy generate`
 
-从 YAML 配置生成 BEAST 1 XML；加 `--beast-validate` 才运行 Gate 3。
+从 YAML 配置生成 BEAST 1 XML；加 `--beast-validate` 才运行 Java 校验。
 
 **用法**
 
@@ -319,7 +324,7 @@ beastxpy generate --config CONFIG [--output OUTPUT] [--beast-validate] [--allow-
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `--config` | `CONFIG` | 是 |
-| `--output` | `OUTPUT` | 否 |
+| `--output`、`--out` | `OUTPUT` | 否 |
 | `--beast-validate` | `flag` | 否 |
 | `--allow-unvalidated` | `flag` | 否 |
 | `--no-data-check` | `flag` | 否 |
@@ -335,7 +340,7 @@ beastxpy generate --config examples/config_basic.yaml --output out.xml --beast-v
 
 **输出**
 
-未给 --output 时 XML 写到 stdout；Gate 进度写到 stderr。
+未给 --output（或其别名 --out）时 XML 写到 stdout；检查进度写到 stderr。
 
 **退出码**
 
@@ -385,7 +390,7 @@ beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--s
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `--config` | `PATH` | 是 |
-| `--output` | `PATH` | 是 |
+| `--output`、`--out` | `PATH` | 是 |
 | `--beast-version` | `{1.10.4,10.5.0}` | 否 |
 | `--seeds` | `1,2,3` | 否 |
 | `--workdir` | `DIR` | 否 |
@@ -411,12 +416,12 @@ beastxpy lock --config examples/config_basic.yaml --output beastxpy.lock --workd
 
 ### `beastxpy logcombine`
 
-合并多个种子的 trace 日志或树日志。注意：`--burnin` 在纯 Python 路径按**日志行数**计，在 Java LogCombiner 路径按**状态数**计；所选 jar 可用时走 Java 路径。
+合并多个种子的 trace 日志或树日志。`--burnin` 与其他命令含义相同：整数表示从每份输入日志开头丢弃的行数，`0.1` 这样的分数表示每份输入日志的 10%，`auto` 在合并日志时不可用（它需要针对单条链做探测）。
 
 **用法**
 
 ```
-beastxpy logcombine --logs LOGS [LOGS ...] --output OUTPUT [--burnin BURNIN] [--resample RESAMPLE] [--strip] [--beast-version {1.10.4,10.5.0}]
+beastxpy logcombine --logs LOGS [LOGS ...] --output OUTPUT [--burnin SAMPLES|FRACTION] [--resample RESAMPLE] [--strip] [--beast-version {1.10.4,10.5.0}]
 ```
 
 **参数**
@@ -424,8 +429,8 @@ beastxpy logcombine --logs LOGS [LOGS ...] --output OUTPUT [--burnin BURNIN] [--
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `--logs` | `LOGS` | 是 |
-| `--output` | `OUTPUT` | 是 |
-| `--burnin` | `BURNIN` | 否 |
+| `--output`、`--out` | `OUTPUT` | 是 |
+| `--burnin` | `SAMPLES`、`FRACTION` | 否 |
 | `--resample` | `RESAMPLE` | 否 |
 | `--strip` | `flag` | 否 |
 | `--beast-version` | `{1.10.4,10.5.0}` | 否 |
@@ -440,7 +445,7 @@ beastxpy logcombine --logs runs/demo/1/seed_1_trace.log runs/demo/2/seed_2_trace
 
 **输出**
 
-在 --output 写出合并日志。
+在 --output 写出合并日志。命令会回显解析后的 burn-in（`burn-in: 50 rows per input log`）；若给的是分数，还会多一行算式（`burn-in source: 10% of the shortest input log (501 rows) = 50 rows per file`）。
 
 **退出码**
 
@@ -461,7 +466,7 @@ beastxpy methods --config CONFIG [--output OUTPUT]
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `--config` | `CONFIG` | 是 |
-| `--output` | `OUTPUT` | 否 |
+| `--output`、`--out` | `OUTPUT` | 否 |
 
 **示例**
 
@@ -493,7 +498,7 @@ beastxpy pipeline --config CONFIG [--type {snakemake,nextflow}] [--output-dir OU
 |---|---|---|
 | `--config` | `CONFIG` | 是 |
 | `--type` | `{snakemake,nextflow}` | 否 |
-| `--output-dir` | `OUTPUT_DIR` | 否 |
+| `--output-dir`、`--outdir` | `OUTPUT_DIR` | 否 |
 
 **示例**
 
@@ -503,7 +508,7 @@ beastxpy pipeline --config examples/config_basic.yaml --type snakemake --output-
 
 **输出**
 
-在 `--output-dir`（不存在时自动创建）下写出流水线文件：`--type snakemake` 写出 `Snakefile`，`--type nextflow` 写出 `main.nf`；YAML 配置同时复制到该目录，使其自包含。CLI 只为流水线文件打印 `wrote <path>`。
+在 `--output-dir`（不存在时自动创建）下写出流水线文件：`--type snakemake` 写出 `Snakefile`，`--type nextflow` 写出 `main.nf`；YAML 配置同时复制到该目录，使其自包含。若把它指向一个 `.smk` / `.nf` 文件，则只写出该文件，不复制配置。CLI 只为流水线文件打印 `wrote <path>`。
 
 **退出码**
 
@@ -530,7 +535,7 @@ beastxpy quick --alignment ALIGNMENT [--tree-prior TREE_PRIOR] [--subst-model SU
 | `--calibration-yaml` | `CALIBRATION_YAML` | 否 |
 | `--chain-length` | `CHAIN_LENGTH` | 否 |
 | `--name` | `NAME` | 否 |
-| `--output` | `OUTPUT` | 否 |
+| `--output`、`--out` | `OUTPUT` | 否 |
 | `--beast-version` | `{1.10.4,10.5.0}` | 否 |
 | `--beast-validate` | `flag` | 否 |
 | `--allow-unvalidated` | `flag` | 否 |
@@ -557,7 +562,7 @@ beastxpy quick --alignment examples/primates.fasta --subst-model hky --output qu
 **用法**
 
 ```
-beastxpy report WORKDIR --output PATH [--lang {en,zh}] [--include-config] [--assessment PATH] [--ess-threshold N] [--no-plot] [--json PATH] [-q]
+beastxpy report WORKDIR --output PATH [--workdir WORKDIR] [--lang {en,zh}] [--include-config] [--assessment PATH] [--ess-threshold N] [--no-plot] [--json PATH] [-q]
 ```
 
 **参数**
@@ -565,7 +570,8 @@ beastxpy report WORKDIR --output PATH [--lang {en,zh}] [--include-config] [--ass
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `WORKDIR` | `--` | 是 |
-| `--output` | `PATH` | 是 |
+| `--workdir` | `WORKDIR` | 否（等同于 `WORKDIR` 位置参数） |
+| `--output`、`--out` | `PATH` | 是 |
 | `--lang` | `{en,zh}` | 否 |
 | `--include-config` | `flag` | 否 |
 | `--assessment` | `PATH` | 否 |
@@ -581,6 +587,8 @@ beastxpy report WORKDIR --output PATH [--lang {en,zh}] [--include-config] [--ass
 ```
 beastxpy report runs/demo --output runs/demo/report.html --lang zh
 ```
+
+`WORKDIR` 接受与 `assess` 相同的布局：`beastxpy run` 写出的目录（其下为 `1/`、`seed_1/` 或 `chain_1/` 子目录），或再往下一层、通过 `raw/`、`chains/`、`runs/` 或 `results/` 容器目录包含它的目录。评估 JSON 在你传入的那个目录里查找（`assessment.json`、`assess.json` 或 `beastxpy.assessment.json`），`--assessment PATH` 可以覆盖。若某份评估记录的种子与找到的链不匹配，报告会说明文件找到了但未使用（`assessment: found but not used (it does not describe this workdir)`），而不是引用它的判定。
 
 **输出**
 
@@ -633,12 +641,12 @@ beastxpy reproduce --lock beastxpy.lock --check --config examples/config_basic.y
 
 ### `beastxpy run`
 
-在种子矩阵上运行 BEAST；需要原生 BEAGLE。每个种子的 `--timeout` 默认 86400 秒（24 小时）；长时间分歧时间分析可调高或放到后台运行。探测到的 BEAGLE 目录会自动暴露给 BEAST 进程（`-Djava.library.path` 加动态链接器路径）。`--java-only` 对应 BEAST 的 `-java` 开关；因为 BEAST 自带的纯 Java BEAGLE 从未实现位点对数似然入口，所以对任何含 `<treeLikelihood>` 的文档（也就是 BeastXPy 产出的全部文档），`--java-only` 都会在启动前被拒绝，退出码 1。
+在种子矩阵上运行 BEAST；需要原生 BEAGLE。若探测不到原生 BEAGLE 库，运行会在创建任何种子目录之前被拒绝：退出码 2，并打印一行给出修复方法（`BEASTX_BEAGLE_<tag>_LIB` 与 `beastxpy check-environment`）；`--allow-no-beagle` 是显式的逃生开关，用于 JVM 通过其他途径找到该库的情形。每个种子的 `--timeout` 默认 86400 秒（24 小时）；长时间分歧时间分析可调高或放到后台运行。探测到的 BEAGLE 目录会自动暴露给 BEAST 进程（`-Djava.library.path` 加动态链接器路径）。`--java-only` 对应 BEAST 的 `-java` 开关；因为 BEAST 自带的纯 Java BEAGLE 从未实现位点对数似然入口，所以对任何含 `<treeLikelihood>` 的文档（也就是 BeastXPy 产出的全部文档），`--java-only` 都会在启动前被拒绝，退出码 1。
 
 **用法**
 
 ```
-beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] [--beast-version {1.10.4,10.5.0}] [--timeout TIMEOUT] [--resume] [--rerun-successful] [--checkpoint-every CHECKPOINT_EVERY] [--java-only] [--no-data-check] [--allow-custom-fragments] [--force]
+beastxpy run --config CONFIG [--workdir WORKDIR] [--outdir DIR] [--seeds SEEDS] [--parallel N] [--beast-version {1.10.4,10.5.0}] [--timeout TIMEOUT] [--resume] [--rerun-successful] [--checkpoint-every CHECKPOINT_EVERY] [--java-only] [--beagle-threads N] [--allow-no-beagle] [--no-data-check] [--allow-custom-fragments] [--force]
 ```
 
 **参数**
@@ -646,7 +654,7 @@ beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] 
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `--config` | `CONFIG` | 是 |
-| `--workdir` | `WORKDIR` | 否 |
+| `--workdir`、`--outdir` | `WORKDIR` | 否 |
 | `--seeds` | `SEEDS` | 否 |
 | `--parallel` | `N` | 否（默认 1；按种子并发执行） |
 | `--beast-version` | `{1.10.4,10.5.0}` | 否 |
@@ -655,6 +663,8 @@ beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] 
 | `--rerun-successful` | `flag` | 否 |
 | `--checkpoint-every` | `CHECKPOINT_EVERY` | 否 |
 | `--java-only` | `flag` | 否 |
+| `--beagle-threads` | `N` | 否（交给 BEAST 的 BEAGLE 线程数，记录在 `run_meta.json` 中） |
+| `--allow-no-beagle` | `flag` | 否（即使探测不到原生 BEAGLE 库也启动 BEAST） |
 | `--no-data-check` | `flag` | 否 |
 | `--allow-custom-fragments` | `flag` | 否（把 `custom_fragments` 拼进实际执行的 XML） |
 | `--force` | `flag` | 否 |
@@ -671,7 +681,7 @@ beastxpy run --config examples/config_basic.yaml --workdir runs/demo --seeds 1,2
 
 **退出码**
 
-0 全部种子成功；1 预检失败（含 `--java-only` 拒绝）或任一种子失败。
+0 全部种子成功；1 预检失败（含 `--java-only` 拒绝）或任一种子失败；2 没有可用的 Java、jar 或原生 BEAGLE 库，因此根本没有开始运行。
 
 ### `beastxpy trace`
 
@@ -680,7 +690,7 @@ beastxpy run --config examples/config_basic.yaml --workdir runs/demo --seeds 1,2
 **用法**
 
 ```
-beastxpy trace --log LOG [--burnin BURNIN] [--ess-threshold ESS_THRESHOLD] [--plot PLOT] [--json]
+beastxpy trace --log LOG [--burnin SAMPLES|FRACTION|auto] [--ess-threshold ESS_THRESHOLD] [--plot PLOT] [--json]
 ```
 
 **参数**
@@ -688,7 +698,7 @@ beastxpy trace --log LOG [--burnin BURNIN] [--ess-threshold ESS_THRESHOLD] [--pl
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `--log` | `LOG` | 是 |
-| `--burnin` | `BURNIN` | 否 |
+| `--burnin` | `SAMPLES`、`FRACTION`、`auto` | 否 |
 | `--ess-threshold` | `ESS_THRESHOLD` | 否 |
 | `--plot` | `PLOT` | 否 |
 | `--json` | `flag` | 否 |
@@ -698,12 +708,12 @@ beastxpy trace --log LOG [--burnin BURNIN] [--ess-threshold ESS_THRESHOLD] [--pl
 请先运行 `beastxpy run --config examples/config_basic.yaml --workdir runs/demo`。
 
 ```
-beastxpy trace --log runs/demo/1/seed_1_trace.log
+beastxpy trace --log runs/demo/1/seed_1_trace.log --burnin 0.1
 ```
 
 **输出**
 
-统计表输出到 stdout，可选图与 JSON。
+统计表输出到 stdout，可选图与 JSON。第一行会回显解析后的 burn-in 以及对应的请求：`burnin: 50 samples (removed inside every chain; clamped to keep 2 samples) [requested 10% of each chain]`。
 
 **退出码**
 
@@ -711,12 +721,12 @@ beastxpy trace --log runs/demo/1/seed_1_trace.log
 
 ### `beastxpy tree-annotate`
 
-为树日志标注 clade 支持度。注意：`--heights ca`（共同祖先高度）需要 Java TreeAnnotator；在 `--python-only` 或找不到可用 jar 时会被拒绝。
+为树日志标注 clade 支持度。`--burnin` 与其他命令含义相同，以树为单位：整数表示从日志开头丢弃的树数，`0.1` 这样的分数表示每个树集丢弃 10%，`auto` 不可用（树注释没有 Geweke 探测）。注意：`--heights ca`（共同祖先高度）需要 Java TreeAnnotator；在 `--python-only` 或找不到可用 jar 时会被拒绝。
 
 **用法**
 
 ```
-beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mean,ca}] [--burnin BURNIN] [--limit LIMIT] [--python-only] [--tip-dates FILE] [--heterochronous] [--beast-version {1.10.4,10.5.0}]
+beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mean,ca}] [--burnin TREES|FRACTION] [--limit LIMIT] [--python-only] [--tip-dates FILE] [--heterochronous] [--beast-version {1.10.4,10.5.0}]
 ```
 
 **参数**
@@ -724,9 +734,9 @@ beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mea
 | 参数 | 取值 | 必填 |
 |---|---|---|
 | `--trees` | `TREES` | 是 |
-| `--output` | `OUTPUT` | 是 |
+| `--output`、`--out` | `OUTPUT` | 是 |
 | `--heights` | `{keep,median,mean,ca}` | 否 |
-| `--burnin` | `BURNIN` | 否 |
+| `--burnin` | `TREES`、`FRACTION` | 否 |
 | `--limit` | `LIMIT` | 否 |
 | `--python-only` | `flag` | 否 |
 | `--tip-dates` | `FILE` | 否 |
@@ -743,7 +753,7 @@ beastxpy tree-annotate --trees runs/demo/1/seed_1_tree.log --output tree.tre
 
 **输出**
 
-在 --output 写出标注后的树文件。
+在 --output 写出标注后的树文件。命令会回显 `burn-in: 50 trees`；若给的是分数，还会多一行 `burn-in source:` 说明算式（`10% of 501 trees = 50 trees`）。
 
 **退出码**
 
@@ -751,7 +761,7 @@ beastxpy tree-annotate --trees runs/demo/1/seed_1_tree.log --output tree.tre
 
 ### `beastxpy validate`
 
-校验已有 XML；`--beast` 追加 Gate 3。
+校验已有 XML；`--beast` 追加 Java 校验。
 
 **用法**
 

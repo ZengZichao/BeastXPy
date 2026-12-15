@@ -13,7 +13,7 @@ python -m pip install -e .
 python -m pip install -r requirements-test.txt
 ```
 
-A JDK is required for Gate 3 and for the full test suite. Native BEAGLE is required to run or compare chains (not for XML generation).
+A JDK is required for Java validation and for the full test suite. Native BEAGLE is required to run or compare chains (not for XML generation).
 
 ## Tests
 
@@ -22,9 +22,9 @@ python -m pytest -q                 # full suite, needs a JDK
 python -m pytest -q -m "not java"   # Java-free subset
 ```
 
-Gate-3 tests fail rather than skip when no JDK is found; this is deliberate (a validation claim must never quietly disappear). The `java` marker is the escape hatch for local work and is deselected by `-m "not java"`.
+Java-validation tests fail rather than skip when no JDK is found; this is deliberate (a validation claim must never quietly disappear). The `java` marker is the escape hatch for local work and is deselected by `-m "not java"`.
 
-## Quality gates
+## Quality checks
 
 The CI quality job runs these commands:
 

@@ -1,0 +1,35 @@
+== assess examples/empirical/results
+assess: examples/empirical/results -> verdict pass (4 chain(s), strict=False)
+thresholds: burnin=0.1 ess=200.0 psrf=1.01 operator=[0.01, 0.95]
+  seed 1: status=ok samples=2001 burnin=200 parameters=21 operators=0
+  seed 2: status=ok samples=2001 burnin=200 parameters=21 operators=0
+  seed 3: status=ok samples=2001 burnin=200 parameters=21 operators=0
+  seed 4: status=ok samples=2001 burnin=200 parameters=21 operators=0
+  multichain: 4 usable chain(s)
+    PSRF (split-chain Gelman-Rubin R-hat (every chain split in half; across+within variance ratio)): max R-hat 1.0010
+
+== assess .../raw
+assess: examples/empirical/results/raw -> verdict pass (4 chain(s), strict=False)
+thresholds: burnin=0.1 ess=200.0 psrf=1.01 operator=[0.01, 0.95]
+  seed 1: status=ok samples=2001 burnin=200 parameters=21 operators=0
+  seed 2: status=ok samples=2001 burnin=200 parameters=21 operators=0
+  seed 3: status=ok samples=2001 burnin=200 parameters=21 operators=0
+  seed 4: status=ok samples=2001 burnin=200 parameters=21 operators=0
+
+== report .../results (zh)
+report: /tmp/after_r.html
+language: zh
+conclusion: completed
+chains: 4
+assessment: present (verdict pass)
+
+== report on a dir with assessment.json but no chains
+report: /tmp/after_r2.html
+language: zh
+conclusion: no_chains
+chains: 0
+assessment: found but not used (it does not describe this workdir)
+
+== scope HTML: out-of-scope wording
+找到评估文件（/tmp/scope2/assessment.json），但它描述的不是当前工作目录：4 chain(s) in the assessment file, 0 run directories here。本报告不引用该评估结论。
+0

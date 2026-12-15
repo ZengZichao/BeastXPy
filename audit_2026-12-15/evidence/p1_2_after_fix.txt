@@ -1,0 +1,5 @@
+logEvery="abc" -> [('ATTRIBUTE_TYPE', "log logEvery='abc' is not an integer; BEAST rejects the value")]
+<treeLikelihood foo="bar"> -> [('UNKNOWN_ATTRIBUTE', "unknown attribute 'foo' on <treeLikelihood> (typo?); no BEAST parser in this version declares it and BEAST rejects the document with 'Unhandled attribute'")]
+units="bogus" -> [('ATTRIBUTE_ENUM', "constantSize units='bogus' is not one of the values BEAST accepts (days, generations, months, mutations, substitutions, years)")]
+
+valid documents with false positives: 0 / 32
