@@ -1,0 +1,15 @@
+# 第二轮静态检查（2026-12-15）
+
+## black --check --line-length 100 beastxpy tests tools
+All done! ✨ 🍰 ✨
+122 files would be left unchanged.
+black, 25.12.0 (compiled: yes)
+Python (CPython) 3.13.5
+
+## flake8 beastxpy tools (CI 用的范围)
+flake8 exit=0
+
+## mypy beastxpy（types-PyYAML 已安装，与 CI requirements-test.txt 一致）
+beastxpy/config.py:290: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+Success: no issues found in 52 source files
+mypy 1.20.2 (compiled: yes)

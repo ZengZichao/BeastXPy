@@ -225,7 +225,10 @@ CONFIG_FIELD_AUDIT: Dict[str, Dict[str, str]] = {
         "consumer": "CalibrationPoint.is_root -> global taxa tmrca/prior/constraint/log",
         "status": "implemented",
     },
-    "calibrations[].provenance": {"consumer": "provenance comment + Config check", "status": "validated"},
+    "calibrations[].provenance": {
+        "consumer": "provenance comment + Config check",
+        "status": "validated",
+    },
     "parameter_priors": {"consumer": "model.py explicit priors", "status": "implemented"},
     "mcmc.chain_length": {"consumer": "model.py <mcmc chainLength>", "status": "implemented"},
     "mcmc.pre_burnin": {"consumer": "model.py <mcmc preBurnin>", "status": "implemented"},

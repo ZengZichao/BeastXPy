@@ -26,6 +26,7 @@ from __future__ import annotations
 import os
 import re
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -437,14 +438,22 @@ def write_xml(
 # ---------------------------------------------------------------------------
 
 
+#: ``os.umask`` is process-global: reading it requires setting it to 0 and
+#: restoring the previous value.  Concurrent seed runs share the process, so the
+#: read-and-restore pair is serialised; otherwise two threads could both read 0
+#: and one would restore 0, leaving every later file world-writable.
+_UMASK_LOCK = threading.Lock()
+
+
 def _umask_aware_mode() -> int:
     """File mode a normal ``open(..., "w")`` would produce (0666 & ~umask).
 
     ``tempfile.mkstemp`` always creates 0600; without this the XML/lock/report
     artefacts are unreadable for collaborators on a shared HPC filesystem.
     """
-    current = os.umask(0)
-    os.umask(current)
+    with _UMASK_LOCK:
+        current = os.umask(0)
+        os.umask(current)
     return 0o666 & ~current
 
 

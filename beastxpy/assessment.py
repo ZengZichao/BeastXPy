@@ -221,7 +221,9 @@ def iter_chain_directories(workdir: Any) -> List[Path]:
         return []
     found = _discover_chain_directories(root)
     if found:
-        return sorted(found, key=lambda item: (_seed_from_directory_name(item.name) or 0, item.name))
+        return sorted(
+            found, key=lambda item: (_seed_from_directory_name(item.name) or 0, item.name)
+        )
     try:
         containers = sorted(root.iterdir())
     except OSError:
@@ -662,8 +664,7 @@ def assess_workdir(
             raise AssessmentError(
                 f"--burnin must be 'auto', a fraction in [0, 1) or a whole "
                 f"number of samples, got {burnin!r}",
-                fix="Pass --burnin 0.1 (10%), --burnin 200 (200 samples) or "
-                "--burnin auto.",
+                fix="Pass --burnin 0.1 (10%), --burnin 200 (200 samples) " "or --burnin auto.",
             )
         burnin_value: Optional[float] = None
         burnin_count: Optional[int] = None

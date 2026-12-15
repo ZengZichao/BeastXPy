@@ -624,22 +624,3 @@ def parse_burnin_spec(raw: Any) -> Union[str, float, int]:
             "write 200 (no decimal point) for a sample/tree count"
         )
     return value
-
-
-def resolve_burnin_count(spec: Union[str, float, int], total: int) -> int:
-    """Resolve a burn-in spec to a count of samples/trees for ``total`` items."""
-    if spec == BURNIN_AUTO:
-        raise ValueError("'auto' cannot be resolved without the Geweke machinery")
-    if isinstance(spec, float):
-        return int(math.floor(float(spec) * max(0, int(total))))
-    return int(spec)
-
-
-def describe_burnin(spec: Union[str, float, int], count: Optional[int] = None) -> str:
-    """Human-readable form of a burn-in spec, e.g. ``10% (200 samples)``."""
-    if spec == BURNIN_AUTO:
-        return "auto (Geweke-based; reported per chain)"
-    if isinstance(spec, float):
-        percent = f"{spec * 100:.4g}%"
-        return f"{percent} ({count} samples)" if count is not None else percent
-    return f"{int(spec)} samples"

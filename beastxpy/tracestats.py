@@ -692,9 +692,7 @@ def compute_trace_stats(
     return {
         "burnin": burnin,
         "burnin_status": burnin_status,
-        "burnin_fraction": (
-            None if burnin_fraction is None else float(burnin_fraction)
-        ),
+        "burnin_fraction": (None if burnin_fraction is None else float(burnin_fraction)),
         "columns": columns,
         "warnings": warnings_list,
         "n_chains": len(chain_ranges),

@@ -2,9 +2,10 @@
 
 The facade runs the same pipeline as the CLI:
 
-* ``generate_xml`` / ``quick_generate`` -- Config check -> 1 -> 2 -> (optional) 3,
-  writing the XML only after every gate passes;
-* ``diagnose`` -- Gate-2 reports, plots and (optional) sensitivity variants;
+* ``generate_xml`` / ``quick_generate`` -- Config check -> XML structure check
+  -> Model check -> (optional) Java validation, writing the XML only after
+  every check passes;
+* ``diagnose`` -- model-check reports, plots and (optional) sensitivity variants;
 * ``validate_xml`` -- XML structure check (pure Python) and optionally Java validation (BEAST);
 * ``run_analysis`` / ``analyze_trace`` / ``annotate_tree`` / ``combine_logs``
   -- post-generation pipelines;
@@ -1015,7 +1016,11 @@ class BeastXPy:
         }
         if not gate1_ok:
             if beast and not allow_unvalidated:
-                raise GateError("1", findings, "XML structure check failed")
+                raise GateError(
+                    "1",
+                    findings,
+                    "the document has validation errors; see the findings above",
+                )
             return result
         if not beast:
             return result
@@ -1161,9 +1166,7 @@ class BeastXPy:
         """
         config = self.parse_config(config_path)
         out = Path(output_dir)
-        single_file = out.suffix.lower() in (".smk", ".nf") or (
-            out.exists() and out.is_file()
-        )
+        single_file = out.suffix.lower() in (".smk", ".nf") or (out.exists() and out.is_file())
         if single_file:
             target = out
             target.parent.mkdir(parents=True, exist_ok=True)

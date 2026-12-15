@@ -263,7 +263,7 @@ index 7785dc4..02c6b7c 100644
  ```
  python -m pytest -q -m "not java"
 diff --git "a/audit_2026-12-15/BeastXPy_\345\256\241\350\256\241\346\212\245\345\221\212_2026-12-15.html" "b/audit_2026-12-15/BeastXPy_\345\256\241\350\256\241\346\212\245\345\221\212_2026-12-15.html"
-index 417f396..6c764c8 100644
+index 417f396..e84a04a 100644
 --- "a/audit_2026-12-15/BeastXPy_\345\256\241\350\256\241\346\212\245\345\221\212_2026-12-15.html"
 +++ "b/audit_2026-12-15/BeastXPy_\345\256\241\350\256\241\346\212\245\345\221\212_2026-12-15.html"
 @@ -1,30 +1,33 @@
@@ -274,7 +274,7 @@ index 417f396..6c764c8 100644
 +<meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
 -<title>BeastXPy 全面审计报告（2026-12-15）</title>
-+<title>BeastXPy 全面审计报告（2026-12-15，含修复阶段）</title>
++<title>BeastXPy 全面审计报告（2026-12-15，含两轮修复）</title>
  <style>
 -:root { color-scheme: light dark; }
 -body { max-width: 1080px; margin: 2rem auto; padding: 0 1.2rem;
@@ -515,7 +515,7 @@ index 417f396..6c764c8 100644
  <h2 id="5-beast-1-beast-x">5. BEAST 1 与 BEAST X 双谱系专题</h2>
  <h3 id="51">5.1 已确认正确的部分</h3>
  <ol>
-@@ -878,4 +970,340 @@ beastxpy validate --xml doc.xml --beast              # 官方 jar 拒绝
+@@ -878,4 +970,597 @@ beastxpy validate --xml doc.xml --beast              # 官方 jar 拒绝
  <li>容器定义：<a href="file:///workspace/BeastXPy-4nina674/deploy/Dockerfile">Dockerfile</a>、<a href="file:///workspace/BeastXPy-4nina674/deploy/apptainer.def">apptainer.def</a></li>
  </ul>
  <h3 id="94">9.4 只读声明</h3>
@@ -855,11 +855,268 @@ index 417f396..6c764c8 100644
 +<li>内部代码标识符（<code>GateError</code>、<code>GATE3_EXECUTED_PASS</code>、<code>_gate3_document</code>、测试名）保留不变，避免破坏 API 与契约。</li>
 +</ul>
 +<hr />
-+<p><strong>修复阶段结束状态</strong>：工作副本位于分支 <code>trae/agent-954be8823a729a63</code>，所有改动均未提交；<code>git status</code> 中的修改即为本报告 §10.2 所述内容。</p>
++<h2 id="11-hunk-2026-12-15">11. 第二轮复查：逐 hunk 复审、补验与新修复（2026-12-15）</h2>
++<blockquote>
++<p>本节是对 §10 修复补丁的独立第二轮复查：逐 hunk 审阅 88 个文件的改动、补跑全量测试与静态检查（flake8 / black --check / mypy）、针对第一轮遗留风险点写探针并实际执行。
++结论：<strong>没有发现功能性回归</strong>（所有既有行为契约与 1152 个用例通过），但修复本身引入了 <strong>16 项新问题</strong>，其中 4 项会让 CI 直接失败、3 项属于"用户可见文案不一致"、1 项是并发安全缺陷。以下逐项说明证据与修复。</p>
++</blockquote>
++<h3 id="111">11.1 新发现的问题、证据与修复</h3>
++<table>
++<thead>
++<tr>
++<th>编号</th>
++<th>级别</th>
++<th>问题（含复现）</th>
++<th>修复</th>
++</tr>
++</thead>
++<tbody>
++<tr>
++<td>N1</td>
++<td>高（CI 失败）</td>
++<td><code>black --check --line-length 100 beastxpy tests tools</code> 对本次改动的 6 个源文件与新测试文件报 <code>would reformat</code>；基线 <code>016fe08</code> 的同名文件全部通过，属本次引入的格式污染</td>
++<td>用 <code>black 25.12</code>（与 <code>pyproject.toml</code> 声明的 <code>black&gt;=24.10,&lt;26</code> 一致）重排；现 122 个文件全部 clean</td>
++</tr>
++<tr>
++<td>N2</td>
++<td>高（CI 失败）</td>
++<td><code>flake8</code>：<code>tools/patch_xml_attributes.py</code> 的 <code>Tuple</code>、<code>tests/test_audit_regressions.py</code> 的 <code>AssessmentError</code> 为 F401 未使用导入</td>
++<td>删除未用导入；<code>flake8 beastxpy tools</code> 退出码 0</td>
++</tr>
++<tr>
++<td>N3</td>
++<td>高（CI 失败）</td>
++<td><code>mypy beastxpy</code> 报 4 处 <code>dict-item</code> + 2 处 <code>"str" has no attribute "get"</code>：去黑话时把 <code>check_names</code> 嵌套字典放进了 <code>LABELS_EN: Dict[str, str]</code></td>
++<td>改为扁平键 <code>check_name_0..3</code> + <code>_check_name()</code> 辅助函数；装好 <code>types-PyYAML</code>（CI 已含）后 <strong>52 个文件 0 错误</strong></td>
++</tr>
++<tr>
++<td>N4</td>
++<td>中（误导）</td>
++<td>去黑话的批量替换留下 5 处残句：<code>Config check-3</code>、<code>XML structure check-3</code>、<code>Config check-2</code>、<code>Config check -&gt; 1 -&gt; 2 -&gt; (optional) 3</code>、<code>cli_report</code> 的 <code>Config check-3 status</code></td>
++<td>逐句改写为完整检查名（<code>api.py</code>、<code>main.py</code>×2、<code>report.py</code>、<code>cli_report.py</code>）</td>
++</tr>
++<tr>
++<td>N5</td>
++<td>中（中英混排）</td>
++<td>中文 HTML 报告标签残留英文：<code>没有记录 Java validation（官方 BEAST 验证）结果</code>、<code>不是已记录的 Java validation 验证结果</code></td>
++<td>统一为 <code>Java 校验</code></td>
++</tr>
++<tr>
++<td>N6</td>
++<td>中（用户可见黑话）</td>
++<td><code>fragments.py</code> 拒绝 custom fragment 的消息仍是 <code>re-introduces a Gate-0-blocked construct, which Config check hard-rejects</code></td>
++<td>改为 <code>is not allowed: codon GY94 is blocked by Config check, so a custom fragment must not add it back</code>；<code>_blocked_construct()</code> 返回类型简化为 <code>Optional[str]</code></td>
++</tr>
++<tr>
++<td>N7</td>
++<td>低（文案）</td>
++<td>报告"局限性"英文条目仍写 <code>not recorded by a gate run</code>；中文写 <code>不 informative 的区间</code></td>
++<td>改为 <code>not recorded by an actual check run</code> / <code>信息量很低的区间</code></td>
++</tr>
++<tr>
++<td>N8</td>
++<td>中（并发安全）</td>
++<td><code>xml_writer._umask_aware_mode()</code> 用 <code>os.umask(0)</code> 读掩码再恢复，无锁；<code>run --parallel</code> 是多线程，两个线程可同时读到 0，其中一个把进程 umask 永久恢复成 0，之后所有文件 0666、目录 0777</td>
++<td>加 <code>threading.Lock</code> 串行化"读-恢复"这一对操作（写文件本身用显式 <code>chmod</code>，不依赖 umask）</td>
++</tr>
++<tr>
++<td>N9</td>
++<td>中（帮助与行为矛盾）</td>
++<td><code>tree-annotate</code> / <code>logcombine</code> 的 <code>--burnin</code> 帮助沿用共享文案，声称支持 <code>'auto'</code>，但两者运行时会拒绝（metavar 也只写 <code>TREES / FRACTION</code>）</td>
++<td>新增 <code>BURNIN_HELP_NO_AUTO</code>，帮助明确写 <code>'auto' is not available in this command</code></td>
++</tr>
++<tr>
++<td>N10</td>
++<td>中（回归）</td>
++<td><code>allow_abbrev=False</code> 使 <code>pipeline --out X</code> 从"可用"变成"unrecognized arguments"（此前靠前缀缩写匹配 <code>--output-dir</code>）</td>
++<td><code>pipeline</code> 显式加 <code>--out</code> 别名；中英 <code>docs/*/cli.md</code> 同步</td>
++</tr>
++<tr>
++<td>N11</td>
++<td>低（死代码）</td>
++<td>新增的 <code>utils.resolve_burnin_count()</code> / <code>describe_burnin()</code> 无任何调用，且其 clamp 语义与 <code>tracestats</code>/<code>treetools</code> 各自实现不一致，属潜在漂移</td>
++<td>删除这两个函数，只保留 <code>parse_burnin_spec()</code> 与 <code>BURNIN_AUTO</code></td>
++</tr>
++<tr>
++<td>N12</td>
++<td>低（静默改值）</td>
++<td><code>--beagle-threads 0</code> / 负数被 <code>max(1, …)</code> 静默改成 1，用户看不出来</td>
++<td>新增 <code>_positive_int</code> argparse 转换器（退出码 2 的用法错误）；<code>runner</code> 内保留 API 级校验</td>
++</tr>
++<tr>
++<td>N13</td>
++<td>低（JSON 与文本不一致）</td>
++<td><code>capabilities --json</code> 不含 <code>scope</code>，而文本输出会打印 <code>Scope:</code></td>
++<td>envelope 增加 <code>scope</code> 字段，<code>docs/*/cli.md</code> 同步</td>
++</tr>
++<tr>
++<td>N14</td>
++<td>低（重复文案）</td>
++<td><code>GateError("1")</code> 的消息与 CLI 前缀重复：<code>XML structure check: FAILED -- XML structure check failed</code></td>
++<td>改为 <code>the document has validation errors; see the findings above</code>；Gate 2/3 的 <code>gate N failed:</code> 前缀一并去掉（CLI 已打印检查名）</td>
++</tr>
++<tr>
++<td>N15</td>
++<td>低（规范）</td>
++<td><code>_contracts.__all__</code> 未收录新增的 <code>CHECK_LABELS</code> / <code>check_label</code>；<code>registry.distribution_attrs</code> 文档串有悬空句号与错误缩进</td>
++<td>补齐 <code>__all__</code>，重排文档串</td>
++</tr>
++<tr>
++<td>N16</td>
++<td>低（易用性回退）</td>
++<td><code>--allow-no-beagle</code> 把原来"未找到 BEAGLE"的警告一并删掉了，用户只能在 <code>run.log</code> 里看到失败</td>
++<td>该情形下恢复一条 warning（说明会失败在首次似然评估）</td>
++</tr>
++</tbody>
++</table>
++<p>新增回归用例（<code>tests/test_audit_regressions.py</code>，32 → <strong>37</strong> 个）：<code>--beagle-threads 0</code> 用法错误、<code>tree-annotate</code>/<code>logcombine</code> 帮助不再宣传 <code>auto</code>、<code>pipeline --out</code> 别名、<code>report</code> 标签必须全是扁平字符串、<code>_blocked_construct()</code> 文案不含 <code>Gate</code>。</p>
++<h3 id="112">11.2 复核后确认无问题的点（含第一轮未验证项）</h3>
++<table>
++<thead>
++<tr>
++<th>复核项</th>
++<th>方法</th>
++<th>结果</th>
++</tr>
++</thead>
++<tbody>
++<tr>
++<td>BEAST 线程旗标拼写</td>
++<td>直接运行两个官方 jar 的 <code>-help</code></td>
++<td>1.10.4 只有 <code>-beagle_thread_count</code>，10.5.0 只有 <code>-beagle_threads</code>，与 <code>runner.py</code> 的版本分支一致</td>
++</tr>
++<tr>
++<td><code>deploy</code> 固定的 BEAGLE SHA-256</td>
++<td>重新下载官方 tarball 现算</td>
++<td>3.1.2 = <code>dd872b48…</code>、4.0.1 = <code>9d258cd9…</code>，与 Dockerfile / Apptainer 中的固定值逐一相符</td>
++</tr>
++<tr>
++<td>属性表误报</td>
++<td>仓库内 38 份合法 XML × 2 个版本跑 <code>validate_xml_file</code></td>
++<td><code>ATTRIBUTE_*</code> / <code>UNKNOWN_ATTRIBUTE</code> <strong>0 处</strong></td>
++</tr>
++<tr>
++<td>枚举大小写是否误杀</td>
++<td>用真实 BEAST 1.10.4 校验 <code>units="Substitutions"</code> 与 <code>units="weeks"</code></td>
++<td>BEAST 同样 <code>executed-fail</code>（<code>ATTRIBUTE String units</code>），说明 <code>ATTRIBUTE_ENUM</code> 与 BEAST 判定一致</td>
++</tr>
++<tr>
++<td>文档中的"真实 CLI 输出"</td>
++<td>按 <code>docs/en/quickstart.md</code> 的 demo 配置实跑 <code>generate --beast-validate</code></td>
++<td>与 <code>docs/en/validation.md</code> Step 1 记录的输出<strong>逐行一致</strong>（含 <code>Config check</code> / <code>Model check</code> / <code>Java validation</code> 新措辞）</td>
++</tr>
++<tr>
++<td>链发现布局容错</td>
++<td><code>1/</code>+<code>2/</code>、<code>raw/seed_2</code>+<code>raw/seed_10</code>、<code>results/deep/seed_1</code>（过深）、混合布局、<code>0/</code>+<code>007/</code>、传入文件路径</td>
++<td>分别得到 <code>[1,2]</code>、按 seed 数值排序 <code>[2,10]</code>、<code>[]</code>、<code>[1]</code>、<code>[0,007]</code>、<code>[]</code>，与文档描述一致</td>
++</tr>
++<tr>
++<td><code>--burnin</code> 边界</td>
++<td><code>0</code>/<code>0.0</code>/<code>1</code>/<code>1.0</code>/<code>-5</code>/<code>abc</code>/<code>1e-1</code>/<code>1e6</code>（<code>parse_burnin_spec</code> + 四个 CLI）</td>
++<td>整数=条数、小数=比例、<code>1.0</code>/<code>-5</code>/<code>abc</code> 明确报错（退出码 2）、<code>1e6</code> 按链 clamp 后给出 warn 而非崩溃</td>
++</tr>
++<tr>
++<td><code>--out</code> / <code>--outdir</code> / <code>--workdir</code> 别名</td>
++<td><code>generate/methods/fingerprint/report/pipeline</code> 实跑</td>
++<td>全部成功；<code>report</code> 无 workdir 时退出 2 并提示两种写法</td>
++</tr>
++<tr>
++<td>评估作用域</td>
++<td>复制参考用例并删掉 <code>seed_3</code>/<code>seed_4</code> 后 <code>report</code></td>
++<td>输出 <code>assessment: found but not used (it does not describe this workdir)</code>，HTML 内写明种子差异，不再引用 pass 结论</td>
++</tr>
++<tr>
++<td>无 BEAGLE 的 <code>run</code></td>
++<td>实测 <code>run --seeds 1</code></td>
++<td>退出 2、打印 <code>next step:</code>、<code>runs/</code> 未被创建；<code>--allow-no-beagle</code> 时正常启动并在首次似然评估失败（退出 1）</td>
++</tr>
++<tr>
++<td>打包完整性</td>
++<td>构建 wheel / 检查 sdist 规则</td>
++<td>wheel 含 <code>data/xml_attributes.json</code>（281 KB，加载 4 ms）与两个 jar；<code>MANIFEST.in</code> 的 <code>recursive-include tools *.py *.java</code> 覆盖新增工具</td>
++</tr>
++<tr>
++<td>补丁卫生</td>
++<td><code>git diff</code> 全文扫描</td>
++<td>无 <code>TODO</code>/<code>FIXME</code>/<code>breakpoint</code>/<code>sleep</code>/调试 <code>print</code>；删除行均为重写而非误删；未新增未跟踪的临时文件（<code>__pycache__</code>、<code>.coverage</code> 按 <code>.gitignore</code> 排除）</td>
++</tr>
++</tbody>
++</table>
++<h3 id="113">11.3 第二轮实测结果</h3>
++<table>
++<thead>
++<tr>
++<th>项目</th>
++<th>第一轮（§10.3）</th>
++<th>第二轮（修复 N1–N16 后）</th>
++<th>证据</th>
++</tr>
++</thead>
++<tbody>
++<tr>
++<td>全量 <code>pytest -q</code>（含 58 个 <code>java</code> 用例）</td>
++<td>1147 passed, 2 skipped</td>
++<td><strong>1152 passed, 2 skipped</strong></td>
++<td><code>evidence/pytest_full_with_jdk_after_round2.txt</code></td>
++</tr>
++<tr>
++<td>无 JDK 子集 <code>-m "not java"</code></td>
++<td>1087 passed, 3 skipped, 58 deselected</td>
++<td><strong>1093 passed, 3 skipped, 58 deselected</strong></td>
++<td><code>evidence/pytest_no_jdk_after_round2.txt</code></td>
++</tr>
++<tr>
++<td>无 JDK 时 <code>-m java</code></td>
++<td>失败而非跳过</td>
++<td>仍<strong>失败而非跳过</strong>（策略未变）</td>
++<td><code>evidence/java_only_fails_without_jdk_after_round2.txt</code></td>
++</tr>
++<tr>
++<td>覆盖率</td>
++<td>79.01%</td>
++<td><strong>79.08%</strong>（门槛 70%）</td>
++<td><code>evidence/pytest_full_with_jdk_after_round2.txt</code></td>
++</tr>
++<tr>
++<td><code>black --check</code>（122 文件）</td>
++<td>7 个文件需重排（未发现）</td>
++<td><strong>全部通过</strong></td>
++<td><code>evidence/static_checks_after_round2.txt</code></td>
++</tr>
++<tr>
++<td><code>flake8 beastxpy tools</code></td>
++<td>1 处 F401（未发现）</td>
++<td><strong>0 问题</strong></td>
++<td>同上</td>
++</tr>
++<tr>
++<td><code>mypy beastxpy</code></td>
++<td>6 处错误（未发现）</td>
++<td><strong>0 错误</strong>（52 文件）</td>
++<td>同上</td>
++</tr>
++<tr>
++<td>补充验证（旗标 / SHA-256 / 属性误报 / 枚举 / run 拒绝）</td>
++<td>未验证</td>
++<td>全部通过</td>
++<td><code>evidence/round2_verification.txt</code></td>
++</tr>
++</tbody>
++</table>
++<h3 id="114">11.4 仍然存在的限制（如实说明）</h3>
++<ol>
++<li><strong>native BEAGLE 与真实 MCMC 仍未验证</strong>：本环境没有 C/C++ 工具链，<code>beagle</code> 模式的 Java 校验、<code>run</code>/<code>compare</code> 的数值结果无法复核；<code>--beagle-threads</code> 只验证到"旗标正确传给 BEAST"，未验证多线程 BEAGLE 实例的真实行为。</li>
++<li><strong>容器构建仍未验证</strong>：无 docker / apptainer，<code>deploy/</code> 的双 BEAGLE 构建脚本只做了静态审阅与 SHA-256 核对；BEAGLE 3.1.2 用现代 CMake / GCC 构建是否一次通过，需要在有工具链的机器上实测。</li>
++<li><strong>已知风险（未改）</strong>：镜像把 <code>/opt/beagle/3.1.2/lib</code> 与 <code>/opt/beagle/4.0.1/lib</code> 同时写入 <code>ld.so.conf.d</code>，两者 <code>libhmsbeagle.so</code> 的 soname 相同；BeastXPy 自己运行时会按 <code>BEASTX_BEAGLE_*_LIB</code> 设置 <code>LD_LIBRARY_PATH</code> 与 <code>-Djava.library.path</code>，因此不受影响，但用户手工 <code>java -cp beast.jar …</code> 时可能加载到另一 ABI。本环境无法验证，故只记录不修改。</li>
++<li><strong>静态检查版本</strong>：<code>black 25.12</code> / <code>flake8 7.3.0</code> / <code>mypy 1.20.2</code> 是本次临时装入审计 venv 的版本（未写入仓库依赖），与 CI 声明的范围一致；Python 3.13 与 CI 的 3.12 仍有差异。</li>
++<li><strong>Windows / macOS、Snakemake / Nextflow 实跑、PyPI 发布产物</strong>：与第一轮相同，仍未验证。</li>
++</ol>
++<hr />
++<p><strong>结束状态</strong>：工作副本位于分支 <code>trae/agent-954be8823a729a63</code>，审计基线 <code>abdb9d6</code>；第一轮修复的内容已由运行环境自动保存为本地提交 <code>979db3b</code>（未推送），第二轮复查的改动仍在工作区、<strong>全部未 commit / push，未开 PR，未改动 GitHub 仓库</strong>。补丁文件 <code>audit_2026-12-15/BeastXPy_fixes_2026-12-15.patch</code> 覆盖 <code>abdb9d6 → 当前工作区</code> 的全部改动（含两轮）。</p>
 +</body>
 +</html>
 diff --git "a/audit_2026-12-15/BeastXPy_\345\256\241\350\256\241\346\212\245\345\221\212_2026-12-15.md" "b/audit_2026-12-15/BeastXPy_\345\256\241\350\256\241\346\212\245\345\221\212_2026-12-15.md"
-index da0c0f3..189e5be 100644
+index da0c0f3..2d2e156 100644
 --- "a/audit_2026-12-15/BeastXPy_\345\256\241\350\256\241\346\212\245\345\221\212_2026-12-15.md"
 +++ "b/audit_2026-12-15/BeastXPy_\345\256\241\350\256\241\346\212\245\345\221\212_2026-12-15.md"
 @@ -9,6 +9,8 @@
@@ -1059,7 +1316,7 @@ index da0c0f3..189e5be 100644
  ## 5. BEAST 1 与 BEAST X 双谱系专题
  
  ### 5.1 已确认正确的部分
-@@ -598,3 +684,108 @@ beastxpy validate --xml doc.xml --beast              # 官方 jar 拒绝
+@@ -598,3 +684,177 @@ beastxpy validate --xml doc.xml --beast              # 官方 jar 拒绝
  ### 9.4 只读声明
  
  本次审计未修改任何被跟踪文件，未执行 commit / push / PR；`git status` 中仅新增本报告及其 `evidence/` 目录（未跟踪文件），工作分支仍为 `trae/agent-954be8823a729a63`（与 `main` 同一提交 `abdb9d6`）。审计使用的 JDK、Python venv、临时运行目录均位于 `/tmp`，不属于仓库内容。
@@ -1167,7 +1424,116 @@ index da0c0f3..189e5be 100644
 +
 +---
 +
-+**修复阶段结束状态**：工作副本位于分支 `trae/agent-954be8823a729a63`，所有改动均未提交；`git status` 中的修改即为本报告 §10.2 所述内容。
++## 11. 第二轮复查：逐 hunk 复审、补验与新修复（2026-12-15）
++
++> 本节是对 §10 修复补丁的独立第二轮复查：逐 hunk 审阅 88 个文件的改动、补跑全量测试与静态检查（flake8 / black --check / mypy）、针对第一轮遗留风险点写探针并实际执行。
++> 结论：**没有发现功能性回归**（所有既有行为契约与 1152 个用例通过），但修复本身引入了 **16 项新问题**，其中 4 项会让 CI 直接失败、3 项属于"用户可见文案不一致"、1 项是并发安全缺陷。以下逐项说明证据与修复。
++
++### 11.1 新发现的问题、证据与修复
++
++| 编号 | 级别 | 问题（含复现） | 修复 |
++|---|---|---|---|
++| N1 | 高（CI 失败） | `black --check --line-length 100 beastxpy tests tools` 对本次改动的 6 个源文件与新测试文件报 `would reformat`；基线 `016fe08` 的同名文件全部通过，属本次引入的格式污染 | 用 `black 25.12`（与 `pyproject.toml` 声明的 `black>=24.10,<26` 一致）重排；现 122 个文件全部 clean |
++| N2 | 高（CI 失败） | `flake8`：`tools/patch_xml_attributes.py` 的 `Tuple`、`tests/test_audit_regressions.py` 的 `AssessmentError` 为 F401 未使用导入 | 删除未用导入；`flake8 beastxpy tools` 退出码 0 |
++| N3 | 高（CI 失败） | `mypy beastxpy` 报 4 处 `dict-item` + 2 处 `"str" has no attribute "get"`：去黑话时把 `check_names` 嵌套字典放进了 `LABELS_EN: Dict[str, str]` | 改为扁平键 `check_name_0..3` + `_check_name()` 辅助函数；装好 `types-PyYAML`（CI 已含）后 **52 个文件 0 错误** |
++| N4 | 中（误导） | 去黑话的批量替换留下 5 处残句：`Config check-3`、`XML structure check-3`、`Config check-2`、`Config check -> 1 -> 2 -> (optional) 3`、`cli_report` 的 `Config check-3 status` | 逐句改写为完整检查名（`api.py`、`main.py`×2、`report.py`、`cli_report.py`） |
++| N5 | 中（中英混排） | 中文 HTML 报告标签残留英文：`没有记录 Java validation（官方 BEAST 验证）结果`、`不是已记录的 Java validation 验证结果` | 统一为 `Java 校验` |
++| N6 | 中（用户可见黑话） | `fragments.py` 拒绝 custom fragment 的消息仍是 `re-introduces a Gate-0-blocked construct, which Config check hard-rejects` | 改为 `is not allowed: codon GY94 is blocked by Config check, so a custom fragment must not add it back`；`_blocked_construct()` 返回类型简化为 `Optional[str]` |
++| N7 | 低（文案） | 报告"局限性"英文条目仍写 `not recorded by a gate run`；中文写 `不 informative 的区间` | 改为 `not recorded by an actual check run` / `信息量很低的区间` |
++| N8 | 中（并发安全） | `xml_writer._umask_aware_mode()` 用 `os.umask(0)` 读掩码再恢复，无锁；`run --parallel` 是多线程，两个线程可同时读到 0，其中一个把进程 umask 永久恢复成 0，之后所有文件 0666、目录 0777 | 加 `threading.Lock` 串行化"读-恢复"这一对操作（写文件本身用显式 `chmod`，不依赖 umask） |
++| N9 | 中（帮助与行为矛盾） | `tree-annotate` / `logcombine` 的 `--burnin` 帮助沿用共享文案，声称支持 `'auto'`，但两者运行时会拒绝（metavar 也只写 `TREES / FRACTION`） | 新增 `BURNIN_HELP_NO_AUTO`，帮助明确写 `'auto' is not available in this command` |
++| N10 | 中（回归） | `allow_abbrev=False` 使 `pipeline --out X` 从"可用"变成"unrecognized arguments"（此前靠前缀缩写匹配 `--output-dir`） | `pipeline` 显式加 `--out` 别名；中英 `docs/*/cli.md` 同步 |
++| N11 | 低（死代码） | 新增的 `utils.resolve_burnin_count()` / `describe_burnin()` 无任何调用，且其 clamp 语义与 `tracestats`/`treetools` 各自实现不一致，属潜在漂移 | 删除这两个函数，只保留 `parse_burnin_spec()` 与 `BURNIN_AUTO` |
++| N12 | 低（静默改值） | `--beagle-threads 0` / 负数被 `max(1, …)` 静默改成 1，用户看不出来 | 新增 `_positive_int` argparse 转换器（退出码 2 的用法错误）；`runner` 内保留 API 级校验 |
++| N13 | 低（JSON 与文本不一致） | `capabilities --json` 不含 `scope`，而文本输出会打印 `Scope:` | envelope 增加 `scope` 字段，`docs/*/cli.md` 同步 |
++| N14 | 低（重复文案） | `GateError("1")` 的消息与 CLI 前缀重复：`XML structure check: FAILED -- XML structure check failed` | 改为 `the document has validation errors; see the findings above`；Gate 2/3 的 `gate N failed:` 前缀一并去掉（CLI 已打印检查名） |
++| N15 | 低（规范） | `_contracts.__all__` 未收录新增的 `CHECK_LABELS` / `check_label`；`registry.distribution_attrs` 文档串有悬空句号与错误缩进 | 补齐 `__all__`，重排文档串 |
++| N16 | 低（易用性回退） | `--allow-no-beagle` 把原来"未找到 BEAGLE"的警告一并删掉了，用户只能在 `run.log` 里看到失败 | 该情形下恢复一条 warning（说明会失败在首次似然评估） |
++
++新增回归用例（`tests/test_audit_regressions.py`，32 → **37** 个）：`--beagle-threads 0` 用法错误、`tree-annotate`/`logcombine` 帮助不再宣传 `auto`、`pipeline --out` 别名、`report` 标签必须全是扁平字符串、`_blocked_construct()` 文案不含 `Gate`。
++
++### 11.2 复核后确认无问题的点（含第一轮未验证项）
++
++| 复核项 | 方法 | 结果 |
++|---|---|---|
++| BEAST 线程旗标拼写 | 直接运行两个官方 jar 的 `-help` | 1.10.4 只有 `-beagle_thread_count`，10.5.0 只有 `-beagle_threads`，与 `runner.py` 的版本分支一致 |
++| `deploy` 固定的 BEAGLE SHA-256 | 重新下载官方 tarball 现算 | 3.1.2 = `dd872b48…`、4.0.1 = `9d258cd9…`，与 Dockerfile / Apptainer 中的固定值逐一相符 |
++| 属性表误报 | 仓库内 38 份合法 XML × 2 个版本跑 `validate_xml_file` | `ATTRIBUTE_*` / `UNKNOWN_ATTRIBUTE` **0 处** |
++| 枚举大小写是否误杀 | 用真实 BEAST 1.10.4 校验 `units="Substitutions"` 与 `units="weeks"` | BEAST 同样 `executed-fail`（`ATTRIBUTE String units`），说明 `ATTRIBUTE_ENUM` 与 BEAST 判定一致 |
++| 文档中的"真实 CLI 输出" | 按 `docs/en/quickstart.md` 的 demo 配置实跑 `generate --beast-validate` | 与 `docs/en/validation.md` Step 1 记录的输出**逐行一致**（含 `Config check` / `Model check` / `Java validation` 新措辞） |
++| 链发现布局容错 | `1/`+`2/`、`raw/seed_2`+`raw/seed_10`、`results/deep/seed_1`（过深）、混合布局、`0/`+`007/`、传入文件路径 | 分别得到 `[1,2]`、按 seed 数值排序 `[2,10]`、`[]`、`[1]`、`[0,007]`、`[]`，与文档描述一致 |
++| `--burnin` 边界 | `0`/`0.0`/`1`/`1.0`/`-5`/`abc`/`1e-1`/`1e6`（`parse_burnin_spec` + 四个 CLI） | 整数=条数、小数=比例、`1.0`/`-5`/`abc` 明确报错（退出码 2）、`1e6` 按链 clamp 后给出 warn 而非崩溃 |
++| `--out` / `--outdir` / `--workdir` 别名 | `generate/methods/fingerprint/report/pipeline` 实跑 | 全部成功；`report` 无 workdir 时退出 2 并提示两种写法 |
++| 评估作用域 | 复制参考用例并删掉 `seed_3`/`seed_4` 后 `report` | 输出 `assessment: found but not used (it does not describe this workdir)`，HTML 内写明种子差异，不再引用 pass 结论 |
++| 无 BEAGLE 的 `run` | 实测 `run --seeds 1` | 退出 2、打印 `next step:`、`runs/` 未被创建；`--allow-no-beagle` 时正常启动并在首次似然评估失败（退出 1） |
++| 打包完整性 | 构建 wheel / 检查 sdist 规则 | wheel 含 `data/xml_attributes.json`（281 KB，加载 4 ms）与两个 jar；`MANIFEST.in` 的 `recursive-include tools *.py *.java` 覆盖新增工具 |
++| 补丁卫生 | `git diff` 全文扫描 | 无 `TODO`/`FIXME`/`breakpoint`/`sleep`/调试 `print`；删除行均为重写而非误删；未新增未跟踪的临时文件（`__pycache__`、`.coverage` 按 `.gitignore` 排除） |
++
++### 11.3 第二轮实测结果
++
++| 项目 | 第一轮（§10.3） | 第二轮（修复 N1–N16 后） | 证据 |
++|---|---|---|---|
++| 全量 `pytest -q`（含 58 个 `java` 用例） | 1147 passed, 2 skipped | **1152 passed, 2 skipped** | `evidence/pytest_full_with_jdk_after_round2.txt` |
++| 无 JDK 子集 `-m "not java"` | 1087 passed, 3 skipped, 58 deselected | **1093 passed, 3 skipped, 58 deselected** | `evidence/pytest_no_jdk_after_round2.txt` |
++| 无 JDK 时 `-m java` | 失败而非跳过 | 仍**失败而非跳过**（策略未变） | `evidence/java_only_fails_without_jdk_after_round2.txt` |
++| 覆盖率 | 79.01% | **79.08%**（门槛 70%） | `evidence/pytest_full_with_jdk_after_round2.txt` |
++| `black --check`（122 文件） | 7 个文件需重排（未发现） | **全部通过** | `evidence/static_checks_after_round2.txt` |
++| `flake8 beastxpy tools` | 1 处 F401（未发现） | **0 问题** | 同上 |
++| `mypy beastxpy` | 6 处错误（未发现） | **0 错误**（52 文件） | 同上 |
++| 补充验证（旗标 / SHA-256 / 属性误报 / 枚举 / run 拒绝） | 未验证 | 全部通过 | `evidence/round2_verification.txt` |
++
++### 11.4 仍然存在的限制（如实说明）
++
++1. **native BEAGLE 与真实 MCMC 仍未验证**：本环境没有 C/C++ 工具链，`beagle` 模式的 Java 校验、`run`/`compare` 的数值结果无法复核；`--beagle-threads` 只验证到"旗标正确传给 BEAST"，未验证多线程 BEAGLE 实例的真实行为。
++2. **容器构建仍未验证**：无 docker / apptainer，`deploy/` 的双 BEAGLE 构建脚本只做了静态审阅与 SHA-256 核对；BEAGLE 3.1.2 用现代 CMake / GCC 构建是否一次通过，需要在有工具链的机器上实测。
++3. **已知风险（未改）**：镜像把 `/opt/beagle/3.1.2/lib` 与 `/opt/beagle/4.0.1/lib` 同时写入 `ld.so.conf.d`，两者 `libhmsbeagle.so` 的 soname 相同；BeastXPy 自己运行时会按 `BEASTX_BEAGLE_*_LIB` 设置 `LD_LIBRARY_PATH` 与 `-Djava.library.path`，因此不受影响，但用户手工 `java -cp beast.jar …` 时可能加载到另一 ABI。本环境无法验证，故只记录不修改。
++4. **静态检查版本**：`black 25.12` / `flake8 7.3.0` / `mypy 1.20.2` 是本次临时装入审计 venv 的版本（未写入仓库依赖），与 CI 声明的范围一致；Python 3.13 与 CI 的 3.12 仍有差异。
++5. **Windows / macOS、Snakemake / Nextflow 实跑、PyPI 发布产物**：与第一轮相同，仍未验证。
++
++---
++
++
++**结束状态**：工作副本位于分支 `trae/agent-954be8823a729a63`，审计基线 `abdb9d6`；第一轮修复的内容已由运行环境自动保存为本地提交 `979db3b`（未推送），第二轮复查的改动仍在工作区、**全部未 commit / push，未开 PR，未改动 GitHub 仓库**。补丁文件 `audit_2026-12-15/BeastXPy_fixes_2026-12-15.patch` 覆盖 `abdb9d6 → 当前工作区` 的全部改动（含两轮）。
+diff --git a/audit_2026-12-15/evidence/java_only_fails_without_jdk_after_round2.txt b/audit_2026-12-15/evidence/java_only_fails_without_jdk_after_round2.txt
+new file mode 100644
+index 0000000..f80bca8
+--- /dev/null
++++ b/audit_2026-12-15/evidence/java_only_fails_without_jdk_after_round2.txt
+@@ -0,0 +1,34 @@
++F
++=================================== FAILURES ===================================
++____________ test_validate_generated_xml[config_basic.yaml-1.10.4] _____________
++
++tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-41/test_validate_generated_xml_co0')
++examples_dir = PosixPath('/workspace/BeastXPy-4nina674/examples')
++config = 'config_basic.yaml', version = '1.10.4'
++
++    @pytest.mark.parametrize("version", VERSIONS)
++    @pytest.mark.parametrize(
++        "config",
++        ["config_basic.yaml", "config_subst_jc69.yaml", "config_calibrated_yule.yaml"],
++    )
++    def test_validate_generated_xml(tmp_path, examples_dir, config, version):
++>       result, _ = _validate(tmp_path, examples_dir, config, version)
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++
++tests/test_beast_validation.py:69: 
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
++tests/test_beast_validation.py:53: in _validate
++    _require_environment(version)
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
++
++version = '1.10.4'
++
++    def _require_environment(version: str) -> None:
++        runtime = find_java_runtime()
++        if not runtime.usable:
++>           pytest.fail(f"no usable Java runtime: {runtime.reason}")
++E           Failed: no usable Java runtime: no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA, or install a JDK)
++
++tests/test_beast_validation.py:46: Failed
++!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
++1 failed, 1096 deselected in 1.39s
 diff --git a/audit_2026-12-15/evidence/p1_1_after_fix.txt b/audit_2026-12-15/evidence/p1_1_after_fix.txt
 new file mode 100644
 index 0000000..06be26d
@@ -1361,6 +1727,106 @@ index 0000000..c5c147b
 +SKIPPED [1] tests/test_cli_errors.py:885: snakemake not installed
 +SKIPPED [1] tests/test_cli_errors.py:899: nextflow not installed; native Nextflow is unsupported on Windows (SIGHUP registration fails), use WSL there
 +1147 passed, 2 skipped, 3 warnings in 123.57s (0:02:03)
+diff --git a/audit_2026-12-15/evidence/pytest_full_with_jdk_after_round2.txt b/audit_2026-12-15/evidence/pytest_full_with_jdk_after_round2.txt
+new file mode 100644
+index 0000000..2aae019
+--- /dev/null
++++ b/audit_2026-12-15/evidence/pytest_full_with_jdk_after_round2.txt
+@@ -0,0 +1,94 @@
++........................................................................ [  6%]
++........................................................................ [ 12%]
++........................................................................ [ 18%]
++..ss.................................................................... [ 24%]
++........................................................................ [ 31%]
++........................................................................ [ 37%]
++........................................................................ [ 43%]
++........................................................................ [ 49%]
++........................................................................ [ 56%]
++........................................................................ [ 62%]
++........................................................................ [ 68%]
++........................................................................ [ 74%]
++........................................................................ [ 81%]
++........................................................................ [ 87%]
++........................................................................ [ 93%]
++........................................................................ [ 99%]
++..                                                                       [100%]
++=============================== warnings summary ===============================
++tests/test_cli_errors.py::TestGate3ThreeState::test_allow_unvalidated_never_prints_ok
++  /workspace/BeastXPy-4nina674/beastxpy/api.py:380: RuntimeWarning: BEAST 1.10.4 validation was not completed (not-run): no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA; install a JDK). Install a JDK (>= 8) and BEAST 1.10.4 / BEAST X 10.5.0, then set JAVA_HOME (or BEASTX_JAVA) and BEAST_1_10_4_HOME / BEAST_10_5_0_HOME (or BEASTX_JAR). BEAGLE (hmsbeagle) is required for full MCMC runs.
++    gate3 = self._gate3_document(
++
++tests/test_cli_errors.py::TestGate3ThreeState::test_validate_cli_unavailable_environment
++  /workspace/BeastXPy-4nina674/beastxpy/main.py:722: RuntimeWarning: BEAST 1.10.4 validation was not completed (not-run): no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA; install a JDK). Install a JDK (>= 8) and BEAST 1.10.4 / BEAST X 10.5.0, then set JAVA_HOME (or BEASTX_JAVA) and BEAST_1_10_4_HOME / BEAST_10_5_0_HOME (or BEASTX_JAR). BEAGLE (hmsbeagle) is required for full MCMC runs.
++    result = bxp.validate_xml(
++
++tests/test_cli_errors.py::TestGate3ThreeState::test_validate_xml_gate3_failure_is_gate_3_not_gate_1
++  /workspace/BeastXPy-4nina674/tests/test_cli_errors.py:451: RuntimeWarning: BEAST 1.10.4 validation failed but --allow-unvalidated is set: exit code 1: BEAST parse error: boom
++    allowed = BeastXPy().validate_xml(str(xml_path), beast=True, allow_unvalidated=True)
++
++-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
++================================ tests coverage ================================
++_______________ coverage: platform linux, python 3.13.5-final-0 ________________
++
++Name                                    Stmts   Miss  Cover
++-----------------------------------------------------------
++beastxpy/_contracts.py                    138     16    88%
++beastxpy/api.py                           452     77    83%
++beastxpy/assessment.py                    528     46    91%
++beastxpy/calibration.py                   349    100    71%
++beastxpy/capabilities.py                  229     61    73%
++beastxpy/cli_assess.py                     58     21    64%
++beastxpy/cli_capabilities.py               40      3    92%
++beastxpy/cli_check_data.py                 45     27    40%
++beastxpy/cli_compare.py                    80     19    76%
++beastxpy/cli_container.py                  31      8    74%
++beastxpy/cli_lock.py                       65     42    35%
++beastxpy/cli_report.py                     54      8    85%
++beastxpy/cli_reproduce.py                  67     41    39%
++beastxpy/compare.py                       908    454    50%
++beastxpy/config.py                       1094    230    79%
++beastxpy/coverage/__init__.py              65     19    71%
++beastxpy/coverage/aa_mixture.py            82     10    88%
++beastxpy/coverage/ancestral.py             86     11    87%
++beastxpy/coverage/bdss.py                  93     75    19%
++beastxpy/coverage/beastx_10_5.py          107     10    91%
++beastxpy/coverage/codon.py                200    151    24%
++beastxpy/coverage/continuous_trait.py     133     28    79%
++beastxpy/coverage/discrete_trait.py       177     38    79%
++beastxpy/coverage/dollo.py                177     28    84%
++beastxpy/coverage/empirical_tree.py       156     26    83%
++beastxpy/coverage/mds.py                  214     32    85%
++beastxpy/coverage/mle.py                  111     26    77%
++beastxpy/coverage/recombination.py        104     93    11%
++beastxpy/coverage/sequence_error.py       108     15    86%
++beastxpy/coverage/skyride.py              100      9    91%
++beastxpy/coverage/starbeast.py            198     29    85%
++beastxpy/datacheck.py                     348     47    86%
++beastxpy/diagnostics.py                   540     69    87%
++beastxpy/fragments.py                     629    141    78%
++beastxpy/lockfile.py                      404     67    83%
++beastxpy/main.py                          564    207    63%
++beastxpy/model.py                        1200    111    91%
++beastxpy/models.py                        353     16    95%
++beastxpy/partition.py                     112      8    93%
++beastxpy/registry.py                      171     15    91%
++beastxpy/report.py                        706    102    86%
++beastxpy/reproducibility.py               218     20    91%
++beastxpy/runner.py                        510     88    83%
++beastxpy/sequence.py                      372     53    86%
++beastxpy/tracestats.py                    860     69    92%
++beastxpy/treetools.py                     642    154    76%
++beastxpy/utils.py                         296     36    88%
++beastxpy/validator.py                    1165    274    76%
++beastxpy/xml_writer.py                    257     39    85%
++-----------------------------------------------------------
++TOTAL                                   15624   3269    79%
++
++2 files skipped due to complete coverage.
++Required test coverage of 70.0% reached. Total coverage: 79.08%
++=========================== short test summary info ============================
++SKIPPED [1] tests/test_cli_errors.py:885: snakemake not installed
++SKIPPED [1] tests/test_cli_errors.py:899: nextflow not installed; native Nextflow is unsupported on Windows (SIGHUP registration fails), use WSL there
++1152 passed, 2 skipped, 3 warnings in 125.93s (0:02:05)
 diff --git a/audit_2026-12-15/evidence/pytest_no_jdk_after_fix.txt b/audit_2026-12-15/evidence/pytest_no_jdk_after_fix.txt
 new file mode 100644
 index 0000000..d335fc4
@@ -1402,11 +1868,118 @@ index 0000000..d335fc4
 +SKIPPED [1] tests/test_cli_errors.py:899: nextflow not installed; native Nextflow is unsupported on Windows (SIGHUP registration fails), use WSL there
 +SKIPPED [1] tests/test_release_contract.py:339: no usable JDK found; set JAVA_HOME to a JDK to test build_jars.py
 +1087 passed, 3 skipped, 58 deselected, 3 warnings in 45.86s
+diff --git a/audit_2026-12-15/evidence/pytest_no_jdk_after_round2.txt b/audit_2026-12-15/evidence/pytest_no_jdk_after_round2.txt
+new file mode 100644
+index 0000000..e32eb80
+--- /dev/null
++++ b/audit_2026-12-15/evidence/pytest_no_jdk_after_round2.txt
+@@ -0,0 +1,35 @@
++........................................................................ [  6%]
++........................................................................ [ 13%]
++.............................................ss......................... [ 19%]
++........................................................................ [ 26%]
++........................................................................ [ 32%]
++........................................................................ [ 39%]
++........................................................................ [ 45%]
++........................................................................ [ 52%]
++........................................................................ [ 59%]
++........................................................................ [ 65%]
++........................................................................ [ 72%]
++........................................................................ [ 78%]
++..............................................................s......... [ 85%]
++........................................................................ [ 91%]
++........................................................................ [ 98%]
++................                                                         [100%]
++=============================== warnings summary ===============================
++tests/test_cli_errors.py::TestGate3ThreeState::test_allow_unvalidated_never_prints_ok
++  /workspace/BeastXPy-4nina674/beastxpy/api.py:380: RuntimeWarning: BEAST 1.10.4 validation was not completed (not-run): no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA; install a JDK). Install a JDK (>= 8) and BEAST 1.10.4 / BEAST X 10.5.0, then set JAVA_HOME (or BEASTX_JAVA) and BEAST_1_10_4_HOME / BEAST_10_5_0_HOME (or BEASTX_JAR). BEAGLE (hmsbeagle) is required for full MCMC runs.
++    gate3 = self._gate3_document(
++
++tests/test_cli_errors.py::TestGate3ThreeState::test_validate_cli_unavailable_environment
++  /workspace/BeastXPy-4nina674/beastxpy/main.py:722: RuntimeWarning: BEAST 1.10.4 validation was not completed (not-run): no usable Java runtime found (set JAVA_HOME or BEASTX_JAVA; install a JDK). Install a JDK (>= 8) and BEAST 1.10.4 / BEAST X 10.5.0, then set JAVA_HOME (or BEASTX_JAVA) and BEAST_1_10_4_HOME / BEAST_10_5_0_HOME (or BEASTX_JAR). BEAGLE (hmsbeagle) is required for full MCMC runs.
++    result = bxp.validate_xml(
++
++tests/test_cli_errors.py::TestGate3ThreeState::test_validate_xml_gate3_failure_is_gate_3_not_gate_1
++  /workspace/BeastXPy-4nina674/tests/test_cli_errors.py:451: RuntimeWarning: BEAST 1.10.4 validation failed but --allow-unvalidated is set: exit code 1: BEAST parse error: boom
++    allowed = BeastXPy().validate_xml(str(xml_path), beast=True, allow_unvalidated=True)
++
++-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
++=========================== short test summary info ============================
++SKIPPED [1] tests/test_cli_errors.py:885: snakemake not installed
++SKIPPED [1] tests/test_cli_errors.py:899: nextflow not installed; native Nextflow is unsupported on Windows (SIGHUP registration fails), use WSL there
++SKIPPED [1] tests/test_release_contract.py:339: no usable JDK found; set JAVA_HOME to a JDK to test build_jars.py
++1093 passed, 3 skipped, 58 deselected, 3 warnings in 55.98s
+diff --git a/audit_2026-12-15/evidence/round2_verification.txt b/audit_2026-12-15/evidence/round2_verification.txt
+new file mode 100644
+index 0000000..4d00745
+--- /dev/null
++++ b/audit_2026-12-15/evidence/round2_verification.txt
+@@ -0,0 +1,23 @@
++# 第二轮补充验证（2026-12-15）
++
++## 1. BEAST 线程旗标（官方 jar -help，逐版本核对）
++- BEAST 1.10.4: -beagle_thread_count 
++- BEAST 10.5.0: -beagle_threads 
++
++## 2. BEAGLE 源码 tarball SHA-256（与 deploy 中固定值对比）
++dd872b484a3a9f0bce369465e60ccf4e4c0cd7bd5ce41499415366019f236275  v3.1.2
++9d258cd9bedd86d7c28b91587acd1132f4e01d4f095c657ad4dc93bd83d4f120  v4.0.1
++
++## 3. 属性校验对仓库内 38 份合法 XML 的误报检查（两版本）
++checked 38 files x 2 versions; files with attribute false positives: 0
++
++## 4. 枚举大小写：真实 BEAST 1.10.4 是否接受 units="Substitutions" / units="weeks"
++/tmp/enumtest/bad_case.xml -> executed-fail | instantiate: The '<constantSize>' element, with id, 'startingTree.constantSize', is incorrectly constructed. The followi
++/tmp/enumtest/bad_value.xml -> executed-fail | instantiate: The '<constantSize>' element, with id, 'startingTree.constantSize', is incorrectly constructed. The followi
++
++## 5. run 无 native BEAGLE：退出码与是否落盘
++(见 evidence/p1_4_after_fix.txt; 本轮复测)
++exit=2
++run refused: no native BEAGLE library found for BEAST 1.10.4; BEAST cannot evaluate <treeLikelihood> without it, so the run was not started and no seed directory was created
++  next step: install BEAGLE 3.1.x, then export BEASTX_BEAGLE_1_10_4_LIB=/path/to/the/directory that contains libhmsbeagle-jni.so (Linux), libhmsbeagle-jni.jnilib (macOS) or hmsbeagle64.dll (Windows); run `beastxpy check-environment` to confirm. If the JVM finds the library another way, re-run with --allow-no-beagle.
++ls: cannot access 'runs': 没有那个文件或目录
+diff --git a/audit_2026-12-15/evidence/static_checks_after_round2.txt b/audit_2026-12-15/evidence/static_checks_after_round2.txt
+new file mode 100644
+index 0000000..ef27adc
+--- /dev/null
++++ b/audit_2026-12-15/evidence/static_checks_after_round2.txt
+@@ -0,0 +1,15 @@
++# 第二轮静态检查（2026-12-15）
++
++## black --check --line-length 100 beastxpy tests tools
++All done! ✨ 🍰 ✨
++122 files would be left unchanged.
++black, 25.12.0 (compiled: yes)
++Python (CPython) 3.13.5
++
++## flake8 beastxpy tools (CI 用的范围)
++flake8 exit=0
++
++## mypy beastxpy（types-PyYAML 已安装，与 CI requirements-test.txt 一致）
++beastxpy/config.py:290: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
++Success: no issues found in 52 source files
++mypy 1.20.2 (compiled: yes)
 diff --git a/beastxpy/_contracts.py b/beastxpy/_contracts.py
-index f0fb6f7..e84f112 100644
+index f0fb6f7..ad270d3 100644
 --- a/beastxpy/_contracts.py
 +++ b/beastxpy/_contracts.py
-@@ -406,3 +406,18 @@ __all__ = [
+@@ -356,6 +356,7 @@ def print_summary(lines: Sequence[str], *, quiet: bool = False) -> None:
+ 
+ __all__ = [
+     "ALL_SCHEMAS",
++    "CHECK_LABELS",
+     "ContractError",
+     "EXIT_CHECK_ERROR",
+     "EXIT_CHECK_PASS",
+@@ -387,6 +388,7 @@ __all__ = [
+     "VERDICT_WARN",
+     "add_json_argument",
+     "add_quiet_argument",
++    "check_label",
+     "count_severities",
+     "display_path",
+     "emit_json",
+@@ -406,3 +408,18 @@ __all__ = [
      "verdict_from_counts",
      "write_json",
  ]
@@ -1426,18 +1999,21 @@ index f0fb6f7..e84f112 100644
 +    """Return the user-facing name of check ``name`` (``"0"``..``"3"``)."""
 +    return CHECK_LABELS.get(str(name), f"Check {name}")
 diff --git a/beastxpy/api.py b/beastxpy/api.py
-index bd8eed7..e51ff1b 100644
+index bd8eed7..44cc38b 100644
 --- a/beastxpy/api.py
 +++ b/beastxpy/api.py
-@@ -2,17 +2,17 @@
+@@ -2,17 +2,18 @@
  
  The facade runs the same pipeline as the CLI:
  
 -* ``generate_xml`` / ``quick_generate`` -- Gate 0 -> 1 -> 2 -> (optional) 3,
-+* ``generate_xml`` / ``quick_generate`` -- Config check -> 1 -> 2 -> (optional) 3,
-   writing the XML only after every gate passes;
- * ``diagnose`` -- Gate-2 reports, plots and (optional) sensitivity variants;
+-  writing the XML only after every gate passes;
+-* ``diagnose`` -- Gate-2 reports, plots and (optional) sensitivity variants;
 -* ``validate_xml`` -- Gate 1 (pure Python) and optionally Gate 3 (BEAST);
++* ``generate_xml`` / ``quick_generate`` -- Config check -> XML structure check
++  -> Model check -> (optional) Java validation, writing the XML only after
++  every check passes;
++* ``diagnose`` -- model-check reports, plots and (optional) sensitivity variants;
 +* ``validate_xml`` -- XML structure check (pure Python) and optionally Java validation (BEAST);
  * ``run_analysis`` / ``analyze_trace`` / ``annotate_tree`` / ``combine_logs``
    -- post-generation pipelines;
@@ -1450,7 +2026,7 @@ index bd8eed7..e51ff1b 100644
  (``executed-pass`` / ``executed-fail`` / ``not-run`` /
  ``environment-missing``).  This facade reports ``passed`` (the requested
  version(s) really ran and returned success), ``failed`` (BEAST ran and
-@@ -44,6 +44,7 @@ from pathlib import Path
+@@ -44,6 +45,7 @@ from pathlib import Path
  from typing import Any, Dict, List, Optional
  
  from . import __version__
@@ -1458,7 +2034,7 @@ index bd8eed7..e51ff1b 100644
  from .config import ConfigError, ConfigParser
  from .diagnostics import DiagnosticFinding, diagnose_config, run_diagnostics
  from .model import ModelAssembler
-@@ -109,7 +110,7 @@ class GateError(RuntimeError):
+@@ -109,7 +111,7 @@ class GateError(RuntimeError):
          self.gate_name = gate_name
          self.findings = findings
          self.outcomes = outcomes or []
@@ -1467,7 +2043,7 @@ index bd8eed7..e51ff1b 100644
  
  
  @dataclass
-@@ -235,7 +236,7 @@ class BeastXPy:
+@@ -235,7 +237,7 @@ class BeastXPy:
      # Generation
      # ------------------------------------------------------------------
      def parse_config(self, config_path: str):
@@ -1476,7 +2052,7 @@ index bd8eed7..e51ff1b 100644
          try:
              return ConfigParser().parse(config_path)
          except ConfigError as exc:
-@@ -264,7 +265,7 @@ class BeastXPy:
+@@ -264,7 +266,7 @@ class BeastXPy:
          allow_custom_fragments: bool = False,
          config_path: Optional[str] = None,
      ) -> GenerationResult:
@@ -1485,7 +2061,7 @@ index bd8eed7..e51ff1b 100644
          versions = self._target_versions(config, beast_version)
          result = GenerationResult(beast_validate_requested=beast_validate)
  
-@@ -287,7 +288,7 @@ class BeastXPy:
+@@ -287,7 +289,7 @@ class BeastXPy:
                      "data pre-check failed: " + "; ".join(item["message"] for item in errors[:5]),
                  )
  
@@ -1494,7 +2070,7 @@ index bd8eed7..e51ff1b 100644
          # spliced document is never handed out unvalidated.
          fragments_spec = None
          fragments_envelope = None
-@@ -307,7 +308,7 @@ class BeastXPy:
+@@ -307,7 +309,7 @@ class BeastXPy:
              result.beast_validate_requested = True
              result.warnings.append(
                  "custom fragments enabled: the document is marked 'custom' and "
@@ -1503,7 +2079,7 @@ index bd8eed7..e51ff1b 100644
              )
  
          documents: List[GeneratedDocument] = []
-@@ -340,7 +341,7 @@ class BeastXPy:
+@@ -340,7 +342,7 @@ class BeastXPy:
  
          result.documents = documents
  
@@ -1512,7 +2088,7 @@ index bd8eed7..e51ff1b 100644
          report = run_diagnostics(
              config,
              overlap_threshold=float((config.diagnostics or {}).get("overlap_threshold", 0.15)),
-@@ -367,8 +368,7 @@ class BeastXPy:
+@@ -367,8 +369,7 @@ class BeastXPy:
              raise GateError(
                  "2",
                  report.findings,
@@ -1522,7 +2098,7 @@ index bd8eed7..e51ff1b 100644
              )
  
          if beast_validate:
-@@ -393,11 +393,11 @@ class BeastXPy:
+@@ -393,11 +394,11 @@ class BeastXPy:
          failing = [d.gate3 for d in documents if d.gate3 is not None and d.gate3.status != "passed"]
          if failing and fragments_spec is not None:
              # A spliced document is never handed out unvalidated, not even with
@@ -1536,7 +2112,7 @@ index bd8eed7..e51ff1b 100644
                  + "; ".join(
                      f"BEAST {g.version}: {g.status}" + (f" -- {g.reason}" if g.reason else "")
                      for g in failing
-@@ -408,8 +408,7 @@ class BeastXPy:
+@@ -408,8 +409,7 @@ class BeastXPy:
              raise GateError(
                  "3",
                  [g.as_dict() for g in failing],
@@ -1546,7 +2122,7 @@ index bd8eed7..e51ff1b 100644
                      f"BEAST {g.version}: {g.status}" + (f" -- {g.reason}" if g.reason else "")
                      for g in failing
                  ),
-@@ -549,7 +548,7 @@ class BeastXPy:
+@@ -549,7 +549,7 @@ class BeastXPy:
          allow_unvalidated: bool,
          sidecar_files: Optional[Dict[str, str]] = None,
      ) -> Gate3Result:
@@ -1555,7 +2131,7 @@ index bd8eed7..e51ff1b 100644
  
          The document and every relative sidecar it references are staged in a
          temporary directory, because BEAST resolves ``fileName`` attributes
-@@ -563,7 +562,7 @@ class BeastXPy:
+@@ -563,7 +563,7 @@ class BeastXPy:
              return self._gate3_path(str(xml_path), version, allow_unvalidated)
  
      def _gate3_path(self, xml_path: str, version: str, allow_unvalidated: bool) -> Gate3Result:
@@ -1564,7 +2140,7 @@ index bd8eed7..e51ff1b 100644
  
          Distinguishes environment problems (missing Java/jar -> not-run) from
          XML problems (BEAST ran and failed -> failed) and never fabricates a
-@@ -608,7 +607,7 @@ class BeastXPy:
+@@ -608,7 +608,7 @@ class BeastXPy:
  
      @staticmethod
      def _validate_with_strongest_core(xml_path: str, version: str) -> Any:
@@ -1573,7 +2149,7 @@ index bd8eed7..e51ff1b 100644
  
          ``java_core`` replaces the BEAGLE tree-likelihood parser with BEAST's
          legacy pure-Java one, so it validates less of what BEAST will actually
-@@ -630,7 +629,7 @@ class BeastXPy:
+@@ -630,7 +630,7 @@ class BeastXPy:
          warnings.warn(
              f"native BEAGLE for BEAST {version} is installed but unusable "
              f"({report.strip().splitlines()[-1][:160] if report.strip() else 'no detail'}); "
@@ -1582,7 +2158,7 @@ index bd8eed7..e51ff1b 100644
              "working hmsbeagle to validate the likelihood BEAST will actually build.",
              RuntimeWarning,
              stacklevel=4,
-@@ -737,9 +736,9 @@ class BeastXPy:
+@@ -737,9 +737,9 @@ class BeastXPy:
      def _gate3(
          self, xml_str: str, config, output: str, allow_unvalidated: bool
      ) -> List[Gate3Result]:
@@ -1594,7 +2170,7 @@ index bd8eed7..e51ff1b 100644
          when a requested validation did not pass and ``allow_unvalidated`` is
          false.
          """
-@@ -937,7 +936,7 @@ class BeastXPy:
+@@ -937,7 +937,7 @@ class BeastXPy:
          visualize: bool = True,
          sensitivity: bool = False,
      ):
@@ -1603,7 +2179,7 @@ index bd8eed7..e51ff1b 100644
          config = self.parse_config(config_path)
          xml_path = None
          if sensitivity:
-@@ -987,9 +986,9 @@ class BeastXPy:
+@@ -987,9 +987,9 @@ class BeastXPy:
          beast: bool = False,
          allow_unvalidated: bool = False,
      ) -> Dict[str, Any]:
@@ -1615,16 +2191,20 @@ index bd8eed7..e51ff1b 100644
          error code (:class:`GateError` ``"1"`` vs ``"3"``); Gate-1 warnings
          are never attached to a Gate-3 error.  Gate-3 entries carry the
          facade ``status`` (three-state), the un-collapsed ``raw_status``
-@@ -1016,7 +1015,7 @@ class BeastXPy:
+@@ -1016,7 +1016,11 @@ class BeastXPy:
          }
          if not gate1_ok:
              if beast and not allow_unvalidated:
 -                raise GateError("1", findings, "gate 1 failed")
-+                raise GateError("1", findings, "XML structure check failed")
++                raise GateError(
++                    "1",
++                    findings,
++                    "the document has validation errors; see the findings above",
++                )
              return result
          if not beast:
              return result
-@@ -1037,8 +1036,7 @@ class BeastXPy:
+@@ -1037,8 +1041,7 @@ class BeastXPy:
              raise GateError(
                  "3",
                  [g.as_dict() for g in failing],
@@ -1634,7 +2214,7 @@ index bd8eed7..e51ff1b 100644
                  outcomes=failing,
              )
          return result
-@@ -1154,12 +1152,27 @@ class BeastXPy:
+@@ -1154,12 +1157,25 @@ class BeastXPy:
          pipeline_type: str = "snakemake",
          output_dir: str = "pipeline",
      ) -> List[str]:
@@ -1652,9 +2232,7 @@ index bd8eed7..e51ff1b 100644
 -        extension = "Snakefile" if pipeline_type == "snakemake" else "main.nf"
 -        target = out_dir / extension
 +        out = Path(output_dir)
-+        single_file = out.suffix.lower() in (".smk", ".nf") or (
-+            out.exists() and out.is_file()
-+        )
++        single_file = out.suffix.lower() in (".smk", ".nf") or (out.exists() and out.is_file())
 +        if single_file:
 +            target = out
 +            target.parent.mkdir(parents=True, exist_ok=True)
@@ -1667,7 +2245,7 @@ index bd8eed7..e51ff1b 100644
          config_name = Path(config_path).name
          generate_pipeline(config, pipeline_type, str(target), config_filename=config_name)
          # Also copy the config so the pipeline is self-contained.
-@@ -1228,7 +1241,7 @@ class BeastXPy:
+@@ -1228,7 +1244,7 @@ class BeastXPy:
                      f"then export BEASTX_BEAGLE_{tag}_LIB=/path/to/the/directory "
                      "that contains libhmsbeagle-jni.so (Linux), "
                      "libhmsbeagle-jni.jnilib (macOS) or hmsbeagle64.dll (Windows). "
@@ -1708,10 +2286,10 @@ index ae8a4e9..eee4526 100644
          )
      return xml_str, auto_priors, sidecars, findings
 diff --git a/beastxpy/assessment.py b/beastxpy/assessment.py
-index d30733d..2519e51 100644
+index d30733d..ef6eda0 100644
 --- a/beastxpy/assessment.py
 +++ b/beastxpy/assessment.py
-@@ -160,16 +160,130 @@ def load_trees(path: Any) -> List[NexusTree]:
+@@ -160,16 +160,132 @@ def load_trees(path: Any) -> List[NexusTree]:
  # ---------------------------------------------------------------------------
  
  
@@ -1776,7 +2354,9 @@ index d30733d..2519e51 100644
 +        return []
 +    found = _discover_chain_directories(root)
 +    if found:
-+        return sorted(found, key=lambda item: (_seed_from_directory_name(item.name) or 0, item.name))
++        return sorted(
++            found, key=lambda item: (_seed_from_directory_name(item.name) or 0, item.name)
++        )
 +    try:
 +        containers = sorted(root.iterdir())
 +    except OSError:
@@ -1847,7 +2427,7 @@ index d30733d..2519e51 100644
      """
      root = Path(workdir).expanduser()
      if not root.exists():
-@@ -177,52 +291,27 @@ def discover_chains(workdir: Any) -> List[Dict[str, Any]]:
+@@ -177,52 +293,27 @@ def discover_chains(workdir: Any) -> List[Dict[str, Any]]:
              f"workdir not found: {C.display_path(root)}",
              fix=(
                  "Pass the directory you gave to `beastxpy run --workdir`; it "
@@ -1911,7 +2491,7 @@ index d30733d..2519e51 100644
              ),
          )
      return records
-@@ -303,13 +392,15 @@ def assess_chain(
+@@ -303,13 +394,15 @@ def assess_chain(
      *,
      burnin_fraction: Optional[float],
      ess_threshold: float,
@@ -1929,7 +2509,7 @@ index d30733d..2519e51 100644
  
      Returns ``(chain_entry, extras)`` where ``chain_entry`` is the JSON record
      for ``chains[]`` and ``extras`` carries in-memory data the multichain step
-@@ -319,7 +410,7 @@ def assess_chain(
+@@ -319,7 +412,7 @@ def assess_chain(
      """
      seed = record["seed"]
      external = bool(record.get("external"))
@@ -1938,7 +2518,7 @@ index d30733d..2519e51 100644
      entry: Dict[str, Any] = {
          "seed": seed,
          "status": C.STATUS_OK,
-@@ -328,7 +419,9 @@ def assess_chain(
+@@ -328,7 +421,9 @@ def assess_chain(
          "run_log": C.display_path(record["run_log"]) if record["run_log"] else None,
          "run_meta": C.display_path(record["run_meta"]) if record["run_meta"] else None,
          "samples": 0,
@@ -1949,7 +2529,7 @@ index d30733d..2519e51 100644
          "burnin_fraction": (float(burnin_fraction) if burnin_fraction is not None else None),
          "burnin_samples": 0,
          "parameters": {},
-@@ -380,13 +473,19 @@ def assess_chain(
+@@ -380,13 +475,19 @@ def assess_chain(
  
      n_samples = int(parsed["n_samples"])
      chain_ranges = [(c["start"], c["end"]) for c in parsed.get("chains", [])] or None
@@ -1973,7 +2553,7 @@ index d30733d..2519e51 100644
          ess_threshold=ess_threshold,
          chains=chain_ranges,
      )
-@@ -561,18 +660,33 @@ def assess_workdir(
+@@ -561,18 +662,32 @@ def assess_workdir(
      if isinstance(burnin, str):
          if burnin.strip().lower() != "auto":
              raise AssessmentError(
@@ -1981,8 +2561,7 @@ index d30733d..2519e51 100644
 -                fix="Pass --burnin 0.1 or --burnin auto.",
 +                f"--burnin must be 'auto', a fraction in [0, 1) or a whole "
 +                f"number of samples, got {burnin!r}",
-+                fix="Pass --burnin 0.1 (10%), --burnin 200 (200 samples) or "
-+                "--burnin auto.",
++                fix="Pass --burnin 0.1 (10%), --burnin 200 (200 samples) " "or --burnin auto.",
              )
          burnin_value: Optional[float] = None
 +        burnin_count: Optional[int] = None
@@ -2011,7 +2590,7 @@ index d30733d..2519e51 100644
          burnin_record = burnin_value
      if float(ess) <= 0.0:
          raise AssessmentError(
-@@ -591,7 +705,12 @@ def assess_workdir(
+@@ -591,7 +706,12 @@ def assess_workdir(
      chains: List[Dict[str, Any]] = []
      extras_all: List[Dict[str, Any]] = []
      for record in records:
@@ -2039,7 +2618,7 @@ index d13371d..ae24388 100644
      hyper = cal.hyperpriors[target]
      if hyper.type == "uniform":
 diff --git a/beastxpy/capabilities.py b/beastxpy/capabilities.py
-index 692a093..281373d 100644
+index 692a093..5223975 100644
 --- a/beastxpy/capabilities.py
 +++ b/beastxpy/capabilities.py
 @@ -12,7 +12,7 @@ Each row states, per BEAST version, whether BeastXPy can *generate and
@@ -2051,8 +2630,16 @@ index 692a093..281373d 100644
  rejections on purpose, and no compatibility shim is described as official
  BEAST support.
  
+@@ -433,6 +433,7 @@ def to_envelope(
+         manifest_path=C.display_path(manifest_path()),
+         beast_version=version,
+         beast_versions=list(doc["beast_versions"]),
++        scope=doc.get("scope") or {},
+         native_beagle=doc.get("native_beagle") or {},
+         features=[
+             {
 diff --git a/beastxpy/cli_assess.py b/beastxpy/cli_assess.py
-index dc72d36..65b2b6e 100644
+index dc72d36..bc5f5f1 100644
 --- a/beastxpy/cli_assess.py
 +++ b/beastxpy/cli_assess.py
 @@ -32,6 +32,7 @@ from .assessment import (
@@ -2087,20 +2674,39 @@ index dc72d36..65b2b6e 100644
  
  
  def register(sub: Any) -> None:
-@@ -77,6 +78,12 @@ def register(sub: Any) -> None:
-         default=None,
-         help="directory containing <seed>/ run subdirectories (omit with --trace)",
+@@ -64,10 +65,12 @@ def register(sub: Any) -> None:
+         help="diagnose MCMC output in a BeastXPy run workdir (diagnostics only)",
      )
+     p.description = (
+-        "Assess the chains in a BeastXPy run workdir (<workdir>/<seed>/): "
+-        "ESS/ACT/HPD per parameter, multi-seed PSRF, operator acceptance-rate "
+-        "anomalies, tree-height/clock-rate/ucld.* trajectories and "
+-        "multi-chain ASDSF, with a pass/warn/fail verdict and reasons."
++        "Assess the chains in a run workdir: ESS/ACT/HPD per parameter, "
++        "multi-seed PSRF, operator acceptance-rate anomalies, "
++        "tree-height/clock-rate/ucld.* trajectories and multi-chain ASDSF, "
++        "with a pass/warn/fail verdict and reasons. Chains are the "
++        "sub-directories 1/, seed_1/ or chain_1/, either directly under "
++        "WORKDIR or one level down under raw/, chains/, runs/ or results/."
+     )
+     p.epilog = _EPILOG
+     p.formatter_class = argparse.RawDescriptionHelpFormatter
+@@ -75,7 +78,13 @@ def register(sub: Any) -> None:
+         "workdir",
+         nargs="?",
+         default=None,
+-        help="directory containing <seed>/ run subdirectories (omit with --trace)",
++        help="directory containing the chain sub-directories (omit with --trace)",
++    )
 +    p.add_argument(
 +        "--workdir",
 +        dest="workdir_option",
 +        metavar="DIR",
 +        help="same as the WORKDIR positional argument",
-+    )
+     )
      p.add_argument(
          "--trace",
-         action="append",
-@@ -96,11 +103,12 @@ def register(sub: Any) -> None:
+@@ -96,11 +105,12 @@ def register(sub: Any) -> None:
          "--burnin",
          type=_burnin_value,
          default=DEFAULT_BURNIN_FRACTION,
@@ -2117,7 +2723,7 @@ index dc72d36..65b2b6e 100644
          ),
      )
      p.add_argument(
-@@ -135,6 +143,8 @@ def register(sub: Any) -> None:
+@@ -135,6 +145,8 @@ def register(sub: Any) -> None:
  
  def cmd_assess(args: argparse.Namespace) -> int:
      """Run the assessment and return the documented exit code."""
@@ -2153,7 +2759,7 @@ index b93537c..3a3c0fa 100644
          metavar="PATH",
          help="path of the lock file to write (conventionally beastxpy.lock)",
 diff --git a/beastxpy/cli_report.py b/beastxpy/cli_report.py
-index c5c75bc..9859625 100644
+index c5c75bc..a3bccd7 100644
 --- a/beastxpy/cli_report.py
 +++ b/beastxpy/cli_report.py
 @@ -30,7 +30,7 @@ def register(sub: Any) -> None:
@@ -2161,7 +2767,7 @@ index c5c75bc..9859625 100644
      p.description = (
          "Summarise a run directory as one offline HTML file: conclusion, "
 -        "provenance and fingerprints, Gate 0-3 status, diagnostics, run "
-+        "provenance and fingerprints, Config check-3 status, diagnostics, run "
++        "provenance and fingerprints, validation-check status, diagnostics, run "
          "metadata, trace and assessment summary, the file manifest and the "
          "limitations. Images are inlined as data: URIs and all user text is "
          "HTML-escaped. If assess was not run the report says 'not assessed' "
@@ -2183,18 +2789,16 @@ index c5c75bc..9859625 100644
          required=True,
          metavar="PATH",
          help="path of the HTML file to write",
-@@ -93,6 +100,10 @@ def _summary(data: dict, html_path: Path) -> List[str]:
+@@ -93,6 +100,8 @@ def _summary(data: dict, html_path: Path) -> List[str]:
      assessment = data.get("assessment") or {}
      if assessment.get("available"):
          lines.append(f"assessment: present (verdict {assessment.get('verdict')})")
 +    elif assessment.get("status") == "out_of_scope":
-+        lines.append(
-+            "assessment: found but not used (it does not describe this workdir)"
-+        )
++        lines.append("assessment: found but not used (it does not describe this workdir)")
      else:
          lines.append("assessment: not assessed (no assessment document found)")
      return [line.encode("ascii", "backslashreplace").decode("ascii") for line in lines]
-@@ -100,7 +111,15 @@ def _summary(data: dict, html_path: Path) -> List[str]:
+@@ -100,7 +109,15 @@ def _summary(data: dict, html_path: Path) -> List[str]:
  
  def cmd_report(args: argparse.Namespace) -> int:
      """Render the report; return the documented exit code."""
@@ -2250,7 +2854,7 @@ index e849ea1..982f1c3 100644
      except (OSError, yaml.YAMLError) as exc:
          raise CompareError(
 diff --git a/beastxpy/config.py b/beastxpy/config.py
-index 6707103..7564036 100644
+index 6707103..438dc14 100644
 --- a/beastxpy/config.py
 +++ b/beastxpy/config.py
 @@ -1,6 +1,6 @@
@@ -2261,16 +2865,19 @@ index 6707103..7564036 100644
  can be applied while the YAML and the alignment files are being read is applied
  here, fail-fast, before any XML exists. Unknown keys, quoted booleans,
  out-of-domain priors, illegal characters, provenance violations, `tree:
-@@ -225,7 +225,7 @@ CONFIG_FIELD_AUDIT: Dict[str, Dict[str, str]] = {
+@@ -225,7 +225,10 @@ CONFIG_FIELD_AUDIT: Dict[str, Dict[str, str]] = {
          "consumer": "CalibrationPoint.is_root -> global taxa tmrca/prior/constraint/log",
          "status": "implemented",
      },
 -    "calibrations[].provenance": {"consumer": "provenance comment + Gate 0", "status": "validated"},
-+    "calibrations[].provenance": {"consumer": "provenance comment + Config check", "status": "validated"},
++    "calibrations[].provenance": {
++        "consumer": "provenance comment + Config check",
++        "status": "validated",
++    },
      "parameter_priors": {"consumer": "model.py explicit priors", "status": "implemented"},
      "mcmc.chain_length": {"consumer": "model.py <mcmc chainLength>", "status": "implemented"},
      "mcmc.pre_burnin": {"consumer": "model.py <mcmc preBurnin>", "status": "implemented"},
-@@ -271,7 +271,7 @@ RECOGNIZED_PARAMETER_KEYS = (
+@@ -271,7 +274,7 @@ RECOGNIZED_PARAMETER_KEYS = (
  
  
  class ConfigError(ValueError):
@@ -2279,7 +2886,7 @@ index 6707103..7564036 100644
  
  
  def _fail(errors: List[str], message: str) -> None:
-@@ -303,6 +303,20 @@ _UniqueKeySafeLoader.add_constructor(
+@@ -303,6 +306,20 @@ _UniqueKeySafeLoader.add_constructor(
  # ---------------------------------------------------------------------------
  
  
@@ -2300,7 +2907,7 @@ index 6707103..7564036 100644
  def _check_known_keys(
      mapping: Dict[str, Any],
      allowed: AbstractSet[str],
-@@ -392,7 +406,7 @@ def _parse_real_parameter(
+@@ -392,7 +409,7 @@ def _parse_real_parameter(
  
  
  class ConfigParser:
@@ -2309,7 +2916,7 @@ index 6707103..7564036 100644
  
      VALID_DATA_TYPES = VALID_DATA_TYPES
      VALID_SUBSTITUTION_MODELS = VALID_SUBSTITUTION_MODELS
-@@ -431,7 +445,7 @@ class ConfigParser:
+@@ -431,7 +448,7 @@ class ConfigParser:
  
          _check_known_keys(raw, TOP_LEVEL_KEYS, "config", errors)
          if errors:
@@ -2318,7 +2925,7 @@ index 6707103..7564036 100644
  
          metadata = self._parse_metadata(raw.get("metadata", {}), path, errors)
          control = self._parse_control(raw.get("control", {}), errors)
-@@ -533,7 +547,7 @@ class ConfigParser:
+@@ -533,7 +550,7 @@ class ConfigParser:
                  errors.append(gate)
  
          if errors:
@@ -2327,7 +2934,7 @@ index 6707103..7564036 100644
  
          return BEASTConfig(
              metadata=metadata,
-@@ -1385,7 +1399,7 @@ class ConfigParser:
+@@ -1385,7 +1402,7 @@ class ConfigParser:
  
          # Partial taxon-set overlap makes it impossible for both clades to be
          # monophyletic on one tree; nested/disjoint clades are fine.  Age
@@ -2336,7 +2943,7 @@ index 6707103..7564036 100644
          for index, left in enumerate(result):
              if left.is_root:
                  continue
-@@ -2055,7 +2069,7 @@ class ConfigParser:
+@@ -2055,7 +2072,7 @@ class ConfigParser:
              return {}
          try:
              validate_analysis(analysis_type, raw, errors)
@@ -2345,7 +2952,7 @@ index 6707103..7564036 100644
              errors.append(f"analysis: {type(exc).__name__}: {exc}")
          return dict(raw)
  
-@@ -2072,7 +2086,7 @@ class ConfigParser:
+@@ -2072,7 +2089,7 @@ class ConfigParser:
          Fragments are **off by default**: they take effect only when this block
          sets ``enabled: true`` or the command line passes
          ``--allow-custom-fragments``, and whatever is inserted must still pass
@@ -18693,7 +19300,7 @@ index 3279302..bbfc691 100644
                      f"{median:.4g} and the 95% interval is {interval_text}. "
                      f"Set parameters.meanInRealSpace: true if you intended "
 diff --git a/beastxpy/fragments.py b/beastxpy/fragments.py
-index 71fa8da..0cd63e7 100644
+index 71fa8da..aa1b3de 100644
 --- a/beastxpy/fragments.py
 +++ b/beastxpy/fragments.py
 @@ -33,7 +33,7 @@ What this module does *not* claim
@@ -18741,24 +19348,31 @@ index 71fa8da..0cd63e7 100644
          ),
      )
      reject(
-@@ -869,14 +869,14 @@ def _walk_fragment(
+@@ -864,19 +864,18 @@ def _walk_fragment(
+ 
+     blocked = _blocked_construct(tag, element.attrib)
+     if blocked is not None:
+-        construct, detail = blocked
+         findings.append(
              C.finding(
                  "fragment-blocked-construct",
                  C.SEVERITY_ERROR,
 -                f"{where}: <{tag}> re-introduces {construct}, which Gate 0 hard-rejects "
-+                f"{where}: <{tag}> re-introduces {construct}, which Config check hard-rejects "
-                 f"({detail})",
+-                f"({detail})",
++                f"{where}: <{tag}> is not allowed: {blocked} is blocked by Config check, so a "
++                "custom fragment must not add it back",
                  category="gate0-bypass",
                  location=location,
                  fix=(
-                     f"Remove <{tag}>. {construct} is blocked because the official BEAST "
+-                    f"Remove <{tag}>. {construct} is blocked because the official BEAST "
++                    f"Remove <{tag}>. {blocked} is blocked because the official BEAST "
                      "1.10.4/10.5.0 parsers reject it; a custom fragment is not a route "
 -                    "around Gate 0 and BeastXPy does not ship a shim. Run "
 +                    "around Config check and BeastXPy does not ship a shim. Run "
                      "`beastxpy capabilities` for the recorded status and reason."
                  ),
              )
-@@ -940,11 +940,11 @@ def _walk_fragment(
+@@ -940,11 +939,11 @@ def _walk_fragment(
                      "fragment-blocked-construct",
                      C.SEVERITY_ERROR,
                      f"{where}: attribute {name!r} on <{tag}> belongs to {blocked_attr}, "
@@ -18772,7 +19386,35 @@ index 71fa8da..0cd63e7 100644
                          "and a custom fragment must not become a back door for it."
                      ),
                  )
-@@ -1099,7 +1099,7 @@ def _load_fragment_text(entry: Dict[str, Any], where: str) -> Tuple[Optional[str
+@@ -992,20 +991,20 @@ def _walk_fragment(
+         _walk_fragment(child, where, findings, declared, references, depth + 1, order)
+ 
+ 
+-def _blocked_construct(tag: str, attrib: Dict[str, str]) -> Optional[Tuple[str, str]]:
+-    """Return ``(construct, detail)`` when a fragment element is a Gate-0 block."""
++def _blocked_construct(tag: str, attrib: Dict[str, str]) -> Optional[str]:
++    """Return what Config check blocks about this element (else None)."""
+     if tag in FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS:
+-        return ("a Gate-0-blocked construct", FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS[tag])
++        return FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS[tag]
+     lowered = tag.lower()
+     if "codon" in lowered:
+-        return ("a Gate-0-blocked construct", f"codon GY94 (<{tag}>)")
++        return f"codon GY94 (<{tag}>)"
+     if lowered.startswith("arg"):
+-        return ("a Gate-0-blocked construct", f"ARG recombination (<{tag}>)")
++        return f"ARG recombination (<{tag}>)"
+     data_type = attrib.get("dataType", "")
+     if "codon" in data_type.lower():
+-        return ("a Gate-0-blocked construct", f'codon GY94 (dataType="{data_type}")')
++        return f'codon GY94 (dataType="{data_type}")'
+     if attrib.get("partitionType", "").lower() in {"recombination", "arg"}:
+-        return ("a Gate-0-blocked construct", "ARG recombination (partitionType)")
++        return "ARG recombination (partitionType)"
+     return None
+ 
+ 
+@@ -1099,7 +1098,7 @@ def _load_fragment_text(entry: Dict[str, Any], where: str) -> Tuple[Optional[str
                  location={"fragment": where, "file": entry.get("file")},
                  fix=(
                      "A fragment is a snippet, not a second analysis. Split it, or put the "
@@ -18781,7 +19423,7 @@ index 71fa8da..0cd63e7 100644
                  ),
              )
          ]
-@@ -1168,7 +1168,7 @@ def _evaluate(
+@@ -1168,7 +1167,7 @@ def _evaluate(
                  fix=(
                      "Set 'custom_fragments.enabled: true' in the config, or pass "
                      "--allow-custom-fragments on the command line. Fragments are off by "
@@ -18790,7 +19432,7 @@ index 71fa8da..0cd63e7 100644
                  ),
              )
          )
-@@ -1293,7 +1293,7 @@ def _evaluate(
+@@ -1293,7 +1292,7 @@ def _evaluate(
                      fix=(
                          "BEAST's parser stops once it has built the MCMC object, so this "
                          "fragment is never constructed: it cannot change the analysis, but "
@@ -18799,7 +19441,7 @@ index 71fa8da..0cd63e7 100644
                          "<mcmc> (for example anchor_id 'speciation' or the id of any "
                          "element above the operators block) if you want it validated."
                      ),
-@@ -1341,7 +1341,7 @@ def _evaluate(
+@@ -1341,7 +1340,7 @@ def _evaluate(
                  location={"fragment": where},
                  value={"sha256": record["sha256"]},
                  fix=(
@@ -18808,7 +19450,7 @@ index 71fa8da..0cd63e7 100644
                      "the official BEAST jars before BeastXPy writes it."
                  ),
              )
-@@ -1360,12 +1360,12 @@ def _evaluate(
+@@ -1360,12 +1359,12 @@ def _evaluate(
              "fragments-gate3-required",
              C.SEVERITY_INFO,
              f"{spliced_count} custom fragment(s) applied; the document is marked 'custom' "
@@ -18823,7 +19465,7 @@ index 71fa8da..0cd63e7 100644
              ),
          )
      )
-@@ -1566,7 +1566,7 @@ def _anchor_policy_ok(
+@@ -1566,7 +1565,7 @@ def _anchor_policy_ok(
                      fix=(
                          f"Anchor on an element outside <{ancestor.tag}>. Changing the "
                          "alignment, the site model or the tree prior belongs in the config, "
@@ -18832,7 +19474,7 @@ index 71fa8da..0cd63e7 100644
                      ),
                  )
              )
-@@ -1602,7 +1602,7 @@ def _anchor_policy_ok(
+@@ -1602,7 +1601,7 @@ def _anchor_policy_ok(
                  location={"fragment": where, "anchor": tag},
                  fix=(
                      f"Place the fragment before or after <{tag}>, or change the "
@@ -18841,7 +19483,7 @@ index 71fa8da..0cd63e7 100644
                      "data digest stays true."
                  ),
              )
-@@ -1621,10 +1621,10 @@ def _cutoff(document: _Document, position: int, splice_position: str) -> int:
+@@ -1621,10 +1620,10 @@ def _cutoff(document: _Document, position: int, splice_position: str) -> int:
  def _lands_after_mcmc(document: _Document, position: int, splice_position: str) -> bool:
      """True when the fragment would be spliced after the whole ``<mcmc>`` block.
  
@@ -18854,7 +19496,7 @@ index 71fa8da..0cd63e7 100644
      user is told so instead of being left to assume it was validated.
      """
      mcmc = [
-@@ -1703,7 +1703,7 @@ def _check_references(
+@@ -1703,7 +1702,7 @@ def _check_references(
      target has not been declared yet ("Object with idref=... has not been
      previously declared").  BeastXPy cannot fix that by moving the fragment --
      the anchor decides where it goes -- so a forward reference is refused here
@@ -18863,7 +19505,7 @@ index 71fa8da..0cd63e7 100644
      """
      cutoff = _cutoff(document, position, entry["position"])
      declared: List[str] = list(item["declared"])
-@@ -1865,18 +1865,18 @@ def _build_report(
+@@ -1865,18 +1864,18 @@ def _build_report(
          },
          "limitations": [
              "BeastXPy checks well-formedness, ids, idrefs, the element/attribute "
@@ -18886,7 +19528,7 @@ index 71fa8da..0cd63e7 100644
          ],
      }
      return report
-@@ -1964,7 +1964,7 @@ def apply_fragments(xml_text: str, spec: Any) -> str:
+@@ -1964,7 +1963,7 @@ def apply_fragments(xml_text: str, spec: Any) -> str:
      Raises :class:`beastxpy._contracts.ContractError` (always carrying a fix)
      when validation fails, when the feature is disabled, or when the spliced
      result would not be well-formed.  A caller that gets a string back still
@@ -18909,7 +19551,7 @@ index a219d26..b52883f 100644
      version = resolve_lock_beast_version(config, beast_version)
      environment = probe_beagle_environment(version, beagle_dir=beagle_dir, threads=beagle_threads)
 diff --git a/beastxpy/main.py b/beastxpy/main.py
-index 8867b9e..a47c2b9 100644
+index 8867b9e..82f1570 100644
 --- a/beastxpy/main.py
 +++ b/beastxpy/main.py
 @@ -27,10 +27,10 @@ command never requires editing this file.
@@ -18931,7 +19573,7 @@ index 8867b9e..a47c2b9 100644
  * 0 = success (and, when ``--beast-validate``/``--beast`` was requested, every
    requested BEAST version actually ran and passed);
 -* 1 = configuration / Gate 0-2 / output failure;
-+* 1 = configuration / Config check-2 / output failure;
++* 1 = configuration / XML structure / model / output failure;
  * 2 = validation unavailable or environment missing (no Java/jar, validation
    not run, ``check-environment`` failed);
  * 3 = validation failed (BEAST ran and reported an XML/model error).
@@ -18951,7 +19593,7 @@ index 8867b9e..a47c2b9 100644
  from .validator import XMLValidationError
  
  PROG = "beastxpy"
-@@ -105,7 +106,26 @@ def _gate3_exit_code(outcome: Gate3Result) -> int:
+@@ -105,7 +106,45 @@ def _gate3_exit_code(outcome: Gate3Result) -> int:
      return EXIT_VALIDATION_FAILED if outcome.status == "failed" else EXIT_UNAVAILABLE
  
  
@@ -18969,9 +19611,28 @@ index 8867b9e..a47c2b9 100644
 +        raise argparse.ArgumentTypeError(str(exc)) from None
 +
 +
++def _positive_int(raw: str) -> int:
++    """argparse converter for counts that BEAST would reject at 0 or below."""
++    try:
++        value = int(raw)
++    except (TypeError, ValueError):
++        raise argparse.ArgumentTypeError(f"expected a whole number, got {raw!r}") from None
++    if value < 1:
++        raise argparse.ArgumentTypeError(f"must be at least 1, got {raw!r}")
++    return value
++
++
 +BURNIN_HELP = (
-+    "samples (or trees) to discard, a fraction such as 0.1 for 10%% of every "
-+    "chain, or 'auto' for the Geweke-based automatic burn-in"
++    "samples to discard, a fraction such as 0.1 for 10%% of every chain, or "
++    "'auto' for the Geweke-based automatic burn-in"
++)
++
++#: Same option, but for the two commands that have no Geweke probe: tree
++#: annotation and log combination only drop a fixed count or fraction, so
++#: advertising 'auto' there would send users into a guaranteed error.
++BURNIN_HELP_NO_AUTO = (
++    "samples (or trees) to discard, or a fraction such as 0.1 for 10%% of "
++    "every chain; 'auto' is not available in this command"
 +)
 +
 +
@@ -18979,7 +19640,7 @@ index 8867b9e..a47c2b9 100644
  GATE3_MODE_EVIDENCE = {
      "parse": "XML parse only; no posterior evaluation",
      "instantiate": "official parsers; MCMC graph and initial posterior evaluated",
-@@ -132,22 +152,20 @@ def _warn_if_construct_only(outcome: Gate3Result) -> None:
+@@ -132,22 +171,20 @@ def _warn_if_construct_only(outcome: Gate3Result) -> None:
          )
  
  
@@ -19006,7 +19667,7 @@ index 8867b9e..a47c2b9 100644
              f"[{_gate3_mode_line(outcome)}] -- {outcome.reason}"
          )
          _warn_if_construct_only(outcome)
-@@ -179,9 +197,9 @@ def _print_gate3_outcome(
+@@ -179,9 +216,9 @@ def _print_gate3_outcome(
  def _print_gate_error(exc: GateError) -> None:
      outcomes = list(getattr(exc, "outcomes", []) or [])
      if exc.gate_name == "3" and outcomes and not any(o.status == "failed" for o in outcomes):
@@ -19018,12 +19679,12 @@ index 8867b9e..a47c2b9 100644
      for outcome in outcomes:
          _print_gate3_outcome(outcome)
      if not outcomes and exc.gate_name == "1":
-@@ -197,11 +215,11 @@ def _print_gate_error(exc: GateError) -> None:
+@@ -197,11 +234,11 @@ def _print_gate_error(exc: GateError) -> None:
  
  
  def _report_generation(result: GenerationResult, *, allow_unvalidated: bool) -> int:
 -    """Print Gate 1-3 statuses for a generation result and return an exit code."""
-+    """Print XML structure check-3 statuses for a generation result and return an exit code."""
++    """Print the check statuses for a generation result and return an exit code."""
      errors = [f for f in result.gate1_findings if getattr(f, "severity", "") == "error"]
      warnings_ = [f for f in result.gate1_findings if getattr(f, "severity", "") == "warning"]
 -    _log(f"Gate 1/3: OK ({len(warnings_)} warning(s), {len(errors)} error(s))")
@@ -19033,7 +19694,7 @@ index 8867b9e..a47c2b9 100644
      for finding in result.gate2_findings:
          severity = getattr(finding, "severity", "info")
          if severity not in ("info", "warning"):
-@@ -209,7 +227,7 @@ def _report_generation(result: GenerationResult, *, allow_unvalidated: bool) ->
+@@ -209,7 +246,7 @@ def _report_generation(result: GenerationResult, *, allow_unvalidated: bool) ->
          code = getattr(finding, "code", "") or "-"
          where = getattr(finding, "where", "") or "-"
          message = getattr(finding, "message", str(finding))
@@ -19042,7 +19703,7 @@ index 8867b9e..a47c2b9 100644
  
      if not result.beast_validate_requested:
          return EXIT_OK
-@@ -227,12 +245,12 @@ def _report_generation(result: GenerationResult, *, allow_unvalidated: bool) ->
+@@ -227,12 +264,12 @@ def _report_generation(result: GenerationResult, *, allow_unvalidated: bool) ->
      # aggregate line would only repeat it.
      if len(outcomes) > 1:
          if all(o.status == "passed" for o in outcomes):
@@ -19058,7 +19719,7 @@ index 8867b9e..a47c2b9 100644
                  + (" (allowed by --allow-unvalidated)" if allow_unvalidated else "")
              )
      if exit_code != EXIT_OK and allow_unvalidated:
-@@ -253,8 +271,22 @@ def _report_generation(result: GenerationResult, *, allow_unvalidated: bool) ->
+@@ -253,8 +290,22 @@ def _report_generation(result: GenerationResult, *, allow_unvalidated: bool) ->
  # ---------------------------------------------------------------------------
  
  
@@ -19082,7 +19743,7 @@ index 8867b9e..a47c2b9 100644
          prog=PROG,
          description=(
              "BeastXPy -- reproducible BEAST 1 divergence-time estimation "
-@@ -262,18 +294,19 @@ def _parser() -> argparse.ArgumentParser:
+@@ -262,18 +313,19 @@ def _parser() -> argparse.ArgumentParser:
          ),
      )
      parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {__version__}")
@@ -19104,7 +19765,7 @@ index 8867b9e..a47c2b9 100644
      p.add_argument("--allow-unvalidated", action="store_true")
      p.add_argument(
          "--no-data-check",
-@@ -285,7 +318,7 @@ def _parser() -> argparse.ArgumentParser:
+@@ -285,7 +337,7 @@ def _parser() -> argparse.ArgumentParser:
          action="store_true",
          help=(
              "enable custom_fragments from the config; the spliced document is "
@@ -19113,7 +19774,7 @@ index 8867b9e..a47c2b9 100644
          ),
      )
      p.add_argument("--beast-version", default=None, choices=["1.10.4", "10.5.0", "both"])
-@@ -306,7 +339,7 @@ def _parser() -> argparse.ArgumentParser:
+@@ -306,7 +358,7 @@ def _parser() -> argparse.ArgumentParser:
          help="MCMC chain length for this quick single-partition run (default: 1000000)",
      )
      p.add_argument("--name", default="quick")
@@ -19122,7 +19783,7 @@ index 8867b9e..a47c2b9 100644
      p.add_argument("--beast-version", default="1.10.4", choices=["1.10.4", "10.5.0"])
      p.add_argument("--beast-validate", action="store_true")
      p.add_argument("--allow-unvalidated", action="store_true")
-@@ -314,7 +347,7 @@ def _parser() -> argparse.ArgumentParser:
+@@ -314,7 +366,7 @@ def _parser() -> argparse.ArgumentParser:
      p.set_defaults(handler=cmd_quick)
  
      # diagnose -----------------------------------------------------------------
@@ -19131,7 +19792,7 @@ index 8867b9e..a47c2b9 100644
      p.add_argument("--config", required=True)
      p.add_argument("--output-dir", default="diagnostics")
      p.add_argument("--report", default=None)
-@@ -325,7 +358,7 @@ def _parser() -> argparse.ArgumentParser:
+@@ -325,7 +377,7 @@ def _parser() -> argparse.ArgumentParser:
      # validate -----------------------------------------------------------------
      p = sub.add_parser("validate", help="validate an existing XML file")
      p.add_argument("--xml", required=True)
@@ -19140,7 +19801,7 @@ index 8867b9e..a47c2b9 100644
      p.add_argument("--beast-version", default="1.10.4", choices=["1.10.4", "10.5.0", "both"])
      p.add_argument("--allow-unvalidated", action="store_true")
      p.set_defaults(handler=cmd_validate)
-@@ -333,7 +366,7 @@ def _parser() -> argparse.ArgumentParser:
+@@ -333,7 +385,7 @@ def _parser() -> argparse.ArgumentParser:
      # run ----------------------------------------------------------------------
      p = sub.add_parser("run", help="run BEAST on a generated XML (seed matrix)")
      p.add_argument("--config", required=True)
@@ -19149,13 +19810,13 @@ index 8867b9e..a47c2b9 100644
      p.add_argument(
          "--seeds",
          default=None,
-@@ -350,6 +383,26 @@ def _parser() -> argparse.ArgumentParser:
+@@ -350,6 +402,26 @@ def _parser() -> argparse.ArgumentParser:
      p.add_argument("--rerun-successful", action="store_true", dest="rerun_successful")
      p.add_argument("--checkpoint-every", type=int, default=None)
      p.add_argument("--java-only", action="store_true")
 +    p.add_argument(
 +        "--beagle-threads",
-+        type=int,
++        type=_positive_int,
 +        default=None,
 +        metavar="N",
 +        help=(
@@ -19176,7 +19837,7 @@ index 8867b9e..a47c2b9 100644
      p.add_argument(
          "--parallel",
          type=int,
-@@ -380,7 +433,13 @@ def _parser() -> argparse.ArgumentParser:
+@@ -380,7 +452,13 @@ def _parser() -> argparse.ArgumentParser:
      # trace --------------------------------------------------------------------
      p = sub.add_parser("trace", help="trace-file statistics (pure Python)")
      p.add_argument("--log", required=True)
@@ -19191,7 +19852,7 @@ index 8867b9e..a47c2b9 100644
      p.add_argument("--ess-threshold", type=float, default=200.0)
      p.add_argument("--plot", default=None)
      p.add_argument("--json", action="store_true")
-@@ -389,9 +448,15 @@ def _parser() -> argparse.ArgumentParser:
+@@ -389,9 +467,15 @@ def _parser() -> argparse.ArgumentParser:
      # tree-annotate -------------------------------------------------------------
      p = sub.add_parser("tree-annotate", help="annotate a tree log")
      p.add_argument("--trees", required=True)
@@ -19204,12 +19865,12 @@ index 8867b9e..a47c2b9 100644
 +        type=_burnin_argument,
 +        default=0,
 +        metavar="TREES|FRACTION",
-+        help=f"{BURNIN_HELP} (default: 0 trees)",
++        help=f"{BURNIN_HELP_NO_AUTO} (default: 0 trees)",
 +    )
      p.add_argument("--limit", type=float, default=0.0)
      p.add_argument("--python-only", action="store_true")
      p.add_argument(
-@@ -411,8 +476,14 @@ def _parser() -> argparse.ArgumentParser:
+@@ -411,8 +495,14 @@ def _parser() -> argparse.ArgumentParser:
      # logcombine ----------------------------------------------------------------
      p = sub.add_parser("logcombine", help="combine log/tree files")
      p.add_argument("--logs", nargs="+", required=True)
@@ -19221,12 +19882,12 @@ index 8867b9e..a47c2b9 100644
 +        type=_burnin_argument,
 +        default=0,
 +        metavar="SAMPLES|FRACTION",
-+        help=f"{BURNIN_HELP} (default: 0 samples)",
++        help=f"{BURNIN_HELP_NO_AUTO} (default: 0 samples)",
 +    )
      p.add_argument("--resample", type=int, default=None)
      p.add_argument("--strip", action="store_true")
      p.add_argument("--beast-version", default="1.10.4", choices=["1.10.4", "10.5.0"])
-@@ -421,18 +492,27 @@ def _parser() -> argparse.ArgumentParser:
+@@ -421,18 +511,28 @@ def _parser() -> argparse.ArgumentParser:
      # methods / fingerprint / pipeline ------------------------------------------
      p = sub.add_parser("methods", help="generate the LaTeX methods paragraph")
      p.add_argument("--config", required=True)
@@ -19247,6 +19908,7 @@ index 8867b9e..a47c2b9 100644
 +    p.add_argument(
 +        "--output-dir",
 +        "--outdir",
++        "--out",
 +        dest="output_dir",
 +        default="pipeline",
 +        help=(
@@ -19257,7 +19919,7 @@ index 8867b9e..a47c2b9 100644
      p.set_defaults(handler=cmd_pipeline)
  
      # list-models / check-environment -------------------------------------------
-@@ -487,14 +567,14 @@ def _bxp(args: argparse.Namespace) -> BeastXPy:
+@@ -487,14 +587,14 @@ def _bxp(args: argparse.Namespace) -> BeastXPy:
  
  
  def cmd_generate(args: argparse.Namespace) -> int:
@@ -19275,7 +19937,7 @@ index 8867b9e..a47c2b9 100644
  
      version = args.beast_version or config.control.beast_version
      if version == "both" and not args.output:
-@@ -545,7 +625,7 @@ def _gate_error_exit_code(exc: GateError) -> int:
+@@ -545,7 +645,7 @@ def _gate_error_exit_code(exc: GateError) -> int:
  
  def cmd_quick(args: argparse.Namespace) -> int:
      bxp = _bxp(args)
@@ -19284,7 +19946,7 @@ index 8867b9e..a47c2b9 100644
      try:
          result = bxp.quick_generate_result(
              alignment=args.alignment,
-@@ -604,19 +684,19 @@ def cmd_diagnose(args: argparse.Namespace) -> int:
+@@ -604,19 +704,19 @@ def cmd_diagnose(args: argparse.Namespace) -> int:
  def cmd_validate(args: argparse.Namespace) -> int:
      from .validator import validate_xml_file
  
@@ -19308,7 +19970,7 @@ index 8867b9e..a47c2b9 100644
      bxp = BeastXPy()
      try:
          result = bxp.validate_xml(
-@@ -629,30 +709,30 @@ def cmd_validate(args: argparse.Namespace) -> int:
+@@ -629,30 +729,30 @@ def cmd_validate(args: argparse.Namespace) -> int:
          _print_gate_error(exc)
          return _gate_error_exit_code(exc)
      except RuntimeError as exc:
@@ -19345,7 +20007,7 @@ index 8867b9e..a47c2b9 100644
      if exit_code != EXIT_OK and args.allow_unvalidated:
          _log("UNVALIDATED -- the XML was not confirmed by BEAST parser instantiation.")
      return exit_code
-@@ -688,7 +768,7 @@ def cmd_run(args: argparse.Namespace) -> int:
+@@ -688,7 +788,7 @@ def cmd_run(args: argparse.Namespace) -> int:
  
              precheck_config = ConfigParser().parse(args.config)
              findings = run_precheck(precheck_config, config_path=args.config)
@@ -19354,7 +20016,7 @@ index 8867b9e..a47c2b9 100644
              _log(f"data pre-check skipped: {exc}")
              findings = []
          for item in findings:
-@@ -720,9 +800,19 @@ def cmd_run(args: argparse.Namespace) -> int:
+@@ -720,9 +820,19 @@ def cmd_run(args: argparse.Namespace) -> int:
          rerun_successful=args.rerun_successful,
          parallel=args.parallel,
          allow_custom_fragments=args.allow_custom_fragments,
@@ -19374,7 +20036,7 @@ index 8867b9e..a47c2b9 100644
      except (RunError, ValueError) as exc:
          _log(f"run failed: {exc}")
          return EXIT_ERROR
-@@ -791,6 +881,9 @@ def cmd_tree_annotate(args: argparse.Namespace) -> int:
+@@ -791,6 +901,9 @@ def cmd_tree_annotate(args: argparse.Namespace) -> int:
          _log(f"tree-annotate failed: {exc}")
          return EXIT_ERROR
      print(f"method: {result.get('method')}")
@@ -19384,7 +20046,7 @@ index 8867b9e..a47c2b9 100644
      if result.get("height_basis"):
          print(f"height basis: {result.get('height_basis')}")
      for message in result.get("warnings") or []:
-@@ -815,6 +908,9 @@ def cmd_logcombine(args: argparse.Namespace) -> int:
+@@ -815,6 +928,9 @@ def cmd_logcombine(args: argparse.Namespace) -> int:
          _log(f"logcombine failed: {exc}")
          return EXIT_ERROR
      print(f"method: {result.get('method')}")
@@ -19464,7 +20126,7 @@ index b42aa49..2fbf6ca 100644
          entries: List[Dict[str, Any]] = []
          for cal in self.calibrations:
 diff --git a/beastxpy/registry.py b/beastxpy/registry.py
-index 0a89177..a5c7fd3 100644
+index 0a89177..f8d4c1a 100644
 --- a/beastxpy/registry.py
 +++ b/beastxpy/registry.py
 @@ -26,7 +26,7 @@ class RegistryError(ValueError):
@@ -19476,35 +20138,38 @@ index 0a89177..a5c7fd3 100644
  # and the XML boundary (``distribution_attrs``).  Keys are canonical parameter
  # names; aliases are normalised in config.py before they reach this module.
  # ---------------------------------------------------------------------------
-@@ -688,7 +688,7 @@ class ModelRegistry:
+@@ -686,10 +686,9 @@ class ModelRegistry:
+     def distribution_attrs(dist_type: str, params: Dict[str, Any], offset: float) -> Dict[str, Any]:
+         """Map distribution type + canonical parameters onto BEAST attributes.
  
-                 ``offset`` is written only for the distributions whose BEAST prior
-                 parser accepts it, and always for Poisson (whose ``offset`` attribute
+-                ``offset`` is written only for the distributions whose BEAST prior
+-                parser accepts it, and always for Poisson (whose ``offset`` attribute
 -                is mandatory).  Unsupported combinations are rejected by Gate 0
-+                is mandatory).  Unsupported combinations are rejected by Config check
-         .
+-        .
++        ``offset`` is written only for the distributions whose BEAST prior
++        parser accepts it, and always for Poisson (whose ``offset`` attribute
++        is mandatory).  Unsupported combinations are rejected by Config check.
          """
          attrs: Dict[str, Any] = {}
+         if dist_type == "normal":
 diff --git a/beastxpy/report.py b/beastxpy/report.py
-index 4bd886a..f08fa55 100644
+index 4bd886a..850e9b6 100644
 --- a/beastxpy/report.py
 +++ b/beastxpy/report.py
-@@ -89,7 +89,13 @@ LABELS_EN: Dict[str, str] = {
+@@ -89,7 +89,11 @@ LABELS_EN: Dict[str, str] = {
      "nav": "Contents",
      "sec_conclusion": "Conclusion",
      "sec_provenance": "Provenance and fingerprint",
 -    "sec_gates": "Validation gates (Gate 0-3)",
 +    "sec_gates": "Validation checks (config / XML structure / model / Java)",
-+    "check_names": {
-+        "0": "Config check",
-+        "1": "XML structure check",
-+        "2": "Model check",
-+        "3": "Java validation",
-+    },
++    "check_name_0": "Config check",
++    "check_name_1": "XML structure check",
++    "check_name_2": "Model check",
++    "check_name_3": "Java validation",
      "sec_auto_priors": "Automatic priors",
      "sec_diagnostics": "Diagnostics",
      "sec_run_metadata": "Run metadata",
-@@ -100,7 +106,7 @@ LABELS_EN: Dict[str, str] = {
+@@ -100,7 +104,7 @@ LABELS_EN: Dict[str, str] = {
      "sec_limitations": "Limitations",
      "col_field": "Field",
      "col_value": "Value",
@@ -19513,7 +20178,7 @@ index 4bd886a..f08fa55 100644
      "col_status": "Status",
      "col_basis": "Basis / reason",
      "col_seed": "Seed",
-@@ -138,10 +144,14 @@ LABELS_EN: Dict[str, str] = {
+@@ -138,10 +142,14 @@ LABELS_EN: Dict[str, str] = {
      "conclusion_chain_skipped": "Seed {seed}: skipped by --resume (previous run reused).",
      "conclusion_fatal": "Seed {seed}: BEAST fatal error: {line}",
      "conclusion_assessed": "Convergence assessment: {verdict} (source: {source}).",
@@ -19529,7 +20194,7 @@ index 4bd886a..f08fa55 100644
      "assess_not_assessed": "not assessed",
      "assess_not_assessed_reason": (
          "No beastxpy.assessment/v1 document was found for this workdir, so no "
-@@ -185,31 +195,31 @@ LABELS_EN: Dict[str, str] = {
+@@ -185,31 +193,32 @@ LABELS_EN: Dict[str, str] = {
      "status_failed": "failed",
      "status_timeout": "timeout",
      "status_skipped": "skipped (resumed)",
@@ -19543,7 +20208,8 @@ index 4bd886a..f08fa55 100644
 +    "gate_3_name": "Java validation - official BEAST jar validation",
      "gate_basis_xml": (
 -        "Inferred: `beastxpy run` writes the generated XML only after Gate 0 " "parsing succeeds."
-+        "Inferred: `beastxpy run` writes the generated XML only after Config check " "parsing succeeds."
++        "Inferred: `beastxpy run` writes the generated XML only after Config check "
++        "parsing succeeds."
      ),
      "gate_basis_gate1": (
 -        "Inferred: the runner aborts before writing any XML when Gate 1 reports "
@@ -19571,22 +20237,20 @@ index 4bd886a..f08fa55 100644
      ),
      "prov_fingerprint": "Analysis fingerprint",
      "prov_content_fingerprint": "Content fingerprint",
-@@ -282,7 +292,13 @@ LABELS_ZH: Dict[str, str] = {
+@@ -282,7 +291,11 @@ LABELS_ZH: Dict[str, str] = {
      "nav": "目录",
      "sec_conclusion": "结论",
      "sec_provenance": "溯源与指纹",
 -    "sec_gates": "验证闸门（Gate 0-3）",
 +    "sec_gates": "验证检查（配置 / XML 结构 / 模型 / Java）",
-+    "check_names": {
-+        "0": "配置检查",
-+        "1": "XML 结构检查",
-+        "2": "模型检查",
-+        "3": "Java 校验",
-+    },
++    "check_name_0": "配置检查",
++    "check_name_1": "XML 结构检查",
++    "check_name_2": "模型检查",
++    "check_name_3": "Java 校验",
      "sec_auto_priors": "自动先验",
      "sec_diagnostics": "诊断",
      "sec_run_metadata": "运行元数据",
-@@ -293,7 +309,7 @@ LABELS_ZH: Dict[str, str] = {
+@@ -293,7 +306,7 @@ LABELS_ZH: Dict[str, str] = {
      "sec_limitations": "局限性",
      "col_field": "项目",
      "col_value": "内容",
@@ -19595,7 +20259,7 @@ index 4bd886a..f08fa55 100644
      "col_status": "状态",
      "col_basis": "依据 / 原因",
      "col_seed": "随机种子",
-@@ -330,8 +346,12 @@ LABELS_ZH: Dict[str, str] = {
+@@ -330,8 +343,12 @@ LABELS_ZH: Dict[str, str] = {
      "conclusion_chain_skipped": "种子 {seed}：由 --resume 跳过（沿用上次运行结果）。",
      "conclusion_fatal": "种子 {seed}：BEAST 致命错误：{line}",
      "conclusion_assessed": "收敛性评估：{verdict}（来源：{source}）。",
@@ -19605,11 +20269,11 @@ index 4bd886a..f08fa55 100644
 +    ),
      "conclusion_not_assessed": "收敛性评估：未评估——该工作目录中没有找到评估 JSON。",
 -    "conclusion_gate3_not_run": "该工作目录中没有记录 Gate 3（官方 BEAST 验证）结果。",
-+    "conclusion_gate3_not_run": "该工作目录中没有记录 Java validation（官方 BEAST 验证）结果。",
++    "conclusion_gate3_not_run": "该工作目录中没有记录 Java 校验（官方 BEAST 验证）结果。",
      "assess_not_assessed": "未评估",
      "assess_not_assessed_reason": (
          "该工作目录中没有 beastxpy.assessment/v1 文档，因此此处不报告任何有效样本量、"
-@@ -374,20 +394,20 @@ LABELS_ZH: Dict[str, str] = {
+@@ -374,20 +391,20 @@ LABELS_ZH: Dict[str, str] = {
      "status_failed": "失败",
      "status_timeout": "超时",
      "status_skipped": "已跳过（续跑）",
@@ -19636,20 +20300,24 @@ index 4bd886a..f08fa55 100644
      ),
      "gate_basis_gate3_sidecar": "读取自 XML 旁写的指纹文件。",
 -    "gate_basis_run_evidence": "注意：BEAST 本身在该工作目录中运行过（见运行元数据）；那是执行证据，不是已记录的 Gate 3 验证结果。",
-+    "gate_basis_run_evidence": "注意：BEAST 本身在该工作目录中运行过（见运行元数据）；那是执行证据，不是已记录的 Java validation 验证结果。",
++    "gate_basis_run_evidence": "注意：BEAST 本身在该工作目录中运行过（见运行元数据）；那是执行证据，不是已记录的 Java 校验结果。",
      "prov_fingerprint": "分析指纹",
      "prov_content_fingerprint": "内容指纹",
      "prov_data_digest": "比对数据摘要",
-@@ -451,7 +471,7 @@ LIMITATIONS_EN: List[str] = [
+@@ -451,9 +468,9 @@ LIMITATIONS_EN: List[str] = [
      "When no assessment document is present the assess section says 'not "
      "assessed'. BeastXPy never estimates, interpolates or back-fills ESS, PSRF, "
      "ASDSF or a verdict.",
 -    "Gate statuses are derived from the artefacts in the workdir. Gates marked "
+-    "'passed (inferred)' were not recorded by a gate run; the basis column "
+-    "states exactly which artefact implies them.",
 +    "Check statuses are derived from the artefacts in the workdir. Checks marked "
-     "'passed (inferred)' were not recorded by a gate run; the basis column "
-     "states exactly which artefact implies them.",
++    "'passed (inferred)' were not recorded by an actual check run; the basis "
++    "column states exactly which artefact implies them.",
      "Trace statistics are computed by beastxpy.tracestats with its own ACT/ESS "
-@@ -471,7 +491,7 @@ LIMITATIONS_EN: List[str] = [
+     "estimator; they are diagnostics, and short chains give uninformative "
+     "intervals rather than wrong ones.",
+@@ -471,10 +488,10 @@ LIMITATIONS_EN: List[str] = [
  LIMITATIONS_ZH: List[str] = [
      "本报告只描述磁盘上所记录的那一个工作目录，不构成收敛性、混合效率或模型恰当性的证据。",
      "当没有评估文档时，评估一节明确写“未评估”。BeastXPy 绝不估算、插值或补算有效样本量、PSRF、ASDSF 或结论。",
@@ -19657,8 +20325,12 @@ index 4bd886a..f08fa55 100644
 +    "检查状态由工作目录中的产物推得。标为“通过（推断）”的检查并没有对应的检查运行记录，"
      "“依据 / 原因”一列会说明究竟是哪个产物支持该推断。",
      "轨迹统计由 beastxpy.tracestats 用其自有的自相关时间/有效样本量估计器计算，属于诊断信息；"
-     "短链只会给出不 informative 的区间，而不会给出“错误但好看”的区间。",
-@@ -679,18 +699,16 @@ def discover_chains(workdir: Path) -> List[Dict[str, Any]]:
+-    "短链只会给出不 informative 的区间，而不会给出“错误但好看”的区间。",
++    "短链只会给出信息量很低的区间，而不会给出“错误但好看”的区间。",
+     "BEAST 运行完成仅是执行证据，并不意味模型可识别、定年校准有依据，或链已充分采样后验分布。",
+     "文件清单记录的是生成报告那一刻磁盘上的内容及其哈希；此后的运行、--resume 或手工修改都会使其失效。",
+     "嵌入的配置文本原文引用自工作目录；BeastXPy 不会重建没有被保存在那里的配置。",
+@@ -679,18 +696,16 @@ def discover_chains(workdir: Path) -> List[Dict[str, Any]]:
      """Find the per-seed run directories written by :mod:`beastxpy.runner`.
  
      A directory counts as a chain when it holds ``run_meta.json`` or a
@@ -19685,7 +20357,7 @@ index 4bd886a..f08fa55 100644
          meta_path = directory / "run_meta.json"
          meta = _read_json(meta_path) if meta_path.is_file() else None
          trace_logs = sorted(directory.glob("seed_*_trace.log"))
-@@ -703,6 +721,10 @@ def discover_chains(workdir: Path) -> List[Dict[str, Any]]:
+@@ -703,6 +718,10 @@ def discover_chains(workdir: Path) -> List[Dict[str, Any]]:
              seed = meta.get("seed")
          elif directory.name.lstrip("-").isdigit():
              seed = int(directory.name)
@@ -19696,16 +20368,16 @@ index 4bd886a..f08fa55 100644
          chains.append(
              {
                  "seed": seed,
-@@ -836,7 +858,7 @@ def collect_automatic_priors(workdir: Path) -> List[Dict[str, Any]]:
+@@ -836,7 +855,7 @@ def collect_automatic_priors(workdir: Path) -> List[Dict[str, Any]]:
  
  
  def collect_gates(workdir: Path, chains: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 -    """Derive the Gate 0-3 status table from artefacts, never from assumption.
-+    """Derive the Config check-3 status table from artefacts, never from assumption.
++    """Derive the validation-check status table from artefacts, never from assumption.
  
      ``status`` is ``passed`` / ``failed`` / ``not_run``; ``inferred`` is true
      when no gate run recorded the result and it is implied by an artefact the
-@@ -1100,6 +1122,9 @@ def summarise_assessment(
+@@ -1100,6 +1119,9 @@ def summarise_assessment(
              "schema_version": None,
              "verdict": None,
              "strict": None,
@@ -19715,19 +20387,17 @@ index 4bd886a..f08fa55 100644
              "thresholds": None,
              "chains": [],
              "multichain": None,
-@@ -1156,6 +1181,11 @@ def summarise_assessment(
+@@ -1156,6 +1178,9 @@ def summarise_assessment(
          "schema_version": document.get("schema_version"),
          "verdict": document.get("verdict"),
          "strict": document.get("strict"),
 +        "workdir": _json_safe(document.get("workdir")),
 +        "chains_total": _json_safe(document.get("n_chains")),
-+        "seeds": [
-+            item.get("seed") for item in chains if isinstance(item.get("seed"), int)
-+        ],
++        "seeds": [item.get("seed") for item in chains if isinstance(item.get("seed"), int)],
          "thresholds": _json_safe(document.get("thresholds")),
          "chains": chains,
          "multichain": _json_safe(document.get("multichain")),
-@@ -1256,6 +1286,44 @@ def collect_config(workdir: Path, include: bool) -> Dict[str, Any]:
+@@ -1256,6 +1281,41 @@ def collect_config(workdir: Path, include: bool) -> Dict[str, Any]:
  # ---------------------------------------------------------------------------
  
  
@@ -19744,9 +20414,7 @@ index 4bd886a..f08fa55 100644
 +    file_seeds = sorted(
 +        int(item) for item in assessment.get("seeds") or [] if isinstance(item, int)
 +    )
-+    dir_seeds = sorted(
-+        int(item["seed"]) for item in chains if isinstance(item.get("seed"), int)
-+    )
++    dir_seeds = sorted(int(item["seed"]) for item in chains if isinstance(item.get("seed"), int))
 +    if not dir_seeds:
 +        count = len(file_seeds)
 +        if lang == LANG_ZH:
@@ -19758,8 +20426,7 @@ index 4bd886a..f08fa55 100644
 +        if lang == LANG_ZH:
 +            return f"评估文件中的种子（{left}）与当前目录发现的种子（{right}）不一致"
 +        return (
-+            f"seeds in the assessment file ({left}) differ from the seeds "
-+            f"found here ({right})"
++            f"seeds in the assessment file ({left}) differ from the seeds " f"found here ({right})"
 +        )
 +    recorded = assessment.get("chains_total")
 +    if isinstance(recorded, int) and recorded != len(dir_seeds):
@@ -19772,7 +20439,7 @@ index 4bd886a..f08fa55 100644
  def build_conclusion(
      lang: str,
      chains: List[Dict[str, Any]],
-@@ -1313,13 +1381,29 @@ def build_conclusion(
+@@ -1313,13 +1373,29 @@ def build_conclusion(
          headline = labels["conclusion_run_failed"]
  
      if assessment.get("available"):
@@ -19808,7 +20475,7 @@ index 4bd886a..f08fa55 100644
      else:
          reasons.append(labels["conclusion_not_assessed"])
  
-@@ -1334,6 +1418,7 @@ def build_conclusion(
+@@ -1334,6 +1410,7 @@ def build_conclusion(
          "chains_total": len(chains),
          "chains_ok": ok_count,
          "assessed": bool(assessment.get("available")),
@@ -19816,7 +20483,7 @@ index 4bd886a..f08fa55 100644
          "gate3_status": gate3["status"] if gate3 else None,
      }
  
-@@ -1380,6 +1465,10 @@ def collect_report_data(
+@@ -1380,6 +1457,10 @@ def collect_report_data(
      config = collect_config(root, include_config)
      auto_priors = collect_automatic_priors(root)
      conclusion = build_conclusion(lang, chains, gates, assessment)
@@ -19827,25 +20494,33 @@ index 4bd886a..f08fa55 100644
      return {
          "lang": lang,
          "workdir": C.display_path(root),
-@@ -1566,7 +1655,7 @@ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
+@@ -1548,6 +1629,11 @@ def _chain_status_label(status: Any, labels: Dict[str, str]) -> str:
+     return mapping.get(str(status), labels["unknown"])
+ 
+ 
++def _check_name(labels: Dict[str, str], gate: Any) -> str:
++    """Localised, jargon-free name of a validation check (1..4 in BEAST order)."""
++    return labels.get(f"check_name_{gate}", labels["col_gate"])
++
++
+ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
+     conclusion = data["conclusion"]
+     kind = {
+@@ -1566,7 +1652,7 @@ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
      assessment = data["assessment"]
      gate_rows = [
          (
 -            _esc(labels["sec_gates"].split(" (")[0] + f" {gate['gate']}"),
-+            _esc(labels["check_names"].get(str(gate["gate"]), f"Check {gate['gate']}")),
++            _esc(_check_name(labels, gate["gate"])),
              _status_badge(gate["status"], labels),
          )
          for gate in data["gates"]
-@@ -1579,7 +1668,11 @@ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
+@@ -1579,7 +1665,7 @@ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
              ],
              [
                  (
 -                    _esc(f"{labels['sec_gates']} {gate['gate']}"),
-+                    _esc(
-+                        labels["check_names"].get(
-+                            str(gate["gate"]), f"Check {gate['gate']}"
-+                        )
-+                    ),
++                    _esc(_check_name(labels, gate["gate"])),
                      _status_badge(gate["status"], labels),
                  )
                  for gate in data["gates"]
@@ -19872,7 +20547,7 @@ index d2683a8..57c14c1 100644
      When ``validated`` is false the paragraph explicitly states that BEAST
      parser validation was *not* performed (or that it failed, when
 diff --git a/beastxpy/runner.py b/beastxpy/runner.py
-index bd6caa3..8a3a5a3 100644
+index bd6caa3..08a7289 100644
 --- a/beastxpy/runner.py
 +++ b/beastxpy/runner.py
 @@ -10,8 +10,8 @@ $ beastxpy run --config config.yaml --workdir runs/demo --seeds 1,2,3
@@ -19925,16 +20600,22 @@ index bd6caa3..8a3a5a3 100644
      ) -> None:
          self.config_path = Path(config_path)
          self.workdir = Path(workdir)
-@@ -438,6 +454,8 @@ class BeastRunner:
+@@ -438,6 +454,14 @@ class BeastRunner:
          self.rerun_successful = rerun_successful
          self.parallel = int(parallel)
          self.allow_custom_fragments = bool(allow_custom_fragments)
 +        self.allow_no_beagle = bool(allow_no_beagle)
-+        self.beagle_threads = None if beagle_threads is None else max(1, int(beagle_threads))
++        if beagle_threads is None:
++            self.beagle_threads: Optional[int] = None
++        else:
++            count = int(beagle_threads)
++            if count < 1:
++                raise ValueError(f"--beagle-threads must be >= 1, got {beagle_threads}")
++            self.beagle_threads = count
          self.config: Optional[BEASTConfig] = None
          self.beast_version = "1.10.4"
          self.analysis_name = "analysis"
-@@ -478,6 +496,32 @@ class BeastRunner:
+@@ -478,6 +502,41 @@ class BeastRunner:
                  f"BEASTX_BEAGLE_{self.beast_version.replace('.', '_')}_LIB) "
                  "and drop --java-only."
              )
@@ -19963,11 +20644,20 @@ index bd6caa3..8a3a5a3 100644
 +                        "re-run with --allow-no-beagle."
 +                    ),
 +                )
++            if details is None and not _system_beagle_present():
++                _LOGGER.warning(
++                    "no native hmsbeagle library discovered for BEAST %s and "
++                    "--allow-no-beagle is set: BEAST will abort at the first "
++                    "likelihood evaluation unless its JVM finds the library by "
++                    "itself (set BEASTX_BEAGLE_%s_LIB and re-run to silence this).",
++                    self.beast_version,
++                    self.beast_version.replace(".", "_"),
++                )
 +            self.beagle_details = details
          self.workdir.mkdir(parents=True, exist_ok=True)
          fingerprint = analysis_fingerprint(self.config)
          content = content_fingerprint(self.config)
-@@ -491,26 +535,15 @@ class BeastRunner:
+@@ -491,26 +550,15 @@ class BeastRunner:
          for name, source in sidecars.items():
              atomic_copy_file(str(source), str(self.workdir / name))
  
@@ -19995,7 +20685,7 @@ index bd6caa3..8a3a5a3 100644
  
          summary = RunSummary(
              workdir=str(self.workdir),
-@@ -638,7 +671,7 @@ class BeastRunner:
+@@ -638,7 +686,7 @@ class BeastRunner:
          return seeds
  
      def _assemble(self) -> Tuple[str, Dict[str, Path]]:
@@ -20004,7 +20694,7 @@ index bd6caa3..8a3a5a3 100644
          assert self.config is not None
          from .assembly import AssemblyError, assemble_document
  
-@@ -647,10 +680,10 @@ class BeastRunner:
+@@ -647,10 +695,10 @@ class BeastRunner:
                  self.config, self.beast_version
              )
          except AssemblyError as exc:
@@ -20017,7 +20707,7 @@ index bd6caa3..8a3a5a3 100644
          # because the run itself hands the document to BEAST, the strongest
          # check available.
          from .fragments import provenance_record, splice_if_enabled
-@@ -668,7 +701,7 @@ class BeastRunner:
+@@ -668,7 +716,7 @@ class BeastRunner:
          )
          if report.has_errors:
              raise RunError(
@@ -20026,7 +20716,7 @@ index bd6caa3..8a3a5a3 100644
                  + "; ".join(f.message for f in report.findings if f.severity == "error")
              )
          return xml_str, sidecars
-@@ -759,7 +792,7 @@ class BeastRunner:
+@@ -759,7 +807,7 @@ class BeastRunner:
          (``id="fileLog"`` and ``id="treeFileLog"``) are touched: loggers
          injected through ``--allow-custom-fragments`` keep their own file
          names, so several custom loggers can never be collapsed onto one
@@ -20035,7 +20725,7 @@ index bd6caa3..8a3a5a3 100644
          """
          own_outputs = {"fileLog": "trace.log", "treeFileLog": "tree.log"}
  
-@@ -819,6 +852,12 @@ class BeastRunner:
+@@ -819,6 +867,12 @@ class BeastRunner:
          args: List[str] = list(beagle_flags)
          args += ["-cp", str(jar), "dr.app.beast.BeastMain"]
          args += ["-seed", str(seed), "-overwrite", "-prefix", prefix]
@@ -20048,7 +20738,7 @@ index bd6caa3..8a3a5a3 100644
          if self.java_only:
              args.append("-java")
  
-@@ -938,6 +977,7 @@ class BeastRunner:
+@@ -938,6 +992,7 @@ class BeastRunner:
              "java_path": self.java_path,
              "jar_path": jar_info.get("path", ""),
              "jar_sha256": jar_info.get("sha256", ""),
@@ -20093,7 +20783,7 @@ index e59d3f5..9361f09 100644
  CODON_DATA_TYPE_SPELLINGS = frozenset(
      {"codon", "codons", "codon data", "protein-coding", "protein_coding", "cds"}
 diff --git a/beastxpy/tracestats.py b/beastxpy/tracestats.py
-index 9e7b4c6..9c7c61f 100644
+index 9e7b4c6..2576a3e 100644
 --- a/beastxpy/tracestats.py
 +++ b/beastxpy/tracestats.py
 @@ -44,7 +44,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -20194,17 +20884,15 @@ index 9e7b4c6..9c7c61f 100644
      if clamped and requested_burnin > 0:
          warnings_list.append(
              f"requested burn-in {requested_burnin} leaves fewer than 2 samples in "
-@@ -668,6 +692,9 @@ def compute_trace_stats(
+@@ -668,6 +692,7 @@ def compute_trace_stats(
      return {
          "burnin": burnin,
          "burnin_status": burnin_status,
-+        "burnin_fraction": (
-+            None if burnin_fraction is None else float(burnin_fraction)
-+        ),
++        "burnin_fraction": (None if burnin_fraction is None else float(burnin_fraction)),
          "columns": columns,
          "warnings": warnings_list,
          "n_chains": len(chain_ranges),
-@@ -762,6 +789,8 @@ def format_stats_table(result: Dict[str, Any], ess_threshold: float = 200.0) ->
+@@ -762,6 +787,8 @@ def format_stats_table(result: Dict[str, Any], ess_threshold: float = 200.0) ->
      lines = [
          f"burnin: {result['burnin']} samples (removed inside every chain; clamped to keep 2 samples)",
      ]
@@ -20213,7 +20901,7 @@ index 9e7b4c6..9c7c61f 100644
      if result.get("n_chains", 1) > 1:
          lines.append(f"chains: {result['n_chains']} (statistics combined per chain)")
      lines.extend(
-@@ -852,11 +881,20 @@ def trace_command(
+@@ -852,11 +879,20 @@ def trace_command(
      """Full ``trace`` pipeline; returns the machine-readable result dict."""
      parsed = parse_trace_log(log_path)
      chains = [(c["start"], c["end"]) for c in parsed.get("chains", [])]
@@ -20382,10 +21070,10 @@ index 0eca075..f887a10 100644
      )
      return summary
 diff --git a/beastxpy/utils.py b/beastxpy/utils.py
-index 17df92b..fbea803 100644
+index 17df92b..3e57e08 100644
 --- a/beastxpy/utils.py
 +++ b/beastxpy/utils.py
-@@ -574,3 +574,72 @@ def distribution_mean(dist_type: str, params: Dict[str, Any], offset: Optional[f
+@@ -574,3 +574,53 @@ def distribution_mean(dist_type: str, params: Dict[str, Any], offset: Optional[f
      except (KeyError, TypeError, ValueError, ZeroDivisionError):
          return None
      return None
@@ -20439,25 +21127,6 @@ index 17df92b..fbea803 100644
 +            "write 200 (no decimal point) for a sample/tree count"
 +        )
 +    return value
-+
-+
-+def resolve_burnin_count(spec: Union[str, float, int], total: int) -> int:
-+    """Resolve a burn-in spec to a count of samples/trees for ``total`` items."""
-+    if spec == BURNIN_AUTO:
-+        raise ValueError("'auto' cannot be resolved without the Geweke machinery")
-+    if isinstance(spec, float):
-+        return int(math.floor(float(spec) * max(0, int(total))))
-+    return int(spec)
-+
-+
-+def describe_burnin(spec: Union[str, float, int], count: Optional[int] = None) -> str:
-+    """Human-readable form of a burn-in spec, e.g. ``10% (200 samples)``."""
-+    if spec == BURNIN_AUTO:
-+        return "auto (Geweke-based; reported per chain)"
-+    if isinstance(spec, float):
-+        percent = f"{spec * 100:.4g}%"
-+        return f"{percent} ({count} samples)" if count is not None else percent
-+    return f"{int(spec)} samples"
 diff --git a/beastxpy/validator.py b/beastxpy/validator.py
 index 77a6348..f3b260d 100644
 --- a/beastxpy/validator.py
@@ -20725,28 +21394,44 @@ index 77a6348..f3b260d 100644
      def __init__(self, runtime: JavaRuntime) -> None:
          self.runtime = runtime
 diff --git a/beastxpy/xml_writer.py b/beastxpy/xml_writer.py
-index 51ae1f6..2be44a8 100644
+index 51ae1f6..33af3ee 100644
 --- a/beastxpy/xml_writer.py
 +++ b/beastxpy/xml_writer.py
-@@ -437,6 +437,17 @@ def write_xml(
+@@ -26,6 +26,7 @@ from __future__ import annotations
+ import os
+ import re
+ import tempfile
++import threading
+ from pathlib import Path
+ from typing import Any, Dict, List, Optional, Set, Tuple
+ 
+@@ -437,6 +438,25 @@ def write_xml(
  # ---------------------------------------------------------------------------
  
  
++#: ``os.umask`` is process-global: reading it requires setting it to 0 and
++#: restoring the previous value.  Concurrent seed runs share the process, so the
++#: read-and-restore pair is serialised; otherwise two threads could both read 0
++#: and one would restore 0, leaving every later file world-writable.
++_UMASK_LOCK = threading.Lock()
++
++
 +def _umask_aware_mode() -> int:
 +    """File mode a normal ``open(..., "w")`` would produce (0666 & ~umask).
 +
 +    ``tempfile.mkstemp`` always creates 0600; without this the XML/lock/report
 +    artefacts are unreadable for collaborators on a shared HPC filesystem.
 +    """
-+    current = os.umask(0)
-+    os.umask(current)
++    with _UMASK_LOCK:
++        current = os.umask(0)
++        os.umask(current)
 +    return 0o666 & ~current
 +
 +
  def atomic_write_text(
      path: str,
      text: str,
-@@ -464,6 +475,7 @@ def atomic_write_text(
+@@ -464,6 +484,7 @@ def atomic_write_text(
              handle.write(normalised)
              handle.flush()
              os.fsync(handle.fileno())
@@ -20754,7 +21439,7 @@ index 51ae1f6..2be44a8 100644
          os.replace(temp_name, target)
      except BaseException:
          try:
-@@ -488,6 +500,7 @@ def atomic_copy_file(source: str, path: str) -> Path:
+@@ -488,6 +509,7 @@ def atomic_copy_file(source: str, path: str) -> Path:
                  out_handle.write(chunk)
              out_handle.flush()
              os.fsync(out_handle.fileno())
@@ -20945,7 +21630,7 @@ index 372e4b3..d6cb2ba 100644
 +    `beastxpy check-environment` shows both BEAGLE libraries as FOUND and
 +    `beastxpy run` executable for either BEAST version.
 diff --git a/docs/en/api.md b/docs/en/api.md
-index c5ce60e..c6fcae3 100644
+index c5ce60e..281c222 100644
 --- a/docs/en/api.md
 +++ b/docs/en/api.md
 @@ -17,11 +17,11 @@ print(result.documents[0].gate3.status)
@@ -20953,14 +21638,14 @@ index c5ce60e..c6fcae3 100644
  | Method | Purpose |
  |---|---|
 -| `parse_config(path)` | Gate 0 |
-+| `parse_config(path)` | config check |
++| `parse_config(path)` | Config check |
  | `generate_xml(path, ...)` | generate, return the primary document |
 -| `generate_xml_result(path, ...)` | generate, return every document and gate result |
 -| `validate_xml(path, beast=True)` | Gate 1, optionally Gate 3 |
 -| `diagnose(...)` | Gate 2 detail |
 +| `generate_xml_result(path, ...)` | generate, return every document and check result |
 +| `validate_xml(path, beast=True)` | XML structure check, optionally Java validation |
-+| `diagnose(...)` | model-check detail |
++| `diagnose(...)` | Model check detail |
  | `run_analysis(...)` | the seed matrix |
  | `analyze_trace(...)` | trace statistics |
  | `annotate_tree(...)`, `combine_logs(...)` | tree and log post-processing |
@@ -20989,7 +21674,7 @@ index 1949b5b..042bb58 100644
  The defaults differ on purpose: `trace` analyses one log and defaults to the automatic probe, while `assess` defaults to a fixed 0.1 so every seed is discarded identically and the choice is reproducible from the JSON alone. Pass `--burnin auto` when you want the probe across seeds. `--html` writes a self-contained summary page next to the JSON and prints the thresholds actually used, so a pass cannot be mistaken for a convergence proof independent of its settings. The JSON envelope (`beastxpy.assessment/v1`) always carries the top-level keys listed in [`CONTRACT.md` §7](../../CONTRACT.md): `schema_version`, `generated_at`, `tool_version`, `workdir`, `verdict`, `strict`, `thresholds`, `counts`, `chains`, `multichain`, `reasons` and `limitations`; `counts` is the finding tally in `reasons` (`error`, `warning`, `info`).
  
 diff --git a/docs/en/cli.md b/docs/en/cli.md
-index 9e347de..033ed52 100644
+index 9e347de..bfa6188 100644
 --- a/docs/en/cli.md
 +++ b/docs/en/cli.md
 @@ -24,7 +24,7 @@ Diagnose MCMC output: ESS/ACT/HPD, PSRF and ASDSF, operators, tree summaries. Di
@@ -21038,7 +21723,7 @@ index 9e347de..033ed52 100644
  **Output**
  
 -An aligned table on stdout; --json writes the envelope.
-+An aligned table on stdout, ending with the manifest's `scope:` summary; --json writes the envelope.
++An aligned table on stdout, ending with the manifest's `scope:` summary; --json writes the envelope, which carries the same `scope` block.
  
  **Exit codes**
  
@@ -21145,7 +21830,7 @@ index 9e347de..033ed52 100644
  | `--config` | `CONFIG` | yes |
  | `--type` | `{snakemake,nextflow}` | no |
 -| `--output-dir` | `OUTPUT_DIR` | no |
-+| `--output-dir`, `--outdir` | `OUTPUT_DIR` | no |
++| `--output-dir`, `--outdir`, `--out` | `OUTPUT_DIR` | no |
  
  **Example**
  
@@ -22005,7 +22690,7 @@ index 4c14aaa..32effe9 100644
  ## 与参考实现的一致性
  
 diff --git a/docs/zh/cli.md b/docs/zh/cli.md
-index 023fb41..55389bd 100644
+index 023fb41..88d5f98 100644
 --- a/docs/zh/cli.md
 +++ b/docs/zh/cli.md
 @@ -24,7 +24,7 @@ beastxpy --version
@@ -22054,7 +22739,7 @@ index 023fb41..55389bd 100644
  **输出**
  
 -对齐表格输出到 stdout；--json 写出信封。
-+对齐表格输出到 stdout，最后一行是清单里的 `scope:` 摘要；--json 写出信封。
++对齐表格输出到 stdout，最后一行是清单里的 `scope:` 摘要；--json 写出信封，其中带有同样的 `scope` 块。
  
  **退出码**
  
@@ -22161,7 +22846,7 @@ index 023fb41..55389bd 100644
  | `--config` | `CONFIG` | 是 |
  | `--type` | `{snakemake,nextflow}` | 否 |
 -| `--output-dir` | `OUTPUT_DIR` | 否 |
-+| `--output-dir`、`--outdir` | `OUTPUT_DIR` | 否 |
++| `--output-dir`、`--outdir`、`--out` | `OUTPUT_DIR` | 否 |
  
  **示例**
  
@@ -22998,10 +23683,10 @@ index 4fb1bf1..c3429f3 100644
  def test_assess_bare_trace_files_without_a_workdir(tmp_path):
 diff --git a/tests/test_audit_regressions.py b/tests/test_audit_regressions.py
 new file mode 100644
-index 0000000..766a3d7
+index 0000000..ab15cff
 --- /dev/null
 +++ b/tests/test_audit_regressions.py
-@@ -0,0 +1,502 @@
+@@ -0,0 +1,573 @@
 +"""Regression tests for the 2026-12-15 audit findings (P1-1..P1-5, P2-1..P2-9).
 +
 +Every test here fails on the audited revision (``abdb9d6``) and passes after
@@ -23017,12 +23702,7 @@ index 0000000..766a3d7
 +
 +import pytest
 +
-+from beastxpy.assessment import (
-+    AssessmentError,
-+    assess_workdir,
-+    discover_chains,
-+    iter_chain_directories,
-+)
++from beastxpy.assessment import assess_workdir, discover_chains, iter_chain_directories
 +from beastxpy.utils import parse_burnin_spec
 +from beastxpy.validator import XMLValidator
 +from beastxpy.xml_writer import atomic_write_text
@@ -23050,9 +23730,7 @@ index 0000000..766a3d7
 +    for name in ("1", "seed_2", "chain_3"):
 +        directory = tmp_path / "raw" / name
 +        directory.mkdir(parents=True)
-+        (directory / "trace.log").write_text(
-+            "state\tposterior\n0\t1.0\n1\t1.0\n", encoding="utf-8"
-+        )
++        (directory / "trace.log").write_text("state\tposterior\n0\t1.0\n1\t1.0\n", encoding="utf-8")
 +    assert sorted(path.name for path in iter_chain_directories(tmp_path)) == [
 +        "1",
 +        "chain_3",
@@ -23341,9 +24019,7 @@ index 0000000..766a3d7
 +    runner.run()
 +    assert flag in calls[0]
 +    assert calls[0][calls[0].index(flag) + 1] == "3"
-+    meta = json.loads(
-+        (tmp_path / "runs" / "1" / "run_meta.json").read_text(encoding="utf-8")
-+    )
++    meta = json.loads((tmp_path / "runs" / "1" / "run_meta.json").read_text(encoding="utf-8"))
 +    assert meta["beagle_threads"] == 3
 +
 +
@@ -23428,9 +24104,7 @@ index 0000000..766a3d7
 +    from beastxpy.main import _parser
 +
 +    parser = _parser()
-+    subparsers = next(
-+        action for action in parser._actions if action.dest == "command"
-+    ).choices
++    subparsers = next(action for action in parser._actions if action.dest == "command").choices
 +    assert len(subparsers) == 21
 +    for name in subparsers:
 +        with pytest.raises(SystemExit) as excinfo:
@@ -23461,7 +24135,9 @@ index 0000000..766a3d7
 +    assert _run_main(["validate", "--xml", str(good)]) == 0
 +
 +    bad = tmp_path / "bad.xml"
-+    bad.write_text(_base_xml().replace("<treeLikelihood", '<treeLikelihood foo="x"', 1), encoding="utf-8")
++    bad.write_text(
++        _base_xml().replace("<treeLikelihood", '<treeLikelihood foo="x"', 1), encoding="utf-8"
++    )
 +    assert _run_main(["validate", "--xml", str(bad)]) == 1
 +
 +    out = tmp_path / "gen.xml"
@@ -23500,10 +24176,90 @@ index 0000000..766a3d7
 +    assert docs.is_file()
 +    assert _run_main(["assess", str(REFERENCE_RESULTS)]) in (0, 1, 3)
 +    assert _run_main(["capabilities"]) == 0
-+    assert _run_main(["pipeline", "--config", str(EXAMPLES / "config_subst_jc69.yaml"), "--outdir", str(tmp_path / "pipe")]) == 0
++    assert (
++        _run_main(
++            [
++                "pipeline",
++                "--config",
++                str(EXAMPLES / "config_subst_jc69.yaml"),
++                "--outdir",
++                str(tmp_path / "pipe"),
++            ]
++        )
++        == 0
++    )
 +    assert (tmp_path / "pipe" / "Snakefile").is_file()
 +    assert runs.exists() is False
 +    capsys.readouterr()
++
++
++# ---------------------------------------------------------------------------
++# Second review of the same patch (2026-12-15, round 2): problems found while
++# re-reading every hunk after the fixes had landed.
++# ---------------------------------------------------------------------------
++
++
++def test_beagle_threads_must_be_positive():
++    # A count BEAST would reject is refused by the CLI (exit 2), not silently
++    # clamped to 1.
++    from beastxpy.main import _parser
++
++    with pytest.raises(SystemExit) as excinfo:
++        _parser().parse_args(["run", "--config", "c.yaml", "--beagle-threads", "0"])
++    assert excinfo.value.code == 2
++
++
++def test_burnin_help_does_not_advertise_auto_where_it_cannot_work(capsys):
++    # tree-annotate and logcombine reject --burnin auto, so their help must not
++    # offer it (the shared BURNIN_HELP text did).
++    from beastxpy.main import _parser
++
++    parser = _parser()
++    for command in ("tree-annotate", "logcombine"):
++        with pytest.raises(SystemExit):
++            parser.parse_args([command, "--help"])
++    text = capsys.readouterr().out
++    assert "not available" in text
++    assert "--burnin" in text
++
++
++def test_pipeline_accepts_the_out_alias(tmp_path):
++    # `--out` used to work only as an argparse prefix abbreviation of
++    # --output-dir; allow_abbrev=False made that an error, so the alias is
++    # explicit now.
++    target = tmp_path / "pipe.smk"
++    assert (
++        _run_main(
++            [
++                "pipeline",
++                "--config",
++                str(EXAMPLES / "config_subst_jc69.yaml"),
++                "--out",
++                str(target),
++            ]
++        )
++        == 0
++    )
++    assert target.is_file()
++
++
++def test_report_labels_are_flat_strings():
++    # The check names live in the same Dict[str, str] as every other label so
++    # mypy can check them; a nested dict broke that.
++    from beastxpy.report import LABELS_EN, LABELS_ZH
++
++    for labels in (LABELS_EN, LABELS_ZH):
++        assert all(isinstance(value, str) for value in labels.values())
++        assert all(labels.get(f"check_name_{index}") for index in range(4))
++
++
++def test_blocked_construct_wording_is_plain_language():
++    # The finding is user-visible: no internal "Gate" jargon in the text.
++    from beastxpy.fragments import _blocked_construct
++
++    assert _blocked_construct("yangCodonModel", {}) == "codon GY94"
++    assert "Gate" not in str(_blocked_construct("argTreeModel", {}))
++    assert _blocked_construct("plainParameter", {}) is None
 diff --git a/tests/test_cli_errors.py b/tests/test_cli_errors.py
 index 69a0f93..ce5f370 100644
 --- a/tests/test_cli_errors.py
@@ -23569,6 +24325,27 @@ index 69a0f93..ce5f370 100644
 -        assert "Gate 0" in proc.stderr
 +        assert "Config check" in proc.stderr
          DT.fromstring(proc.stdout)
+diff --git a/tools/build_core_wheel.py b/tools/build_core_wheel.py
+index 9ed47e8..d08c92d 100644
+--- a/tools/build_core_wheel.py
++++ b/tools/build_core_wheel.py
+@@ -2,14 +2,14 @@
+ """Build a jar-free ``beastxpy-core`` wheel.
+ 
+ The default distribution bundles the two official BEAST jars (about 22 MB) so
+-Gate 3 works offline.  Users who already have BEAST, or who want a smaller
++Java validation works offline.  Users who already have BEAST, or who want a smaller
+ wheel and a simpler LGPL surface, can build the same code as
+ ``beastxpy-core`` without the jars:
+ 
+     python tools/build_core_wheel.py
+     pip install dist-core/beastxpy_core-0.1.2-py3-none-any.whl
+ 
+-The resulting package has every Python command, but Gate 3 is unavailable
++The resulting package has every Python command, but Java validation is unavailable
+ until the user points ``BEASTX_JAR`` (or ``BEAST_*_HOME``) at their own BEAST
+ installation. Signal ``beastxpy check-environment`` reports that clearly.
+ 
 diff --git a/tools/java/BxpAttributeRules.java b/tools/java/BxpAttributeRules.java
 new file mode 100644
 index 0000000..4765c5c
@@ -23709,7 +24486,7 @@ index 0000000..4765c5c
 +}
 diff --git a/tools/patch_xml_attributes.py b/tools/patch_xml_attributes.py
 new file mode 100644
-index 0000000..24da085
+index 0000000..8bf5759
 --- /dev/null
 +++ b/tools/patch_xml_attributes.py
 @@ -0,0 +1,260 @@
@@ -23755,7 +24532,7 @@ index 0000000..24da085
 +import sys
 +import tempfile
 +from pathlib import Path
-+from typing import Any, Dict, List, Optional, Sequence, Tuple
++from typing import Any, Dict, List, Optional, Sequence
 +
 +PROJECT_ROOT = Path(__file__).resolve().parent.parent
 +OUTPUT_PATH = PROJECT_ROOT / "beastxpy" / "data" / "xml_attributes.json"
@@ -23973,3 +24750,27 @@ index 0000000..24da085
 +
 +if __name__ == "__main__":
 +    raise SystemExit(main())
+diff --git a/tools/run_beagle_evidence.py b/tools/run_beagle_evidence.py
+index 85c646e..3cf0850 100644
+--- a/tools/run_beagle_evidence.py
++++ b/tools/run_beagle_evidence.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Produce replayable ``beagle``-mode Gate-3 evidence.
++"""Produce replayable ``beagle``-mode Java-validation evidence.
+ 
+ This is the one-command companion to the CI ``beagle-evidence`` job:
+ 
+diff --git a/tools/run_reference_case.py b/tools/run_reference_case.py
+index cb67334..a8083ad 100644
+--- a/tools/run_reference_case.py
++++ b/tools/run_reference_case.py
+@@ -11,7 +11,7 @@ Steps, each executed through the public CLI and recorded with its exit code,
+ wall time and command:
+ 
+ 1. ``check-data``
+-2. ``generate --beast-validate`` (Gate 3)
++2. ``generate --beast-validate`` (Java validation)
+ 3. ``run`` over a seed matrix
+ 4. ``assess --json``
+ 5. ``report`` (HTML + JSON)

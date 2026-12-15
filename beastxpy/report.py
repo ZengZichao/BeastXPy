@@ -90,12 +90,10 @@ LABELS_EN: Dict[str, str] = {
     "sec_conclusion": "Conclusion",
     "sec_provenance": "Provenance and fingerprint",
     "sec_gates": "Validation checks (config / XML structure / model / Java)",
-    "check_names": {
-        "0": "Config check",
-        "1": "XML structure check",
-        "2": "Model check",
-        "3": "Java validation",
-    },
+    "check_name_0": "Config check",
+    "check_name_1": "XML structure check",
+    "check_name_2": "Model check",
+    "check_name_3": "Java validation",
     "sec_auto_priors": "Automatic priors",
     "sec_diagnostics": "Diagnostics",
     "sec_run_metadata": "Run metadata",
@@ -200,7 +198,8 @@ LABELS_EN: Dict[str, str] = {
     "gate_2_name": "Model check - calibration diagnostics",
     "gate_3_name": "Java validation - official BEAST jar validation",
     "gate_basis_xml": (
-        "Inferred: `beastxpy run` writes the generated XML only after Config check " "parsing succeeds."
+        "Inferred: `beastxpy run` writes the generated XML only after Config check "
+        "parsing succeeds."
     ),
     "gate_basis_gate1": (
         "Inferred: the runner aborts before writing any XML when XML structure check reports "
@@ -293,12 +292,10 @@ LABELS_ZH: Dict[str, str] = {
     "sec_conclusion": "结论",
     "sec_provenance": "溯源与指纹",
     "sec_gates": "验证检查（配置 / XML 结构 / 模型 / Java）",
-    "check_names": {
-        "0": "配置检查",
-        "1": "XML 结构检查",
-        "2": "模型检查",
-        "3": "Java 校验",
-    },
+    "check_name_0": "配置检查",
+    "check_name_1": "XML 结构检查",
+    "check_name_2": "模型检查",
+    "check_name_3": "Java 校验",
     "sec_auto_priors": "自动先验",
     "sec_diagnostics": "诊断",
     "sec_run_metadata": "运行元数据",
@@ -351,7 +348,7 @@ LABELS_ZH: Dict[str, str] = {
         "本报告不引用该评估结论。"
     ),
     "conclusion_not_assessed": "收敛性评估：未评估——该工作目录中没有找到评估 JSON。",
-    "conclusion_gate3_not_run": "该工作目录中没有记录 Java validation（官方 BEAST 验证）结果。",
+    "conclusion_gate3_not_run": "该工作目录中没有记录 Java 校验（官方 BEAST 验证）结果。",
     "assess_not_assessed": "未评估",
     "assess_not_assessed_reason": (
         "该工作目录中没有 beastxpy.assessment/v1 文档，因此此处不报告任何有效样本量、"
@@ -407,7 +404,7 @@ LABELS_ZH: Dict[str, str] = {
         "`beastxpy run` 直接执行 BEAST，并不运行解析器校验步骤。"
     ),
     "gate_basis_gate3_sidecar": "读取自 XML 旁写的指纹文件。",
-    "gate_basis_run_evidence": "注意：BEAST 本身在该工作目录中运行过（见运行元数据）；那是执行证据，不是已记录的 Java validation 验证结果。",
+    "gate_basis_run_evidence": "注意：BEAST 本身在该工作目录中运行过（见运行元数据）；那是执行证据，不是已记录的 Java 校验结果。",
     "prov_fingerprint": "分析指纹",
     "prov_content_fingerprint": "内容指纹",
     "prov_data_digest": "比对数据摘要",
@@ -472,8 +469,8 @@ LIMITATIONS_EN: List[str] = [
     "assessed'. BeastXPy never estimates, interpolates or back-fills ESS, PSRF, "
     "ASDSF or a verdict.",
     "Check statuses are derived from the artefacts in the workdir. Checks marked "
-    "'passed (inferred)' were not recorded by a gate run; the basis column "
-    "states exactly which artefact implies them.",
+    "'passed (inferred)' were not recorded by an actual check run; the basis "
+    "column states exactly which artefact implies them.",
     "Trace statistics are computed by beastxpy.tracestats with its own ACT/ESS "
     "estimator; they are diagnostics, and short chains give uninformative "
     "intervals rather than wrong ones.",
@@ -494,7 +491,7 @@ LIMITATIONS_ZH: List[str] = [
     "检查状态由工作目录中的产物推得。标为“通过（推断）”的检查并没有对应的检查运行记录，"
     "“依据 / 原因”一列会说明究竟是哪个产物支持该推断。",
     "轨迹统计由 beastxpy.tracestats 用其自有的自相关时间/有效样本量估计器计算，属于诊断信息；"
-    "短链只会给出不 informative 的区间，而不会给出“错误但好看”的区间。",
+    "短链只会给出信息量很低的区间，而不会给出“错误但好看”的区间。",
     "BEAST 运行完成仅是执行证据，并不意味模型可识别、定年校准有依据，或链已充分采样后验分布。",
     "文件清单记录的是生成报告那一刻磁盘上的内容及其哈希；此后的运行、--resume 或手工修改都会使其失效。",
     "嵌入的配置文本原文引用自工作目录；BeastXPy 不会重建没有被保存在那里的配置。",
@@ -858,7 +855,7 @@ def collect_automatic_priors(workdir: Path) -> List[Dict[str, Any]]:
 
 
 def collect_gates(workdir: Path, chains: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Derive the Config check-3 status table from artefacts, never from assumption.
+    """Derive the validation-check status table from artefacts, never from assumption.
 
     ``status`` is ``passed`` / ``failed`` / ``not_run``; ``inferred`` is true
     when no gate run recorded the result and it is implied by an artefact the
@@ -1183,9 +1180,7 @@ def summarise_assessment(
         "strict": document.get("strict"),
         "workdir": _json_safe(document.get("workdir")),
         "chains_total": _json_safe(document.get("n_chains")),
-        "seeds": [
-            item.get("seed") for item in chains if isinstance(item.get("seed"), int)
-        ],
+        "seeds": [item.get("seed") for item in chains if isinstance(item.get("seed"), int)],
         "thresholds": _json_safe(document.get("thresholds")),
         "chains": chains,
         "multichain": _json_safe(document.get("multichain")),
@@ -1299,9 +1294,7 @@ def _assessment_scope_problem(
     file_seeds = sorted(
         int(item) for item in assessment.get("seeds") or [] if isinstance(item, int)
     )
-    dir_seeds = sorted(
-        int(item["seed"]) for item in chains if isinstance(item.get("seed"), int)
-    )
+    dir_seeds = sorted(int(item["seed"]) for item in chains if isinstance(item.get("seed"), int))
     if not dir_seeds:
         count = len(file_seeds)
         if lang == LANG_ZH:
@@ -1313,8 +1306,7 @@ def _assessment_scope_problem(
         if lang == LANG_ZH:
             return f"评估文件中的种子（{left}）与当前目录发现的种子（{right}）不一致"
         return (
-            f"seeds in the assessment file ({left}) differ from the seeds "
-            f"found here ({right})"
+            f"seeds in the assessment file ({left}) differ from the seeds " f"found here ({right})"
         )
     recorded = assessment.get("chains_total")
     if isinstance(recorded, int) and recorded != len(dir_seeds):
@@ -1637,6 +1629,11 @@ def _chain_status_label(status: Any, labels: Dict[str, str]) -> str:
     return mapping.get(str(status), labels["unknown"])
 
 
+def _check_name(labels: Dict[str, str], gate: Any) -> str:
+    """Localised, jargon-free name of a validation check (1..4 in BEAST order)."""
+    return labels.get(f"check_name_{gate}", labels["col_gate"])
+
+
 def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
     conclusion = data["conclusion"]
     kind = {
@@ -1655,7 +1652,7 @@ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
     assessment = data["assessment"]
     gate_rows = [
         (
-            _esc(labels["check_names"].get(str(gate["gate"]), f"Check {gate['gate']}")),
+            _esc(_check_name(labels, gate["gate"])),
             _status_badge(gate["status"], labels),
         )
         for gate in data["gates"]
@@ -1668,11 +1665,7 @@ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
             ],
             [
                 (
-                    _esc(
-                        labels["check_names"].get(
-                            str(gate["gate"]), f"Check {gate['gate']}"
-                        )
-                    ),
+                    _esc(_check_name(labels, gate["gate"])),
                     _status_badge(gate["status"], labels),
                 )
                 for gate in data["gates"]

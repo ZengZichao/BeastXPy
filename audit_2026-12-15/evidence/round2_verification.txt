@@ -1,0 +1,23 @@
+# 第二轮补充验证（2026-12-15）
+
+## 1. BEAST 线程旗标（官方 jar -help，逐版本核对）
+- BEAST 1.10.4: -beagle_thread_count 
+- BEAST 10.5.0: -beagle_threads 
+
+## 2. BEAGLE 源码 tarball SHA-256（与 deploy 中固定值对比）
+dd872b484a3a9f0bce369465e60ccf4e4c0cd7bd5ce41499415366019f236275  v3.1.2
+9d258cd9bedd86d7c28b91587acd1132f4e01d4f095c657ad4dc93bd83d4f120  v4.0.1
+
+## 3. 属性校验对仓库内 38 份合法 XML 的误报检查（两版本）
+checked 38 files x 2 versions; files with attribute false positives: 0
+
+## 4. 枚举大小写：真实 BEAST 1.10.4 是否接受 units="Substitutions" / units="weeks"
+/tmp/enumtest/bad_case.xml -> executed-fail | instantiate: The '<constantSize>' element, with id, 'startingTree.constantSize', is incorrectly constructed. The followi
+/tmp/enumtest/bad_value.xml -> executed-fail | instantiate: The '<constantSize>' element, with id, 'startingTree.constantSize', is incorrectly constructed. The followi
+
+## 5. run 无 native BEAGLE：退出码与是否落盘
+(见 evidence/p1_4_after_fix.txt; 本轮复测)
+exit=2
+run refused: no native BEAGLE library found for BEAST 1.10.4; BEAST cannot evaluate <treeLikelihood> without it, so the run was not started and no seed directory was created
+  next step: install BEAGLE 3.1.x, then export BEASTX_BEAGLE_1_10_4_LIB=/path/to/the/directory that contains libhmsbeagle-jni.so (Linux), libhmsbeagle-jni.jnilib (macOS) or hmsbeagle64.dll (Windows); run `beastxpy check-environment` to confirm. If the JVM finds the library another way, re-run with --allow-no-beagle.
+ls: cannot access 'runs': 没有那个文件或目录

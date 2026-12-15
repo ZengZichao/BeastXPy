@@ -686,10 +686,9 @@ class ModelRegistry:
     def distribution_attrs(dist_type: str, params: Dict[str, Any], offset: float) -> Dict[str, Any]:
         """Map distribution type + canonical parameters onto BEAST attributes.
 
-                ``offset`` is written only for the distributions whose BEAST prior
-                parser accepts it, and always for Poisson (whose ``offset`` attribute
-                is mandatory).  Unsupported combinations are rejected by Config check
-        .
+        ``offset`` is written only for the distributions whose BEAST prior
+        parser accepts it, and always for Poisson (whose ``offset`` attribute
+        is mandatory).  Unsupported combinations are rejected by Config check.
         """
         attrs: Dict[str, Any] = {}
         if dist_type == "normal":

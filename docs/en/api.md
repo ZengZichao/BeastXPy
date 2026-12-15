@@ -17,11 +17,11 @@ print(result.documents[0].gate3.status)
 
 | Method | Purpose |
 |---|---|
-| `parse_config(path)` | config check |
+| `parse_config(path)` | Config check |
 | `generate_xml(path, ...)` | generate, return the primary document |
 | `generate_xml_result(path, ...)` | generate, return every document and check result |
 | `validate_xml(path, beast=True)` | XML structure check, optionally Java validation |
-| `diagnose(...)` | model-check detail |
+| `diagnose(...)` | Model check detail |
 | `run_analysis(...)` | the seed matrix |
 | `analyze_trace(...)` | trace statistics |
 | `annotate_tree(...)`, `combine_logs(...)` | tree and log post-processing |

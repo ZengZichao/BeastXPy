@@ -13,12 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from beastxpy.assessment import (
-    AssessmentError,
-    assess_workdir,
-    discover_chains,
-    iter_chain_directories,
-)
+from beastxpy.assessment import assess_workdir, discover_chains, iter_chain_directories
 from beastxpy.utils import parse_burnin_spec
 from beastxpy.validator import XMLValidator
 from beastxpy.xml_writer import atomic_write_text
@@ -46,9 +41,7 @@ def test_seed_directories_and_containers_are_both_understood(tmp_path):
     for name in ("1", "seed_2", "chain_3"):
         directory = tmp_path / "raw" / name
         directory.mkdir(parents=True)
-        (directory / "trace.log").write_text(
-            "state\tposterior\n0\t1.0\n1\t1.0\n", encoding="utf-8"
-        )
+        (directory / "trace.log").write_text("state\tposterior\n0\t1.0\n1\t1.0\n", encoding="utf-8")
     assert sorted(path.name for path in iter_chain_directories(tmp_path)) == [
         "1",
         "chain_3",
@@ -337,9 +330,7 @@ def test_beagle_thread_count_is_forwarded(monkeypatch, tmp_path, version, flag):
     runner.run()
     assert flag in calls[0]
     assert calls[0][calls[0].index(flag) + 1] == "3"
-    meta = json.loads(
-        (tmp_path / "runs" / "1" / "run_meta.json").read_text(encoding="utf-8")
-    )
+    meta = json.loads((tmp_path / "runs" / "1" / "run_meta.json").read_text(encoding="utf-8"))
     assert meta["beagle_threads"] == 3
 
 
@@ -424,9 +415,7 @@ def test_every_subcommand_builds_its_help(capsys):
     from beastxpy.main import _parser
 
     parser = _parser()
-    subparsers = next(
-        action for action in parser._actions if action.dest == "command"
-    ).choices
+    subparsers = next(action for action in parser._actions if action.dest == "command").choices
     assert len(subparsers) == 21
     for name in subparsers:
         with pytest.raises(SystemExit) as excinfo:
@@ -457,7 +446,9 @@ def test_cli_dispatch_covers_validate_generate_report_assess(tmp_path, capsys):
     assert _run_main(["validate", "--xml", str(good)]) == 0
 
     bad = tmp_path / "bad.xml"
-    bad.write_text(_base_xml().replace("<treeLikelihood", '<treeLikelihood foo="x"', 1), encoding="utf-8")
+    bad.write_text(
+        _base_xml().replace("<treeLikelihood", '<treeLikelihood foo="x"', 1), encoding="utf-8"
+    )
     assert _run_main(["validate", "--xml", str(bad)]) == 1
 
     out = tmp_path / "gen.xml"
@@ -496,7 +487,87 @@ def test_cli_dispatch_covers_validate_generate_report_assess(tmp_path, capsys):
     assert docs.is_file()
     assert _run_main(["assess", str(REFERENCE_RESULTS)]) in (0, 1, 3)
     assert _run_main(["capabilities"]) == 0
-    assert _run_main(["pipeline", "--config", str(EXAMPLES / "config_subst_jc69.yaml"), "--outdir", str(tmp_path / "pipe")]) == 0
+    assert (
+        _run_main(
+            [
+                "pipeline",
+                "--config",
+                str(EXAMPLES / "config_subst_jc69.yaml"),
+                "--outdir",
+                str(tmp_path / "pipe"),
+            ]
+        )
+        == 0
+    )
     assert (tmp_path / "pipe" / "Snakefile").is_file()
     assert runs.exists() is False
     capsys.readouterr()
+
+
+# ---------------------------------------------------------------------------
+# Second review of the same patch (2026-12-15, round 2): problems found while
+# re-reading every hunk after the fixes had landed.
+# ---------------------------------------------------------------------------
+
+
+def test_beagle_threads_must_be_positive():
+    # A count BEAST would reject is refused by the CLI (exit 2), not silently
+    # clamped to 1.
+    from beastxpy.main import _parser
+
+    with pytest.raises(SystemExit) as excinfo:
+        _parser().parse_args(["run", "--config", "c.yaml", "--beagle-threads", "0"])
+    assert excinfo.value.code == 2
+
+
+def test_burnin_help_does_not_advertise_auto_where_it_cannot_work(capsys):
+    # tree-annotate and logcombine reject --burnin auto, so their help must not
+    # offer it (the shared BURNIN_HELP text did).
+    from beastxpy.main import _parser
+
+    parser = _parser()
+    for command in ("tree-annotate", "logcombine"):
+        with pytest.raises(SystemExit):
+            parser.parse_args([command, "--help"])
+    text = capsys.readouterr().out
+    assert "not available" in text
+    assert "--burnin" in text
+
+
+def test_pipeline_accepts_the_out_alias(tmp_path):
+    # `--out` used to work only as an argparse prefix abbreviation of
+    # --output-dir; allow_abbrev=False made that an error, so the alias is
+    # explicit now.
+    target = tmp_path / "pipe.smk"
+    assert (
+        _run_main(
+            [
+                "pipeline",
+                "--config",
+                str(EXAMPLES / "config_subst_jc69.yaml"),
+                "--out",
+                str(target),
+            ]
+        )
+        == 0
+    )
+    assert target.is_file()
+
+
+def test_report_labels_are_flat_strings():
+    # The check names live in the same Dict[str, str] as every other label so
+    # mypy can check them; a nested dict broke that.
+    from beastxpy.report import LABELS_EN, LABELS_ZH
+
+    for labels in (LABELS_EN, LABELS_ZH):
+        assert all(isinstance(value, str) for value in labels.values())
+        assert all(labels.get(f"check_name_{index}") for index in range(4))
+
+
+def test_blocked_construct_wording_is_plain_language():
+    # The finding is user-visible: no internal "Gate" jargon in the text.
+    from beastxpy.fragments import _blocked_construct
+
+    assert _blocked_construct("yangCodonModel", {}) == "codon GY94"
+    assert "Gate" not in str(_blocked_construct("argTreeModel", {}))
+    assert _blocked_construct("plainParameter", {}) is None

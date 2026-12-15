@@ -433,6 +433,7 @@ def to_envelope(
         manifest_path=C.display_path(manifest_path()),
         beast_version=version,
         beast_versions=list(doc["beast_versions"]),
+        scope=doc.get("scope") or {},
         native_beagle=doc.get("native_beagle") or {},
         features=[
             {

@@ -65,10 +65,12 @@ def register(sub: Any) -> None:
         help="diagnose MCMC output in a BeastXPy run workdir (diagnostics only)",
     )
     p.description = (
-        "Assess the chains in a BeastXPy run workdir (<workdir>/<seed>/): "
-        "ESS/ACT/HPD per parameter, multi-seed PSRF, operator acceptance-rate "
-        "anomalies, tree-height/clock-rate/ucld.* trajectories and "
-        "multi-chain ASDSF, with a pass/warn/fail verdict and reasons."
+        "Assess the chains in a run workdir: ESS/ACT/HPD per parameter, "
+        "multi-seed PSRF, operator acceptance-rate anomalies, "
+        "tree-height/clock-rate/ucld.* trajectories and multi-chain ASDSF, "
+        "with a pass/warn/fail verdict and reasons. Chains are the "
+        "sub-directories 1/, seed_1/ or chain_1/, either directly under "
+        "WORKDIR or one level down under raw/, chains/, runs/ or results/."
     )
     p.epilog = _EPILOG
     p.formatter_class = argparse.RawDescriptionHelpFormatter
@@ -76,7 +78,7 @@ def register(sub: Any) -> None:
         "workdir",
         nargs="?",
         default=None,
-        help="directory containing <seed>/ run subdirectories (omit with --trace)",
+        help="directory containing the chain sub-directories (omit with --trace)",
     )
     p.add_argument(
         "--workdir",

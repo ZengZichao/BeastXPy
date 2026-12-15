@@ -455,7 +455,13 @@ class BeastRunner:
         self.parallel = int(parallel)
         self.allow_custom_fragments = bool(allow_custom_fragments)
         self.allow_no_beagle = bool(allow_no_beagle)
-        self.beagle_threads = None if beagle_threads is None else max(1, int(beagle_threads))
+        if beagle_threads is None:
+            self.beagle_threads: Optional[int] = None
+        else:
+            count = int(beagle_threads)
+            if count < 1:
+                raise ValueError(f"--beagle-threads must be >= 1, got {beagle_threads}")
+            self.beagle_threads = count
         self.config: Optional[BEASTConfig] = None
         self.beast_version = "1.10.4"
         self.analysis_name = "analysis"
@@ -520,6 +526,15 @@ class BeastRunner:
                         "to confirm. If the JVM finds the library another way, "
                         "re-run with --allow-no-beagle."
                     ),
+                )
+            if details is None and not _system_beagle_present():
+                _LOGGER.warning(
+                    "no native hmsbeagle library discovered for BEAST %s and "
+                    "--allow-no-beagle is set: BEAST will abort at the first "
+                    "likelihood evaluation unless its JVM finds the library by "
+                    "itself (set BEASTX_BEAGLE_%s_LIB and re-run to silence this).",
+                    self.beast_version,
+                    self.beast_version.replace(".", "_"),
                 )
             self.beagle_details = details
         self.workdir.mkdir(parents=True, exist_ok=True)

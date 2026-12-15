@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BeastXPy 全面审计报告（2026-12-15，含修复阶段）</title>
+<title>BeastXPy 全面审计报告（2026-12-15，含两轮修复）</title>
 <style>
 body { font-family: -apple-system, "Segoe UI", "Noto Sans CJK SC", sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1.2rem; line-height: 1.65; color: #1f2328; }
 h1 { border-bottom: 2px solid #d0d7de; padding-bottom: .4rem; }
@@ -1304,6 +1304,263 @@ beastxpy validate --xml doc.xml --beast              # 官方 jar 拒绝
 <li>内部代码标识符（<code>GateError</code>、<code>GATE3_EXECUTED_PASS</code>、<code>_gate3_document</code>、测试名）保留不变，避免破坏 API 与契约。</li>
 </ul>
 <hr />
-<p><strong>修复阶段结束状态</strong>：工作副本位于分支 <code>trae/agent-954be8823a729a63</code>，所有改动均未提交；<code>git status</code> 中的修改即为本报告 §10.2 所述内容。</p>
+<h2 id="11-hunk-2026-12-15">11. 第二轮复查：逐 hunk 复审、补验与新修复（2026-12-15）</h2>
+<blockquote>
+<p>本节是对 §10 修复补丁的独立第二轮复查：逐 hunk 审阅 88 个文件的改动、补跑全量测试与静态检查（flake8 / black --check / mypy）、针对第一轮遗留风险点写探针并实际执行。
+结论：<strong>没有发现功能性回归</strong>（所有既有行为契约与 1152 个用例通过），但修复本身引入了 <strong>16 项新问题</strong>，其中 4 项会让 CI 直接失败、3 项属于"用户可见文案不一致"、1 项是并发安全缺陷。以下逐项说明证据与修复。</p>
+</blockquote>
+<h3 id="111">11.1 新发现的问题、证据与修复</h3>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>级别</th>
+<th>问题（含复现）</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>高（CI 失败）</td>
+<td><code>black --check --line-length 100 beastxpy tests tools</code> 对本次改动的 6 个源文件与新测试文件报 <code>would reformat</code>；基线 <code>016fe08</code> 的同名文件全部通过，属本次引入的格式污染</td>
+<td>用 <code>black 25.12</code>（与 <code>pyproject.toml</code> 声明的 <code>black&gt;=24.10,&lt;26</code> 一致）重排；现 122 个文件全部 clean</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>高（CI 失败）</td>
+<td><code>flake8</code>：<code>tools/patch_xml_attributes.py</code> 的 <code>Tuple</code>、<code>tests/test_audit_regressions.py</code> 的 <code>AssessmentError</code> 为 F401 未使用导入</td>
+<td>删除未用导入；<code>flake8 beastxpy tools</code> 退出码 0</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>高（CI 失败）</td>
+<td><code>mypy beastxpy</code> 报 4 处 <code>dict-item</code> + 2 处 <code>"str" has no attribute "get"</code>：去黑话时把 <code>check_names</code> 嵌套字典放进了 <code>LABELS_EN: Dict[str, str]</code></td>
+<td>改为扁平键 <code>check_name_0..3</code> + <code>_check_name()</code> 辅助函数；装好 <code>types-PyYAML</code>（CI 已含）后 <strong>52 个文件 0 错误</strong></td>
+</tr>
+<tr>
+<td>N4</td>
+<td>中（误导）</td>
+<td>去黑话的批量替换留下 5 处残句：<code>Config check-3</code>、<code>XML structure check-3</code>、<code>Config check-2</code>、<code>Config check -&gt; 1 -&gt; 2 -&gt; (optional) 3</code>、<code>cli_report</code> 的 <code>Config check-3 status</code></td>
+<td>逐句改写为完整检查名（<code>api.py</code>、<code>main.py</code>×2、<code>report.py</code>、<code>cli_report.py</code>）</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>中（中英混排）</td>
+<td>中文 HTML 报告标签残留英文：<code>没有记录 Java validation（官方 BEAST 验证）结果</code>、<code>不是已记录的 Java validation 验证结果</code></td>
+<td>统一为 <code>Java 校验</code></td>
+</tr>
+<tr>
+<td>N6</td>
+<td>中（用户可见黑话）</td>
+<td><code>fragments.py</code> 拒绝 custom fragment 的消息仍是 <code>re-introduces a Gate-0-blocked construct, which Config check hard-rejects</code></td>
+<td>改为 <code>is not allowed: codon GY94 is blocked by Config check, so a custom fragment must not add it back</code>；<code>_blocked_construct()</code> 返回类型简化为 <code>Optional[str]</code></td>
+</tr>
+<tr>
+<td>N7</td>
+<td>低（文案）</td>
+<td>报告"局限性"英文条目仍写 <code>not recorded by a gate run</code>；中文写 <code>不 informative 的区间</code></td>
+<td>改为 <code>not recorded by an actual check run</code> / <code>信息量很低的区间</code></td>
+</tr>
+<tr>
+<td>N8</td>
+<td>中（并发安全）</td>
+<td><code>xml_writer._umask_aware_mode()</code> 用 <code>os.umask(0)</code> 读掩码再恢复，无锁；<code>run --parallel</code> 是多线程，两个线程可同时读到 0，其中一个把进程 umask 永久恢复成 0，之后所有文件 0666、目录 0777</td>
+<td>加 <code>threading.Lock</code> 串行化"读-恢复"这一对操作（写文件本身用显式 <code>chmod</code>，不依赖 umask）</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>中（帮助与行为矛盾）</td>
+<td><code>tree-annotate</code> / <code>logcombine</code> 的 <code>--burnin</code> 帮助沿用共享文案，声称支持 <code>'auto'</code>，但两者运行时会拒绝（metavar 也只写 <code>TREES / FRACTION</code>）</td>
+<td>新增 <code>BURNIN_HELP_NO_AUTO</code>，帮助明确写 <code>'auto' is not available in this command</code></td>
+</tr>
+<tr>
+<td>N10</td>
+<td>中（回归）</td>
+<td><code>allow_abbrev=False</code> 使 <code>pipeline --out X</code> 从"可用"变成"unrecognized arguments"（此前靠前缀缩写匹配 <code>--output-dir</code>）</td>
+<td><code>pipeline</code> 显式加 <code>--out</code> 别名；中英 <code>docs/*/cli.md</code> 同步</td>
+</tr>
+<tr>
+<td>N11</td>
+<td>低（死代码）</td>
+<td>新增的 <code>utils.resolve_burnin_count()</code> / <code>describe_burnin()</code> 无任何调用，且其 clamp 语义与 <code>tracestats</code>/<code>treetools</code> 各自实现不一致，属潜在漂移</td>
+<td>删除这两个函数，只保留 <code>parse_burnin_spec()</code> 与 <code>BURNIN_AUTO</code></td>
+</tr>
+<tr>
+<td>N12</td>
+<td>低（静默改值）</td>
+<td><code>--beagle-threads 0</code> / 负数被 <code>max(1, …)</code> 静默改成 1，用户看不出来</td>
+<td>新增 <code>_positive_int</code> argparse 转换器（退出码 2 的用法错误）；<code>runner</code> 内保留 API 级校验</td>
+</tr>
+<tr>
+<td>N13</td>
+<td>低（JSON 与文本不一致）</td>
+<td><code>capabilities --json</code> 不含 <code>scope</code>，而文本输出会打印 <code>Scope:</code></td>
+<td>envelope 增加 <code>scope</code> 字段，<code>docs/*/cli.md</code> 同步</td>
+</tr>
+<tr>
+<td>N14</td>
+<td>低（重复文案）</td>
+<td><code>GateError("1")</code> 的消息与 CLI 前缀重复：<code>XML structure check: FAILED -- XML structure check failed</code></td>
+<td>改为 <code>the document has validation errors; see the findings above</code>；Gate 2/3 的 <code>gate N failed:</code> 前缀一并去掉（CLI 已打印检查名）</td>
+</tr>
+<tr>
+<td>N15</td>
+<td>低（规范）</td>
+<td><code>_contracts.__all__</code> 未收录新增的 <code>CHECK_LABELS</code> / <code>check_label</code>；<code>registry.distribution_attrs</code> 文档串有悬空句号与错误缩进</td>
+<td>补齐 <code>__all__</code>，重排文档串</td>
+</tr>
+<tr>
+<td>N16</td>
+<td>低（易用性回退）</td>
+<td><code>--allow-no-beagle</code> 把原来"未找到 BEAGLE"的警告一并删掉了，用户只能在 <code>run.log</code> 里看到失败</td>
+<td>该情形下恢复一条 warning（说明会失败在首次似然评估）</td>
+</tr>
+</tbody>
+</table>
+<p>新增回归用例（<code>tests/test_audit_regressions.py</code>，32 → <strong>37</strong> 个）：<code>--beagle-threads 0</code> 用法错误、<code>tree-annotate</code>/<code>logcombine</code> 帮助不再宣传 <code>auto</code>、<code>pipeline --out</code> 别名、<code>report</code> 标签必须全是扁平字符串、<code>_blocked_construct()</code> 文案不含 <code>Gate</code>。</p>
+<h3 id="112">11.2 复核后确认无问题的点（含第一轮未验证项）</h3>
+<table>
+<thead>
+<tr>
+<th>复核项</th>
+<th>方法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BEAST 线程旗标拼写</td>
+<td>直接运行两个官方 jar 的 <code>-help</code></td>
+<td>1.10.4 只有 <code>-beagle_thread_count</code>，10.5.0 只有 <code>-beagle_threads</code>，与 <code>runner.py</code> 的版本分支一致</td>
+</tr>
+<tr>
+<td><code>deploy</code> 固定的 BEAGLE SHA-256</td>
+<td>重新下载官方 tarball 现算</td>
+<td>3.1.2 = <code>dd872b48…</code>、4.0.1 = <code>9d258cd9…</code>，与 Dockerfile / Apptainer 中的固定值逐一相符</td>
+</tr>
+<tr>
+<td>属性表误报</td>
+<td>仓库内 38 份合法 XML × 2 个版本跑 <code>validate_xml_file</code></td>
+<td><code>ATTRIBUTE_*</code> / <code>UNKNOWN_ATTRIBUTE</code> <strong>0 处</strong></td>
+</tr>
+<tr>
+<td>枚举大小写是否误杀</td>
+<td>用真实 BEAST 1.10.4 校验 <code>units="Substitutions"</code> 与 <code>units="weeks"</code></td>
+<td>BEAST 同样 <code>executed-fail</code>（<code>ATTRIBUTE String units</code>），说明 <code>ATTRIBUTE_ENUM</code> 与 BEAST 判定一致</td>
+</tr>
+<tr>
+<td>文档中的"真实 CLI 输出"</td>
+<td>按 <code>docs/en/quickstart.md</code> 的 demo 配置实跑 <code>generate --beast-validate</code></td>
+<td>与 <code>docs/en/validation.md</code> Step 1 记录的输出<strong>逐行一致</strong>（含 <code>Config check</code> / <code>Model check</code> / <code>Java validation</code> 新措辞）</td>
+</tr>
+<tr>
+<td>链发现布局容错</td>
+<td><code>1/</code>+<code>2/</code>、<code>raw/seed_2</code>+<code>raw/seed_10</code>、<code>results/deep/seed_1</code>（过深）、混合布局、<code>0/</code>+<code>007/</code>、传入文件路径</td>
+<td>分别得到 <code>[1,2]</code>、按 seed 数值排序 <code>[2,10]</code>、<code>[]</code>、<code>[1]</code>、<code>[0,007]</code>、<code>[]</code>，与文档描述一致</td>
+</tr>
+<tr>
+<td><code>--burnin</code> 边界</td>
+<td><code>0</code>/<code>0.0</code>/<code>1</code>/<code>1.0</code>/<code>-5</code>/<code>abc</code>/<code>1e-1</code>/<code>1e6</code>（<code>parse_burnin_spec</code> + 四个 CLI）</td>
+<td>整数=条数、小数=比例、<code>1.0</code>/<code>-5</code>/<code>abc</code> 明确报错（退出码 2）、<code>1e6</code> 按链 clamp 后给出 warn 而非崩溃</td>
+</tr>
+<tr>
+<td><code>--out</code> / <code>--outdir</code> / <code>--workdir</code> 别名</td>
+<td><code>generate/methods/fingerprint/report/pipeline</code> 实跑</td>
+<td>全部成功；<code>report</code> 无 workdir 时退出 2 并提示两种写法</td>
+</tr>
+<tr>
+<td>评估作用域</td>
+<td>复制参考用例并删掉 <code>seed_3</code>/<code>seed_4</code> 后 <code>report</code></td>
+<td>输出 <code>assessment: found but not used (it does not describe this workdir)</code>，HTML 内写明种子差异，不再引用 pass 结论</td>
+</tr>
+<tr>
+<td>无 BEAGLE 的 <code>run</code></td>
+<td>实测 <code>run --seeds 1</code></td>
+<td>退出 2、打印 <code>next step:</code>、<code>runs/</code> 未被创建；<code>--allow-no-beagle</code> 时正常启动并在首次似然评估失败（退出 1）</td>
+</tr>
+<tr>
+<td>打包完整性</td>
+<td>构建 wheel / 检查 sdist 规则</td>
+<td>wheel 含 <code>data/xml_attributes.json</code>（281 KB，加载 4 ms）与两个 jar；<code>MANIFEST.in</code> 的 <code>recursive-include tools *.py *.java</code> 覆盖新增工具</td>
+</tr>
+<tr>
+<td>补丁卫生</td>
+<td><code>git diff</code> 全文扫描</td>
+<td>无 <code>TODO</code>/<code>FIXME</code>/<code>breakpoint</code>/<code>sleep</code>/调试 <code>print</code>；删除行均为重写而非误删；未新增未跟踪的临时文件（<code>__pycache__</code>、<code>.coverage</code> 按 <code>.gitignore</code> 排除）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="113">11.3 第二轮实测结果</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>第一轮（§10.3）</th>
+<th>第二轮（修复 N1–N16 后）</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全量 <code>pytest -q</code>（含 58 个 <code>java</code> 用例）</td>
+<td>1147 passed, 2 skipped</td>
+<td><strong>1152 passed, 2 skipped</strong></td>
+<td><code>evidence/pytest_full_with_jdk_after_round2.txt</code></td>
+</tr>
+<tr>
+<td>无 JDK 子集 <code>-m "not java"</code></td>
+<td>1087 passed, 3 skipped, 58 deselected</td>
+<td><strong>1093 passed, 3 skipped, 58 deselected</strong></td>
+<td><code>evidence/pytest_no_jdk_after_round2.txt</code></td>
+</tr>
+<tr>
+<td>无 JDK 时 <code>-m java</code></td>
+<td>失败而非跳过</td>
+<td>仍<strong>失败而非跳过</strong>（策略未变）</td>
+<td><code>evidence/java_only_fails_without_jdk_after_round2.txt</code></td>
+</tr>
+<tr>
+<td>覆盖率</td>
+<td>79.01%</td>
+<td><strong>79.08%</strong>（门槛 70%）</td>
+<td><code>evidence/pytest_full_with_jdk_after_round2.txt</code></td>
+</tr>
+<tr>
+<td><code>black --check</code>（122 文件）</td>
+<td>7 个文件需重排（未发现）</td>
+<td><strong>全部通过</strong></td>
+<td><code>evidence/static_checks_after_round2.txt</code></td>
+</tr>
+<tr>
+<td><code>flake8 beastxpy tools</code></td>
+<td>1 处 F401（未发现）</td>
+<td><strong>0 问题</strong></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>mypy beastxpy</code></td>
+<td>6 处错误（未发现）</td>
+<td><strong>0 错误</strong>（52 文件）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>补充验证（旗标 / SHA-256 / 属性误报 / 枚举 / run 拒绝）</td>
+<td>未验证</td>
+<td>全部通过</td>
+<td><code>evidence/round2_verification.txt</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="114">11.4 仍然存在的限制（如实说明）</h3>
+<ol>
+<li><strong>native BEAGLE 与真实 MCMC 仍未验证</strong>：本环境没有 C/C++ 工具链，<code>beagle</code> 模式的 Java 校验、<code>run</code>/<code>compare</code> 的数值结果无法复核；<code>--beagle-threads</code> 只验证到"旗标正确传给 BEAST"，未验证多线程 BEAGLE 实例的真实行为。</li>
+<li><strong>容器构建仍未验证</strong>：无 docker / apptainer，<code>deploy/</code> 的双 BEAGLE 构建脚本只做了静态审阅与 SHA-256 核对；BEAGLE 3.1.2 用现代 CMake / GCC 构建是否一次通过，需要在有工具链的机器上实测。</li>
+<li><strong>已知风险（未改）</strong>：镜像把 <code>/opt/beagle/3.1.2/lib</code> 与 <code>/opt/beagle/4.0.1/lib</code> 同时写入 <code>ld.so.conf.d</code>，两者 <code>libhmsbeagle.so</code> 的 soname 相同；BeastXPy 自己运行时会按 <code>BEASTX_BEAGLE_*_LIB</code> 设置 <code>LD_LIBRARY_PATH</code> 与 <code>-Djava.library.path</code>，因此不受影响，但用户手工 <code>java -cp beast.jar …</code> 时可能加载到另一 ABI。本环境无法验证，故只记录不修改。</li>
+<li><strong>静态检查版本</strong>：<code>black 25.12</code> / <code>flake8 7.3.0</code> / <code>mypy 1.20.2</code> 是本次临时装入审计 venv 的版本（未写入仓库依赖），与 CI 声明的范围一致；Python 3.13 与 CI 的 3.12 仍有差异。</li>
+<li><strong>Windows / macOS、Snakemake / Nextflow 实跑、PyPI 发布产物</strong>：与第一轮相同，仍未验证。</li>
+</ol>
+<hr />
+<p><strong>结束状态</strong>：工作副本位于分支 <code>trae/agent-954be8823a729a63</code>，审计基线 <code>abdb9d6</code>；第一轮修复的内容已由运行环境自动保存为本地提交 <code>979db3b</code>（未推送），第二轮复查的改动仍在工作区、<strong>全部未 commit / push，未开 PR，未改动 GitHub 仓库</strong>。补丁文件 <code>audit_2026-12-15/BeastXPy_fixes_2026-12-15.patch</code> 覆盖 <code>abdb9d6 → 当前工作区</code> 的全部改动（含两轮）。</p>
 </body>
 </html>

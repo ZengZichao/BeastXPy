@@ -30,7 +30,7 @@ def register(sub: Any) -> None:
     )
     p.description = (
         "Summarise a run directory as one offline HTML file: conclusion, "
-        "provenance and fingerprints, Config check-3 status, diagnostics, run "
+        "provenance and fingerprints, validation-check status, diagnostics, run "
         "metadata, trace and assessment summary, the file manifest and the "
         "limitations. Images are inlined as data: URIs and all user text is "
         "HTML-escaped. If assess was not run the report says 'not assessed' "
@@ -101,9 +101,7 @@ def _summary(data: dict, html_path: Path) -> List[str]:
     if assessment.get("available"):
         lines.append(f"assessment: present (verdict {assessment.get('verdict')})")
     elif assessment.get("status") == "out_of_scope":
-        lines.append(
-            "assessment: found but not used (it does not describe this workdir)"
-        )
+        lines.append("assessment: found but not used (it does not describe this workdir)")
     else:
         lines.append("assessment: not assessed (no assessment document found)")
     return [line.encode("ascii", "backslashreplace").decode("ascii") for line in lines]

@@ -864,17 +864,16 @@ def _walk_fragment(
 
     blocked = _blocked_construct(tag, element.attrib)
     if blocked is not None:
-        construct, detail = blocked
         findings.append(
             C.finding(
                 "fragment-blocked-construct",
                 C.SEVERITY_ERROR,
-                f"{where}: <{tag}> re-introduces {construct}, which Config check hard-rejects "
-                f"({detail})",
+                f"{where}: <{tag}> is not allowed: {blocked} is blocked by Config check, so a "
+                "custom fragment must not add it back",
                 category="gate0-bypass",
                 location=location,
                 fix=(
-                    f"Remove <{tag}>. {construct} is blocked because the official BEAST "
+                    f"Remove <{tag}>. {blocked} is blocked because the official BEAST "
                     "1.10.4/10.5.0 parsers reject it; a custom fragment is not a route "
                     "around Config check and BeastXPy does not ship a shim. Run "
                     "`beastxpy capabilities` for the recorded status and reason."
@@ -992,20 +991,20 @@ def _walk_fragment(
         _walk_fragment(child, where, findings, declared, references, depth + 1, order)
 
 
-def _blocked_construct(tag: str, attrib: Dict[str, str]) -> Optional[Tuple[str, str]]:
-    """Return ``(construct, detail)`` when a fragment element is a Gate-0 block."""
+def _blocked_construct(tag: str, attrib: Dict[str, str]) -> Optional[str]:
+    """Return what Config check blocks about this element (else None)."""
     if tag in FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS:
-        return ("a Gate-0-blocked construct", FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS[tag])
+        return FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS[tag]
     lowered = tag.lower()
     if "codon" in lowered:
-        return ("a Gate-0-blocked construct", f"codon GY94 (<{tag}>)")
+        return f"codon GY94 (<{tag}>)"
     if lowered.startswith("arg"):
-        return ("a Gate-0-blocked construct", f"ARG recombination (<{tag}>)")
+        return f"ARG recombination (<{tag}>)"
     data_type = attrib.get("dataType", "")
     if "codon" in data_type.lower():
-        return ("a Gate-0-blocked construct", f'codon GY94 (dataType="{data_type}")')
+        return f'codon GY94 (dataType="{data_type}")'
     if attrib.get("partitionType", "").lower() in {"recombination", "arg"}:
-        return ("a Gate-0-blocked construct", "ARG recombination (partitionType)")
+        return "ARG recombination (partitionType)"
     return None
 
 

@@ -356,6 +356,7 @@ def print_summary(lines: Sequence[str], *, quiet: bool = False) -> None:
 
 __all__ = [
     "ALL_SCHEMAS",
+    "CHECK_LABELS",
     "ContractError",
     "EXIT_CHECK_ERROR",
     "EXIT_CHECK_PASS",
@@ -387,6 +388,7 @@ __all__ = [
     "VERDICT_WARN",
     "add_json_argument",
     "add_quiet_argument",
+    "check_label",
     "count_severities",
     "display_path",
     "emit_json",

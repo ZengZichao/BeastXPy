@@ -96,7 +96,7 @@ beastxpy capabilities
 
 **Output**
 
-An aligned table on stdout, ending with the manifest's `scope:` summary; --json writes the envelope.
+An aligned table on stdout, ending with the manifest's `scope:` summary; --json writes the envelope, which carries the same `scope` block.
 
 **Exit codes**
 
@@ -498,7 +498,7 @@ beastxpy pipeline --config CONFIG [--type {snakemake,nextflow}] [--output-dir OU
 |---|---|---|
 | `--config` | `CONFIG` | yes |
 | `--type` | `{snakemake,nextflow}` | no |
-| `--output-dir`, `--outdir` | `OUTPUT_DIR` | no |
+| `--output-dir`, `--outdir`, `--out` | `OUTPUT_DIR` | no |
 
 **Example**
 

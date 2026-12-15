@@ -96,7 +96,7 @@ beastxpy capabilities
 
 **输出**
 
-对齐表格输出到 stdout，最后一行是清单里的 `scope:` 摘要；--json 写出信封。
+对齐表格输出到 stdout，最后一行是清单里的 `scope:` 摘要；--json 写出信封，其中带有同样的 `scope` 块。
 
 **退出码**
 
@@ -498,7 +498,7 @@ beastxpy pipeline --config CONFIG [--type {snakemake,nextflow}] [--output-dir OU
 |---|---|---|
 | `--config` | `CONFIG` | 是 |
 | `--type` | `{snakemake,nextflow}` | 否 |
-| `--output-dir`、`--outdir` | `OUTPUT_DIR` | 否 |
+| `--output-dir`、`--outdir`、`--out` | `OUTPUT_DIR` | 否 |
 
 **示例**
 

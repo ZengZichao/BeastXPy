@@ -47,7 +47,7 @@ Exit codes:
 
 * 0 = success (and, when ``--beast-validate``/``--beast`` was requested, every
   requested BEAST version actually ran and passed);
-* 1 = configuration / Config check-2 / output failure;
+* 1 = configuration / XML structure / model / output failure;
 * 2 = validation unavailable or environment missing (no Java/jar, validation
   not run, ``check-environment`` failed);
 * 3 = validation failed (BEAST ran and reported an XML/model error).
@@ -119,9 +119,28 @@ def _burnin_argument(raw: str) -> Any:
         raise argparse.ArgumentTypeError(str(exc)) from None
 
 
+def _positive_int(raw: str) -> int:
+    """argparse converter for counts that BEAST would reject at 0 or below."""
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        raise argparse.ArgumentTypeError(f"expected a whole number, got {raw!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {raw!r}")
+    return value
+
+
 BURNIN_HELP = (
-    "samples (or trees) to discard, a fraction such as 0.1 for 10%% of every "
-    "chain, or 'auto' for the Geweke-based automatic burn-in"
+    "samples to discard, a fraction such as 0.1 for 10%% of every chain, or "
+    "'auto' for the Geweke-based automatic burn-in"
+)
+
+#: Same option, but for the two commands that have no Geweke probe: tree
+#: annotation and log combination only drop a fixed count or fraction, so
+#: advertising 'auto' there would send users into a guaranteed error.
+BURNIN_HELP_NO_AUTO = (
+    "samples (or trees) to discard, or a fraction such as 0.1 for 10%% of "
+    "every chain; 'auto' is not available in this command"
 )
 
 
@@ -215,7 +234,7 @@ def _print_gate_error(exc: GateError) -> None:
 
 
 def _report_generation(result: GenerationResult, *, allow_unvalidated: bool) -> int:
-    """Print XML structure check-3 statuses for a generation result and return an exit code."""
+    """Print the check statuses for a generation result and return an exit code."""
     errors = [f for f in result.gate1_findings if getattr(f, "severity", "") == "error"]
     warnings_ = [f for f in result.gate1_findings if getattr(f, "severity", "") == "warning"]
     _log(f"XML structure check: OK ({len(warnings_)} warning(s), {len(errors)} error(s))")
@@ -385,7 +404,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--java-only", action="store_true")
     p.add_argument(
         "--beagle-threads",
-        type=int,
+        type=_positive_int,
         default=None,
         metavar="N",
         help=(
@@ -455,7 +474,7 @@ def _parser() -> argparse.ArgumentParser:
         type=_burnin_argument,
         default=0,
         metavar="TREES|FRACTION",
-        help=f"{BURNIN_HELP} (default: 0 trees)",
+        help=f"{BURNIN_HELP_NO_AUTO} (default: 0 trees)",
     )
     p.add_argument("--limit", type=float, default=0.0)
     p.add_argument("--python-only", action="store_true")
@@ -482,7 +501,7 @@ def _parser() -> argparse.ArgumentParser:
         type=_burnin_argument,
         default=0,
         metavar="SAMPLES|FRACTION",
-        help=f"{BURNIN_HELP} (default: 0 samples)",
+        help=f"{BURNIN_HELP_NO_AUTO} (default: 0 samples)",
     )
     p.add_argument("--resample", type=int, default=None)
     p.add_argument("--strip", action="store_true")
@@ -506,6 +525,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--output-dir",
         "--outdir",
+        "--out",
         dest="output_dir",
         default="pipeline",
         help=(
