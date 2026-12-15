@@ -1,0 +1,42 @@
+{
+  "shipped": {
+    "verdict": "pass",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "info": 8
+    },
+    "n_chains": 4,
+    "psrf_status": "ok",
+    "psrf_posterior": 0.9998422978635304,
+    "asdsf_status": "ok",
+    "asdsf_value": 7.961992171973275e-05,
+    "samples_per_chain": [
+      2001,
+      2001,
+      2001,
+      2001
+    ]
+  },
+  "recomputed_with_explicit_trace_paths": {
+    "verdict": "pass",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "info": 8
+    },
+    "n_chains": 4,
+    "psrf_status": "ok",
+    "psrf_posterior": 0.9998422978635304,
+    "asdsf_status": "ok",
+    "asdsf_value": 7.961992171973275e-05,
+    "samples_per_chain": [
+      2001,
+      2001,
+      2001,
+      2001
+    ]
+  },
+  "identical": true,
+  "note": "recomputed on Linux/Temurin 17.0.21 from examples/empirical/results/raw/seed_*/seed_*_trace.log via: beastxpy assess --trace ... (the workdir form fails, see report P1-1)"
+}

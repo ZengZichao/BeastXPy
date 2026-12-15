@@ -1,0 +1,26 @@
+# Environment
+2026年 12月 15日 星期二 10:18:01 UTC
+
+Python 3.13.5
+
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+
+python: 3.13.5
+beastxpy: 0.1.2
+java: /tmp/jdk17/bin/java (version 17.0.21.1, source JAVA_HOME)
+jar beast-1.10.4: /workspace/BeastXPy-4nina674/beastxpy/tools/jars/beast-1.10.4.jar sha256:0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0
+jar beast-10.5.0: /workspace/BeastXPy-4nina674/beastxpy/tools/jars/beast-10.5.0.jar sha256:df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d
+beagle 1.10.4: NOT FOUND
+beagle 10.5.0: NOT FOUND
+  guidance: native BEAGLE for BEAST 1.10.4 not found: install BEAGLE 3.1.x (build it from source or use a prebuilt package), then export BEASTX_BEAGLE_1_10_4_LIB=/path/to/the/directory that contains libhmsbeagle-jni.so (Linux), libhmsbeagle-jni.jnilib (macOS) or hmsbeagle64.dll (Windows). See docs/en/native-beagle.md. Without it Gate 3 falls back to java-core (project TreeLikelihood shim; legacy Java initial posterior, no native BEAGLE likelihood) and `run`/`compare` are refused.
+  guidance: native BEAGLE for BEAST 10.5.0 not found: install BEAGLE 4.0.x (build it from source or use a prebuilt package), then export BEASTX_BEAGLE_10_5_0_LIB=/path/to/the/directory that contains libhmsbeagle-jni.so (Linux), libhmsbeagle-jni.jnilib (macOS) or hmsbeagle64.dll (Windows). See docs/en/native-beagle.md. Without it Gate 3 falls back to java-core (project TreeLikelihood shim; legacy Java initial posterior, no native BEAGLE likelihood) and `run`/`compare` are refused.
+
+# jar sha256
+df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d  beastxpy/tools/jars/beast-10.5.0.jar
+0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0  beastxpy/tools/jars/beast-1.10.4.jar
+
+# git
+abdb9d6
+trae/agent-954be8823a729a63

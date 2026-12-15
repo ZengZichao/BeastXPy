@@ -1,0 +1,27 @@
+Gate 1 (pure Python) vs Gate 3 (official jar) on deliberately mutated documents
+Base document: generated from examples/config_basic.yaml (short chain) for BEAST 1.10.4
+
+=== mutation: badnum ===
+--- beastxpy validate (Gate 1) ---
+Gate 1/2: structural and semantic XML validation
+Gate 1/2: OK
+--- beastxpy validate --beast (Gate 3) ---
+Gate 3/3: BEAST 1.10.4 validation: FAILED [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim] -- exit code 1: Using Yule prior on tree
+  finding [error] /tmp/bxp-audit/m_badnum.xml: BEAST rejected the document: The '<log>' element, with id, 'fileLog', is incorrectly constructed. The following was expected: ATTRIBUTE logEvery expected to be of type Integer
+
+=== mutation: unkattr ===
+--- beastxpy validate (Gate 1) ---
+Gate 1/2: structural and semantic XML validation
+Gate 1/2: OK
+--- beastxpy validate --beast (Gate 3) ---
+Gate 3/3: BEAST 1.10.4 validation: FAILED [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim] -- exit code 1: Using Yule prior on tree
+  finding [error] /tmp/bxp-audit/m_unkattr.xml: BEAST rejected the document: Unhandled attribute (typo?) foo in treeLikelihood:treeLikelihood
+
+=== mutation: badenum ===
+--- beastxpy validate (Gate 1) ---
+Gate 1/2: structural and semantic XML validation
+Gate 1/2: OK
+--- beastxpy validate --beast (Gate 3) ---
+Gate 3/3: BEAST 1.10.4 validation: FAILED [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim] -- exit code 1: BXP-VALIDATE|error|XML_PARSE|/tmp/bxp-audit/m_badenum.xml|BEAST rejected the document: The '<constantSize>' element, with id, 'startingTree.constantSize', is incorrectly constructed. The following was expected: ATTRIBUTE String units REQUIRED from {substitutions, mutations, generations, days, months, years
+  finding [error] /tmp/bxp-audit/m_badenum.xml: BEAST rejected the document: The '<constantSize>' element, with id, 'startingTree.constantSize', is incorrectly constructed. The following was expected: ATTRIBUTE String units REQUIRED from {substitutions, mutations, generations, days, months, years
+
