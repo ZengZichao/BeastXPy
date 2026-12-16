@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BeastXPy 全面审计报告（2026-12-15，含两轮修复与落地验证）</title>
+<title>BeastXPy 全面审计报告（2026-12-15，含两轮修复、落地验证与交付包）</title>
 <style>
 body { font-family: -apple-system, "Segoe UI", "Noto Sans CJK SC", sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1.2rem; line-height: 1.65; color: #1f2328; }
 h1 { border-bottom: 2px solid #d0d7de; padding-bottom: .4rem; }
@@ -1568,7 +1568,8 @@ beastxpy validate --xml doc.xml --beast              # 官方 jar 拒绝
 <p>目的：证明交付的补丁<strong>自身</strong>就是全部改动，而不是依赖本仓库工作区里任何未导出的文件。</p>
 </blockquote>
 <h3 id="121-n17">12.1 补丁基线修正（N17）</h3>
-<p>第一版补丁以中间自动提交 <code>016fe08</code> 为基线生成，而 <code>016fe08</code> 已经包含审计阶段产出的 26 个 <code>audit_2026-12-15/evidence/*</code> 文件。用真实基线 <code>abdb9d6</code> 重新生成后，补丁从 95 个文件增至 103 个；把本轮落地验证的证据一并纳入后，最终交付版本为 <strong>110 个文件 / 970 KB</strong>。补丁不包含自身（自引用会让文件无限增长），这一点在验收时显式排除。</p>
+<p>第一版补丁以中间自动提交 <code>016fe08</code> 为基线生成，而 <code>016fe08</code> 已经包含审计阶段产出的 26 个 <code>audit_2026-12-15/evidence/*</code> 文件。用真实基线 <code>abdb9d6</code> 重新生成后，补丁从 95 个文件增至 103 个；把本轮落地验证的证据一并纳入后曾达到 110 个文件。
+最终交付版本按“补丁只含将被推送的代码改动”收敛为 <strong>85 个文件 / 716 KB</strong>，与分支 <code>fix/beastxpy-audit-2026-12-15</code>（提交 <code>e83861a</code>）的 git 树完全一致；审计材料改由 git bundle 之外的目录单独交付。补丁不包含自身（自引用会让文件无限增长），这一点在验收时显式排除。</p>
 <h3 id="122">12.2 干净工作树复现（实测）</h3>
 <pre><code class="language-console">$ git archive abdb9d6 | tar -x -C /tmp/clean2          # 仓库外目录，不含 .git
 $ cd /tmp/clean2
@@ -1645,7 +1646,7 @@ $ find . -type f -print0 | sort -z | xargs -0 sha256sum   # 985 个文件
 <td>N17</td>
 <td>高</td>
 <td>补丁基线用错（<code>016fe08</code>），漏掉 26 个审计证据文件，无法从 <code>abdb9d6</code> 复现</td>
-<td>改用 <code>git diff abdb9d6</code>（最终 110 文件、970 KB），干净树验证通过</td>
+<td>改用 <code>git diff abdb9d6</code>（最终 85 文件、716 KB，与分支树哈希一致），干净树验证通过</td>
 </tr>
 <tr>
 <td>N18</td>
@@ -1700,5 +1701,38 @@ $ find . -type f -print0 | sort -z | xargs -0 sha256sum   # 985 个文件
 <li><strong>Windows / macOS</strong>：未验证；<code>snakemake</code> / <code>nextflow</code> 未安装，相关 2 个用例按设计跳过（Python 3.13 亦非 CI 覆盖的 3.10–3.12，本轮在 3.13.5 上通过）。</li>
 <li><strong>PyPI 发布产物</strong>：只验证了本地 <code>pip wheel</code> 内容（含 <code>xml_attributes.json</code>、两个 jar、<code>__main__.py</code>），未重新发布。</li>
 </ol>
+<h3 id="126-2026-12-16">12.6 交付物：可本地推送的包（2026-12-16）</h3>
+<p>GitHub 侧无法通过 token 写入（两次细粒度 token 均在 <code>git push</code>/<code>POST /git/refs</code>/<code>POST /pulls</code> 上返回 403），因此改为交付可本地推送的材料，均放在 <code>audit_2026-12-15/</code>，都不含审计材料本身：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>大小</th>
+<th>SHA-256</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>beastxpy-fix-e83861a.bundle</code></td>
+<td>118,042 B（115.3 KiB）</td>
+<td><code>6ac8ec5a…fae6687d</code></td>
+<td><code>git bundle</code>，含 <code>refs/heads/fix/beastxpy-audit-2026-12-15</code> → <code>e83861a</code>，依赖基线 <code>abdb9d6</code>；<code>git bundle verify</code> 通过</td>
+</tr>
+<tr>
+<td><code>BeastXPy_fixes_2026-12-15.patch</code></td>
+<td>716,338 B（699.5 KiB）</td>
+<td><code>9e62a980…8b0f0044d82</code></td>
+<td>85 文件 diff（相对 <code>abdb9d6</code>），重放后 git 树哈希与分支一致（<code>ac3a7b1</code>）</td>
+</tr>
+<tr>
+<td><code>推送到 GitHub 步骤.md</code></td>
+<td>—</td>
+<td>—</td>
+<td>clone / fetch bundle / push / 开 PR / 合并 / 直接更新 main / 回滚的完整命令与 PR 文案</td>
+</tr>
+</tbody>
+</table>
+<p>分支内容已在干净工作树上验证（§12.3）；bundle 的导入流程实测：<code>clone main</code> → <code>git fetch &lt;bundle&gt; &lt;branch&gt;:&lt;branch&gt;</code> → 得到 <code>e83861a</code>，960 个文件且不含任何 <code>audit_2026-12-15/</code> 路径。</p>
 </body>
 </html>
