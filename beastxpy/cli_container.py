@@ -37,8 +37,8 @@ def register(sub: Any) -> None:
         "uses `beastxpy` as its entrypoint. This command does not build."
     )
     p.epilog = (
-        "Exit codes: 0 = definition printed, 1 = missing --print, "
-        "2 = the definition file is not available."
+        "Exit codes: 0 = definition printed, 2 = missing --print or the "
+        "definition file is not available."
     )
     p.add_argument(
         "--print",

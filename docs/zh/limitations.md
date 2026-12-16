@@ -13,13 +13,13 @@
 
 ## 校验
 
-* Gate 3 证明官方解析器接受文档并能建立模型图，不证明分析在科学上站得住。
+* Java 校验证明官方解析器接受文档并能建立模型图，不证明分析在科学上站得住。
 * `parse` 与 `java-core` 模式使用 BeastXPy 自带的 `treeLikelihood` 解析器（见[校验](validation.md)）。`instantiate` 与 `beagle` 使用原样官方解析器集合；只有 `beagle` 要求原生 hmsbeagle 库，因此才能保证原生初始似然。
 * 校验覆盖清单中的两个 BEAST 版本，平台范围为 CI 矩阵所列平台。
 
 ## 被拒绝的分析
 
-`codon`（通过 `<convert dataType="codon">` 的 GY94）与 `recombination`（ARG）在 Gate 0 被拒绝。两处失败都在官方 BEAST 解析器内，两个版本皆然。BeastXPy 不为它们提供兼容 shim，也不会把 shim 说成官方支持。`srd06` 是受支持的密码子路径。
+`codon`（通过 `<convert dataType="codon">` 的 GY94）与 `recombination`（ARG）会被配置检查拒绝。两处失败都在官方 BEAST 解析器内，两个版本皆然。BeastXPy 不为它们提供兼容 shim，也不会把 shim 说成官方支持。`srd06` 是受支持的密码子路径。
 
 ## 数据与规模
 

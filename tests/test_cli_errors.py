@@ -128,7 +128,7 @@ class TestGenerateStdout:
         assert captured.out.startswith("<?xml")
         assert "<beast>" in captured.out
         assert "wrote <stdout>" not in captured.out
-        assert "Gate 1/3" in captured.err
+        assert "XML structure check" in captured.err
         DT.fromstring(captured.out)  # complete, well-formed document
 
     def test_both_without_output_is_a_clear_error(self, capsys, monkeypatch):
@@ -225,7 +225,7 @@ class TestGate3ThreeState:
         )
         captured = capsys.readouterr()
         assert code == 0
-        assert "validation: OK" in captured.err
+        assert "Java validation" in captured.err and "OK" in captured.err
         assert "mode=java-core" in captured.err
         assert "legacy Java initial posterior" in captured.err
         assert "WARNING: this was NOT a native-BEAGLE validation" in captured.err
@@ -379,7 +379,7 @@ class TestGate3ThreeState:
         )
         captured = capsys.readouterr()
         assert code == 0
-        assert "BEAST validation: OK" in captured.err
+        assert "Java validation" in captured.err and ": OK" in captured.err
         assert "UNVALIDATED" not in captured.err
         methods = (tmp_path / "good_1.10.4_methods.tex").read_text(encoding="utf-8")
         assert "parser instantiation" in methods
@@ -665,6 +665,9 @@ class TestRunnerCommand:
         monkeypatch.setattr(runner_mod.subprocess, "run", fake_run)
         _fake_java(monkeypatch, runner_mod)
         _fake_jar(monkeypatch, runner_mod)
+        # These tests exercise orchestration, not the environment: pretend a
+        # native BEAGLE library is visible so the run preflight passes.
+        monkeypatch.setattr(runner_mod, "_system_beagle_present", lambda: True)
         return calls
 
     def test_uses_control_seed_prefix_and_per_seed_workdir(self, tmp_path, monkeypatch):
@@ -783,6 +786,7 @@ class TestRunnerCommand:
         monkeypatch.setattr(runner_mod.subprocess, "run", timeout_run)
         _fake_java(monkeypatch, runner_mod)
         _fake_jar(monkeypatch, runner_mod)
+        monkeypatch.setattr(runner_mod, "_system_beagle_present", lambda: True)
         summary = BeastRunner(
             str(config_path), workdir=str(tmp_path / "runs"), force=True, timeout=1
         ).run()
@@ -799,7 +803,7 @@ class TestRunnerCommand:
         from beastxpy import assembly as assembly_mod
 
         monkeypatch.setattr(assembly_mod, "validate_xml_string", lambda *a, **k: [finding])
-        with pytest.raises(RunError, match="Gate 1 failed"):
+        with pytest.raises(RunError, match="XML structure check failed"):
             BeastRunner(BASIC, workdir=str(tmp_path / "runs"), force=True).run()
         assert calls == []
 
@@ -1024,5 +1028,5 @@ class TestCliSubprocess:
         )
         assert proc.returncode == 0, proc.stderr
         assert proc.stdout.startswith("<?xml")
-        assert "Gate 0" in proc.stderr
+        assert "Config check" in proc.stderr
         DT.fromstring(proc.stdout)

@@ -89,7 +89,11 @@ LABELS_EN: Dict[str, str] = {
     "nav": "Contents",
     "sec_conclusion": "Conclusion",
     "sec_provenance": "Provenance and fingerprint",
-    "sec_gates": "Validation gates (Gate 0-3)",
+    "sec_gates": "Validation checks (config / XML structure / model / Java)",
+    "check_name_0": "Config check",
+    "check_name_1": "XML structure check",
+    "check_name_2": "Model check",
+    "check_name_3": "Java validation",
     "sec_auto_priors": "Automatic priors",
     "sec_diagnostics": "Diagnostics",
     "sec_run_metadata": "Run metadata",
@@ -100,7 +104,7 @@ LABELS_EN: Dict[str, str] = {
     "sec_limitations": "Limitations",
     "col_field": "Field",
     "col_value": "Value",
-    "col_gate": "Gate",
+    "col_gate": "Check",
     "col_status": "Status",
     "col_basis": "Basis / reason",
     "col_seed": "Seed",
@@ -138,10 +142,14 @@ LABELS_EN: Dict[str, str] = {
     "conclusion_chain_skipped": "Seed {seed}: skipped by --resume (previous run reused).",
     "conclusion_fatal": "Seed {seed}: BEAST fatal error: {line}",
     "conclusion_assessed": "Convergence assessment: {verdict} (source: {source}).",
+    "conclusion_assessment_scope": (
+        "An assessment file was found ({source}) but it does not describe this "
+        "workdir: {detail}. Its verdict is not quoted in this report."
+    ),
     "conclusion_not_assessed": (
         "Convergence assessment: not assessed -- no assessment JSON was found " "for this workdir."
     ),
-    "conclusion_gate3_not_run": "Gate 3 (official BEAST validation) was not recorded for this workdir.",
+    "conclusion_gate3_not_run": "Java validation (official BEAST validation) was not recorded for this workdir.",
     "assess_not_assessed": "not assessed",
     "assess_not_assessed_reason": (
         "No beastxpy.assessment/v1 document was found for this workdir, so no "
@@ -185,31 +193,32 @@ LABELS_EN: Dict[str, str] = {
     "status_failed": "failed",
     "status_timeout": "timeout",
     "status_skipped": "skipped (resumed)",
-    "gate_0_name": "Gate 0 - strict configuration parsing",
-    "gate_1_name": "Gate 1 - pure-Python XML validation",
-    "gate_2_name": "Gate 2 - calibration diagnostics",
-    "gate_3_name": "Gate 3 - official BEAST jar validation",
+    "gate_0_name": "Config check - strict configuration parsing",
+    "gate_1_name": "XML structure check - pure-Python XML validation",
+    "gate_2_name": "Model check - calibration diagnostics",
+    "gate_3_name": "Java validation - official BEAST jar validation",
     "gate_basis_xml": (
-        "Inferred: `beastxpy run` writes the generated XML only after Gate 0 " "parsing succeeds."
+        "Inferred: `beastxpy run` writes the generated XML only after Config check "
+        "parsing succeeds."
     ),
     "gate_basis_gate1": (
-        "Inferred: the runner aborts before writing any XML when Gate 1 reports "
+        "Inferred: the runner aborts before writing any XML when XML structure check reports "
         "an error on the assembled document."
     ),
     "gate_basis_gate2": (
-        "Inferred: the runner aborts before writing any XML when Gate 2 reports "
+        "Inferred: the runner aborts before writing any XML when Model check reports "
         "a calibration conflict."
     ),
     "gate_basis_no_xml": "No generated XML document was found in the workdir.",
     "gate_basis_gate3_absent": (
-        "No Gate-3 record in the workdir (no *.fingerprint.json with a "
+        "No Java validation record in the workdir (no *.fingerprint.json with a "
         "`validation` block); `beastxpy run` executes BEAST directly instead of "
-        "running the parser-validation gate."
+        "running the parser validation step."
     ),
     "gate_basis_gate3_sidecar": "Read from the fingerprint side-car written next to the XML.",
     "gate_basis_run_evidence": (
         "Note: BEAST itself ran in this workdir (see run metadata); that is "
-        "execution evidence, not a recorded Gate-3 validation result."
+        "execution evidence, not a recorded Java validation result."
     ),
     "prov_fingerprint": "Analysis fingerprint",
     "prov_content_fingerprint": "Content fingerprint",
@@ -282,7 +291,11 @@ LABELS_ZH: Dict[str, str] = {
     "nav": "目录",
     "sec_conclusion": "结论",
     "sec_provenance": "溯源与指纹",
-    "sec_gates": "验证闸门（Gate 0-3）",
+    "sec_gates": "验证检查（配置 / XML 结构 / 模型 / Java）",
+    "check_name_0": "配置检查",
+    "check_name_1": "XML 结构检查",
+    "check_name_2": "模型检查",
+    "check_name_3": "Java 校验",
     "sec_auto_priors": "自动先验",
     "sec_diagnostics": "诊断",
     "sec_run_metadata": "运行元数据",
@@ -293,7 +306,7 @@ LABELS_ZH: Dict[str, str] = {
     "sec_limitations": "局限性",
     "col_field": "项目",
     "col_value": "内容",
-    "col_gate": "闸门",
+    "col_gate": "检查",
     "col_status": "状态",
     "col_basis": "依据 / 原因",
     "col_seed": "随机种子",
@@ -330,8 +343,12 @@ LABELS_ZH: Dict[str, str] = {
     "conclusion_chain_skipped": "种子 {seed}：由 --resume 跳过（沿用上次运行结果）。",
     "conclusion_fatal": "种子 {seed}：BEAST 致命错误：{line}",
     "conclusion_assessed": "收敛性评估：{verdict}（来源：{source}）。",
+    "conclusion_assessment_scope": (
+        "找到评估文件（{source}），但它描述的不是当前工作目录：{detail}。"
+        "本报告不引用该评估结论。"
+    ),
     "conclusion_not_assessed": "收敛性评估：未评估——该工作目录中没有找到评估 JSON。",
-    "conclusion_gate3_not_run": "该工作目录中没有记录 Gate 3（官方 BEAST 验证）结果。",
+    "conclusion_gate3_not_run": "该工作目录中没有记录 Java 校验（官方 BEAST 验证）结果。",
     "assess_not_assessed": "未评估",
     "assess_not_assessed_reason": (
         "该工作目录中没有 beastxpy.assessment/v1 文档，因此此处不报告任何有效样本量、"
@@ -374,20 +391,20 @@ LABELS_ZH: Dict[str, str] = {
     "status_failed": "失败",
     "status_timeout": "超时",
     "status_skipped": "已跳过（续跑）",
-    "gate_0_name": "Gate 0 —— 严格配置解析",
-    "gate_1_name": "Gate 1 —— 纯 Python XML 校验",
-    "gate_2_name": "Gate 2 —— 定年校准诊断",
-    "gate_3_name": "Gate 3 —— 官方 BEAST jar 验证",
-    "gate_basis_xml": "推断：`beastxpy run` 仅在 Gate 0 解析成功后才写出生成的 XML。",
-    "gate_basis_gate1": "推断：当 Gate 1 对组装文档报错时，运行器不会写出任何 XML。",
-    "gate_basis_gate2": "推断：当 Gate 2 报告定年冲突时，运行器不会写出任何 XML。",
+    "gate_0_name": "配置检查 —— 严格配置解析",
+    "gate_1_name": "XML 结构检查 —— 纯 Python XML 校验",
+    "gate_2_name": "模型检查 —— 定年校准诊断",
+    "gate_3_name": "Java 校验 —— 官方 BEAST jar 验证",
+    "gate_basis_xml": "推断：`beastxpy run` 仅在配置检查解析成功后才写出生成的 XML。",
+    "gate_basis_gate1": "推断：当 XML 结构检查对组装文档报错时，运行器不会写出任何 XML。",
+    "gate_basis_gate2": "推断：当模型检查报告定年冲突时，运行器不会写出任何 XML。",
     "gate_basis_no_xml": "工作目录中未找到生成的 XML 文档。",
     "gate_basis_gate3_absent": (
-        "工作目录中没有 Gate 3 记录（没有带 `validation` 字段的 *.fingerprint.json）；"
-        "`beastxpy run` 直接执行 BEAST，并不运行解析器验证闸门。"
+        "工作目录中没有 Java 校验记录（没有带 `validation` 字段的 *.fingerprint.json）；"
+        "`beastxpy run` 直接执行 BEAST，并不运行解析器校验步骤。"
     ),
     "gate_basis_gate3_sidecar": "读取自 XML 旁写的指纹文件。",
-    "gate_basis_run_evidence": "注意：BEAST 本身在该工作目录中运行过（见运行元数据）；那是执行证据，不是已记录的 Gate 3 验证结果。",
+    "gate_basis_run_evidence": "注意：BEAST 本身在该工作目录中运行过（见运行元数据）；那是执行证据，不是已记录的 Java 校验结果。",
     "prov_fingerprint": "分析指纹",
     "prov_content_fingerprint": "内容指纹",
     "prov_data_digest": "比对数据摘要",
@@ -451,9 +468,9 @@ LIMITATIONS_EN: List[str] = [
     "When no assessment document is present the assess section says 'not "
     "assessed'. BeastXPy never estimates, interpolates or back-fills ESS, PSRF, "
     "ASDSF or a verdict.",
-    "Gate statuses are derived from the artefacts in the workdir. Gates marked "
-    "'passed (inferred)' were not recorded by a gate run; the basis column "
-    "states exactly which artefact implies them.",
+    "Check statuses are derived from the artefacts in the workdir. Checks marked "
+    "'passed (inferred)' were not recorded by an actual check run; the basis "
+    "column states exactly which artefact implies them.",
     "Trace statistics are computed by beastxpy.tracestats with its own ACT/ESS "
     "estimator; they are diagnostics, and short chains give uninformative "
     "intervals rather than wrong ones.",
@@ -471,10 +488,10 @@ LIMITATIONS_EN: List[str] = [
 LIMITATIONS_ZH: List[str] = [
     "本报告只描述磁盘上所记录的那一个工作目录，不构成收敛性、混合效率或模型恰当性的证据。",
     "当没有评估文档时，评估一节明确写“未评估”。BeastXPy 绝不估算、插值或补算有效样本量、PSRF、ASDSF 或结论。",
-    "闸门状态由工作目录中的产物推得。标为“通过（推断）”的闸门并非由闸门运行记录，"
+    "检查状态由工作目录中的产物推得。标为“通过（推断）”的检查并没有对应的检查运行记录，"
     "“依据 / 原因”一列会说明究竟是哪个产物支持该推断。",
     "轨迹统计由 beastxpy.tracestats 用其自有的自相关时间/有效样本量估计器计算，属于诊断信息；"
-    "短链只会给出不 informative 的区间，而不会给出“错误但好看”的区间。",
+    "短链只会给出信息量很低的区间，而不会给出“错误但好看”的区间。",
     "BEAST 运行完成仅是执行证据，并不意味模型可识别、定年校准有依据，或链已充分采样后验分布。",
     "文件清单记录的是生成报告那一刻磁盘上的内容及其哈希；此后的运行、--resume 或手工修改都会使其失效。",
     "嵌入的配置文本原文引用自工作目录；BeastXPy 不会重建没有被保存在那里的配置。",
@@ -679,18 +696,16 @@ def discover_chains(workdir: Path) -> List[Dict[str, Any]]:
     """Find the per-seed run directories written by :mod:`beastxpy.runner`.
 
     A directory counts as a chain when it holds ``run_meta.json`` or a
-    ``seed_*_trace.log``.  Everything is read tolerantly: a missing or corrupt
-    ``run_meta.json`` is recorded as such instead of aborting the report.
+    ``seed_*_trace.log``.  The layout (``1/``, ``seed_1/``, ``raw/seed_1/``) is
+    resolved by :func:`beastxpy.assessment.iter_chain_directories`, so
+    ``report`` and ``assess`` always agree on what a chain is.  Everything is
+    read tolerantly: a missing or corrupt ``run_meta.json`` is recorded as such
+    instead of aborting the report.
     """
+    from .assessment import iter_chain_directories
+
     chains: List[Dict[str, Any]] = []
-    try:
-        entries = sorted(
-            (item for item in workdir.iterdir() if item.is_dir()),
-            key=lambda item: item.name,
-        )
-    except OSError:
-        return chains
-    for directory in entries:
+    for directory in iter_chain_directories(workdir):
         meta_path = directory / "run_meta.json"
         meta = _read_json(meta_path) if meta_path.is_file() else None
         trace_logs = sorted(directory.glob("seed_*_trace.log"))
@@ -703,6 +718,10 @@ def discover_chains(workdir: Path) -> List[Dict[str, Any]]:
             seed = meta.get("seed")
         elif directory.name.lstrip("-").isdigit():
             seed = int(directory.name)
+        else:
+            match = re.fullmatch(r"(?:seed|chain)[_-]?(\d+)", directory.name, re.IGNORECASE)
+            if match:
+                seed = int(match.group(1))
         chains.append(
             {
                 "seed": seed,
@@ -836,7 +855,7 @@ def collect_automatic_priors(workdir: Path) -> List[Dict[str, Any]]:
 
 
 def collect_gates(workdir: Path, chains: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Derive the Gate 0-3 status table from artefacts, never from assumption.
+    """Derive the validation-check status table from artefacts, never from assumption.
 
     ``status`` is ``passed`` / ``failed`` / ``not_run``; ``inferred`` is true
     when no gate run recorded the result and it is implied by an artefact the
@@ -1100,6 +1119,9 @@ def summarise_assessment(
             "schema_version": None,
             "verdict": None,
             "strict": None,
+            "workdir": None,
+            "chains_total": None,
+            "seeds": [],
             "thresholds": None,
             "chains": [],
             "multichain": None,
@@ -1156,6 +1178,9 @@ def summarise_assessment(
         "schema_version": document.get("schema_version"),
         "verdict": document.get("verdict"),
         "strict": document.get("strict"),
+        "workdir": _json_safe(document.get("workdir")),
+        "chains_total": _json_safe(document.get("n_chains")),
+        "seeds": [item.get("seed") for item in chains if isinstance(item.get("seed"), int)],
         "thresholds": _json_safe(document.get("thresholds")),
         "chains": chains,
         "multichain": _json_safe(document.get("multichain")),
@@ -1256,6 +1281,41 @@ def collect_config(workdir: Path, include: bool) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def _assessment_scope_problem(
+    assessment: Dict[str, Any], chains: List[Dict[str, Any]], lang: str = LANG_EN
+) -> Optional[str]:
+    """Return why an assessment document does not describe ``chains``.
+
+    ``None`` means the document is in scope and its verdict can be quoted.
+    The comparison uses the seed numbers recorded in the assessment and the
+    seeds of the discovered chain directories; absolute paths are deliberately
+    ignored because a workdir may legitimately be copied elsewhere.
+    """
+    file_seeds = sorted(
+        int(item) for item in assessment.get("seeds") or [] if isinstance(item, int)
+    )
+    dir_seeds = sorted(int(item["seed"]) for item in chains if isinstance(item.get("seed"), int))
+    if not dir_seeds:
+        count = len(file_seeds)
+        if lang == LANG_ZH:
+            return f"评估文件描述 {count} 条链，当前目录没有任何运行子目录"
+        return f"{count} chain(s) in the assessment file, 0 run directories here"
+    if file_seeds and file_seeds != dir_seeds:
+        left = ", ".join(str(item) for item in file_seeds)
+        right = ", ".join(str(item) for item in dir_seeds)
+        if lang == LANG_ZH:
+            return f"评估文件中的种子（{left}）与当前目录发现的种子（{right}）不一致"
+        return (
+            f"seeds in the assessment file ({left}) differ from the seeds " f"found here ({right})"
+        )
+    recorded = assessment.get("chains_total")
+    if isinstance(recorded, int) and recorded != len(dir_seeds):
+        if lang == LANG_ZH:
+            return f"评估文件描述 {recorded} 条链，当前目录发现 {len(dir_seeds)} 条"
+        return f"{recorded} chain(s) in the assessment file, {len(dir_seeds)} here"
+    return None
+
+
 def build_conclusion(
     lang: str,
     chains: List[Dict[str, Any]],
@@ -1313,13 +1373,29 @@ def build_conclusion(
         headline = labels["conclusion_run_failed"]
 
     if assessment.get("available"):
-        reasons.append(
-            _fmt(
-                labels["conclusion_assessed"],
-                verdict=assessment.get("verdict") or labels["not_reported"],
-                source=assessment.get("source") or labels["not_available"],
+        mismatch = _assessment_scope_problem(assessment, chains, lang)
+        if mismatch is None:
+            reasons.append(
+                _fmt(
+                    labels["conclusion_assessed"],
+                    verdict=assessment.get("verdict") or labels["not_reported"],
+                    source=assessment.get("source") or labels["not_available"],
+                )
             )
-        )
+        else:
+            # An assessment file found next to the workdir is only evidence
+            # when it describes *these* chains.  Reporting its verdict next to
+            # "no run directory was found" would be a self-contradicting report.
+            reasons.append(
+                _fmt(
+                    labels["conclusion_assessment_scope"],
+                    source=assessment.get("source") or labels["not_available"],
+                    detail=mismatch,
+                )
+            )
+            assessment = dict(assessment)
+            assessment["available"] = False
+            assessment["status"] = "out_of_scope"
     else:
         reasons.append(labels["conclusion_not_assessed"])
 
@@ -1334,6 +1410,7 @@ def build_conclusion(
         "chains_total": len(chains),
         "chains_ok": ok_count,
         "assessed": bool(assessment.get("available")),
+        "assessment_out_of_scope": assessment.get("status") == "out_of_scope",
         "gate3_status": gate3["status"] if gate3 else None,
     }
 
@@ -1380,6 +1457,10 @@ def collect_report_data(
     config = collect_config(root, include_config)
     auto_priors = collect_automatic_priors(root)
     conclusion = build_conclusion(lang, chains, gates, assessment)
+    if conclusion.get("assessment_out_of_scope"):
+        assessment = dict(assessment)
+        assessment["available"] = False
+        assessment["status"] = "out_of_scope"
     return {
         "lang": lang,
         "workdir": C.display_path(root),
@@ -1548,6 +1629,11 @@ def _chain_status_label(status: Any, labels: Dict[str, str]) -> str:
     return mapping.get(str(status), labels["unknown"])
 
 
+def _check_name(labels: Dict[str, str], gate: Any) -> str:
+    """Localised, jargon-free name of a validation check (1..4 in BEAST order)."""
+    return labels.get(f"check_name_{gate}", labels["col_gate"])
+
+
 def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
     conclusion = data["conclusion"]
     kind = {
@@ -1566,7 +1652,7 @@ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
     assessment = data["assessment"]
     gate_rows = [
         (
-            _esc(labels["sec_gates"].split(" (")[0] + f" {gate['gate']}"),
+            _esc(_check_name(labels, gate["gate"])),
             _status_badge(gate["status"], labels),
         )
         for gate in data["gates"]
@@ -1579,7 +1665,7 @@ def _render_conclusion(data: Dict[str, Any], labels: Dict[str, str]) -> str:
             ],
             [
                 (
-                    _esc(f"{labels['sec_gates']} {gate['gate']}"),
+                    _esc(_check_name(labels, gate["gate"])),
                     _status_badge(gate["status"], labels),
                 )
                 for gate in data["gates"]

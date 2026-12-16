@@ -28,7 +28,7 @@ custom_fragments:
 beastxpy generate --config demo.yaml --output demo.xml --allow-custom-fragments
 ```
 
-拼接后的文档经过的 Gate 与其他文档完全相同。Gate 0 会拒绝坏片段，给出具体原因和 `next step:` 提示：
+拼接后的文档经过的检查与其他文档完全相同。配置检查会拒绝坏片段，给出具体原因和 `next step:` 提示：
 
 ```
 error: refusing to generate: fragment 'root-height-stat': anchor ambiguous -- 3 elements match tag=<speciationLikelihood>
@@ -51,9 +51,9 @@ error: refusing to generate: fragment 'root-height-stat': anchor ambiguous -- 3 
 * 逃出配置目录的 `file:` 路径，以及绝对路径
 * 任何触及 `mcmc`、`loggers`、`operators` 或其他核心块的改动
 
-## Gate 3 是强制的
+## Java 校验是强制的
 
-拼接后的文档在溯源记录中标记为 `custom`，并且**必须**通过官方 BEAST jar 的 Gate 3。校验失败则拒绝生成——`--allow-unvalidated` 不能覆盖这一点。
+拼接后的文档在溯源记录中标记为 `custom`，并且**必须**通过官方 BEAST jar 的 Java 校验。校验失败则拒绝生成——`--allow-unvalidated` 不能覆盖这一点。
 
 `beastxpy run` 在把 XML 交给 BEAST 之前应用同一段配置和同一个 `--allow-custom-fragments` 命令行开关：片段要么被拼进实际执行的文档，要么因为你没有显式开启而完全不出现；运行路径不会静默丢弃配置中的片段，溯源记录写入每个种子目录 `run_meta.json` 的 `custom_fragments` 字段并带 `requires_gate3: true`。
 

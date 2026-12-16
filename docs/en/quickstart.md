@@ -59,7 +59,7 @@ Field by field:
 | `alignments` | input FASTA; path is resolved **relative to this YAML file**; `data_type: nucleotide` pins the alphabet |
 | `partitions` | which alignment range gets which models; `from`/`to` are 1-based and inclusive |
 | `tree_prior` | the tree model; `yule` has one parameter (`birth_rate`) |
-| `calibrations` | `taxa: null` calibrates the root. `mean` is on the **log scale** here (add `meanInRealSpace: true` to give a real-space mean) and must be positive |
+| `calibrations` | `taxa: null` calibrates the root. `mean` is on the **log scale** here (add `meanInRealSpace: true` to give a real-space mean, which then must be positive) |
 | `mcmc.chain_length` | MCMC steps. 100000 is a smoke-test value; real analyses need millions |
 | `loggers` | output log names; `log_every: 500` gives `chain_length / 500 = 200` samples |
 | `control` | target BEAST version and the default RNG seed |
@@ -80,11 +80,11 @@ verdict: pass (0 error(s), 0 warning(s))
 no data or calibration problems found
 ```
 
-Exit code `0` means clean, `1` warnings only, `2` errors. If you made the classic lognormal mistake (`mean: -3.5`, a negative log-scale mean), Gate 0 rejects the config before any check runs:
+Exit code `0` means clean, `1` warnings only, `2` errors. A real-space mean has to be positive, so `meanInRealSpace: true` together with `mean: 0` is rejected by the config check before any other check runs:
 
 ```
 verdict: fail (1 error(s), 0 warning(s))
-[error] config-parse-error: Gate 0 rejected this config: calibrations[0].distribution.parameters.mean: must be > 0 for lognormal
+[error] config-parse-error: Config check rejected this config: calibrations[0].distribution.parameters.mean: must be > 0 when meanInRealSpace is true (a real-space mean); a log-space mean may be zero or negative
 ```
 
 Fix what the finding names, then re-run until the verdict is `pass`.
@@ -98,27 +98,27 @@ beastxpy generate --config demo.yaml --output demo.xml --beast-validate
 Expected output (progress goes to stderr, the "wrote" line to stdout):
 
 ```
-Gate 0 (parse-time, before the 3 generation gates): demo.yaml
-Gate 0: OK
-Gate 1/3: OK (0 warning(s), 0 error(s))
-Gate 2/3: OK (4 finding(s))
-  Gate 2 [info] LOGNORMAL_LOG_SPACE_MEAN calibration root: calibration 'root' does not set meanInRealSpace in the YAML, so BeastXPy writes meanInRealSpace="false" and BEAST reads mean=3.4 and stdev=0.5 in log space. (The YAML default is log space; BEAST's own XML attribute default is the opposite - an omitted meanInRealSpace with mean/stdev is a real-space mean, which is why the attribute is written explicitly. BEAUti also defaults to a real-space mean.) With offset 0 the actual prior median is 29.96 and the 95% interval is [11.25, 79.84]. Set parameters.meanInRealSpace: true if you intended mean to be the real-space mean (e.g. a date in Ma).
-  Gate 2 [info] AUTO_PRIOR clock.rate: automatic prior applied: clock.rate ~ oneOnXPrior (BeastXPy convention); override under parameter_priors
-  Gate 2 [info] AUTO_PRIOR frequencies: automatic prior applied: frequencies ~ uniformPrior(lower=0, upper=1) (BeastXPy convention); override under parameter_priors
-  Gate 2 [info] AUTO_PRIOR yule.birthRate: automatic prior applied: yule.birthRate ~ logNormalPrior(mean=2, stdev=1.5, offset=0.0, meanInRealSpace=false) (BEAUti-1.10.4 convention); override under parameter_priors
-Gate 3/3: BEAST 1.10.4 validation: OK [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim]
+Config check (parse-time, before generation): demo.yaml
+Config check: OK
+XML structure check: OK (0 warning(s), 0 error(s))
+Model check: OK (4 finding(s))
+  Model check [info] LOGNORMAL_LOG_SPACE_MEAN calibration root: calibration 'root' does not set meanInRealSpace in the YAML, so BeastXPy writes meanInRealSpace="false" and BEAST reads mean=3.4 and stdev=0.5 in log space. (BEAST 1.10.4's logNormalPrior parser defaults meanInRealSpace to false when the attribute is omitted - LogNormalDistributionModelParser reads getAttribute(MEAN_IN_REAL_SPACE, false) - so the generated document and a hand-written document without the attribute mean the same thing.) With offset 0 the actual prior median is 29.96 and the 95% interval is [11.25, 79.84]. Set parameters.meanInRealSpace: true if you intended mean to be the real-space mean (e.g. a date in Ma).
+  Model check [info] AUTO_PRIOR clock.rate: automatic prior applied: clock.rate ~ oneOnXPrior (BeastXPy convention); override under parameter_priors
+  Model check [info] AUTO_PRIOR frequencies: automatic prior applied: frequencies ~ uniformPrior(lower=0, upper=1) (BeastXPy convention); override under parameter_priors
+  Model check [info] AUTO_PRIOR yule.birthRate: automatic prior applied: yule.birthRate ~ logNormalPrior(mean=2, stdev=1.5, offset=0.0, meanInRealSpace=false) (BEAUti-1.10.4 convention); override under parameter_priors
+Java validation: BEAST 1.10.4: OK [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim]
   WARNING: this was NOT a native-BEAGLE validation: mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim. Only the `beagle` mode uses the full official parser set with a native initial likelihood/posterior; install native BEAGLE and re-run for that stronger evidence.
 wrote demo.xml
 ```
 
 What each line proves:
 
-* **Gate 0** - the YAML parsed strictly and is self-consistent.
-* **Gate 1** - the generated XML is structurally valid BEAST 1.
-* **Gate 2** - the calibrations are usable and non-contradictory. The `Gate 2 [info]` lines are informational, not faults: they restate what the log-space calibration mean actually means and name every automatic prior BeastXPy added (overridable under `parameter_priors`).
-* **Gate 3** - the *official* BEAST 1.10.4 jar parsed the document, built the model graph and evaluated a finite initial posterior. The bracketed field names the strongest mode the machine supports: `beagle` with native BEAGLE (and no WARNING line), otherwise `java-core` (see [validation](validation.md)).
+* **Config check** - the YAML parsed strictly and is self-consistent.
+* **XML structure check** - the generated XML is structurally valid BEAST 1, including its attribute names and values.
+* **Model check** - the calibrations are usable and non-contradictory. The `Model check [info]` lines are informational, not faults: they restate what the log-space calibration mean actually means and name every automatic prior BeastXPy added (overridable under `parameter_priors`).
+* **Java validation** - the *official* BEAST 1.10.4 jar parsed the document, built the model graph and evaluated a finite initial posterior. The bracketed field names the strongest mode the machine supports: `beagle` with native BEAGLE (and no WARNING line), otherwise `java-core` (see [validation](validation.md)).
 
-Exit code 0 means **every requested gate actually ran and passed**. The command also writes two sidecars next to the XML: `demo.fingerprint.json` and `demo_methods.tex`.
+Exit code 0 means **every requested check actually ran and passed**. The command also writes two sidecars next to the XML: `demo.fingerprint.json` and `demo_methods.tex`.
 
 ## Step 4 — Run BEAST (two seeds)
 
@@ -155,7 +155,7 @@ runs/demo/
     └── ...                  same layout for seed 2
 ```
 
-**If the run stops almost immediately** with `No acceptable BEAGLE library plugins found` in the per-seed `run.log`, no native BEAGLE was available to the JVM. Check `beastxpy check-environment`, set `BEASTX_BEAGLE_1_10_4_LIB`, and re-run. BeastXPy refuses to produce a chain that only looks real: BEAST 1 XML needs native BEAGLE for the likelihood. (`--java-only` is refused outright for documents containing `<treeLikelihood>` - see [cli](cli.md).)
+**If `run` is refused outright**, it prints `run refused: no native BEAGLE library found for BEAST 1.10.4 ...` and a `next step:` line naming the variable to set, then exits with code 2 - before any seed directory is created. Check `beastxpy check-environment`, set `BEASTX_BEAGLE_1_10_4_LIB` and re-run. BeastXPy refuses to start a chain that only looks real: BEAST 1 XML needs native BEAGLE for the likelihood. `--allow-no-beagle` is the explicit escape hatch when the JVM finds the library some other way. (`--java-only` is refused outright for documents containing `<treeLikelihood>` - see [cli](cli.md).)
 
 The BEAST process gets a discovered native BEAGLE exposed automatically (`-Djava.library.path` plus the loader path), so the environment variables from the installation are enough.
 
@@ -242,7 +242,7 @@ Exit 0 = the environment is the one the lock describes. Any drift (different jar
 
 * [configuration](configuration.md) - every YAML key, model names, priors.
 * [cli](cli.md) - all 21 commands with exact arguments and exit codes.
-* [validation](validation.md) - what the four gates do and do not prove.
+* [validation](validation.md) - what the four checks do and do not prove.
 * [assessment](assessment.md) - reading ESS/PSRF/ASDSF honestly.
 * [compare](compare.md) - marginal likelihoods and Bayes factors.
 * [references](references.md) - primary literature for every statistic, threshold and model used in this walkthrough.

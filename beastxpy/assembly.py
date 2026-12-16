@@ -5,7 +5,7 @@ built the XML, validated it, and assembled the header comments on their own.
 The two copies drifted: custom fragments were spliced by ``generate`` and
 silently dropped by ``run``.  Assembly now lives here, so both entry points
 produce byte-identical documents from the same configuration and the same
-Gate 1 findings.
+XML structure check findings.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from .xml_writer import write_xml
 
 
 class AssemblyError(Exception):
-    """Gate 1 rejected the assembled document.
+    """XML structure check rejected the assembled document.
 
     Callers translate this into their own error type (``GateError`` for the
     API, ``RunError`` for the runner) while keeping the findings.
@@ -57,7 +57,7 @@ def assemble_document(
     if errors:
         raise AssemblyError(
             findings,
-            "gate 1 failed: "
+            "XML structure check failed: "
             + "; ".join(f"{finding.path}: {finding.message}" for finding in errors),
         )
     return xml_str, auto_priors, sidecars, findings

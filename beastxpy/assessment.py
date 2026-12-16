@@ -160,16 +160,132 @@ def load_trees(path: Any) -> List[NexusTree]:
 # ---------------------------------------------------------------------------
 
 
-def discover_chains(workdir: Any) -> List[Dict[str, Any]]:
-    """Find ``<workdir>/<seed>/`` chain directories produced by ``beastxpy run``.
+#: Directory names that hold one chain each.  ``beastxpy run`` writes numeric
+#: directories (``1/``, ``2/``); curated reference cases often use
+#: ``seed_1/`` or ``chain_1/``.  All three are accepted so that a documented
+#: result directory can be assessed without renaming anything.
+_CHAIN_DIR_RE = re.compile(r"^(?:(?:seed|chain)[_-]?)?(\d+)$", re.IGNORECASE)
 
-    Returns one record per seed directory (sorted by seed) with the resolved
-    paths of the four run artefacts; missing artefacts are recorded as
-    ``None`` and handled by :func:`assess_chain` instead of raising here.
+#: Sub-directories that only group chains (``results/raw/seed_1``).  They are
+#: searched one level deep when the workdir itself holds no chain directory.
+_CHAIN_CONTAINERS = ("raw", "chains", "runs", "results")
+
+#: Files that live in a chain directory but are never a BEAST trace log.
+#: Excluding them keeps the "*.log" fallback from reporting a BEAST stdout
+#: log as a broken trace log (the file is simply not a trace log).
+_NON_TRACE_LOG_NAMES = frozenset(
+    {
+        "run.log",
+        "screen.log",
+        "beast.log",
+        "stdout.log",
+        "stderr.log",
+        "console.log",
+    }
+)
+
+
+def _seed_from_directory_name(name: str) -> Optional[int]:
+    match = _CHAIN_DIR_RE.match(name)
+    if match is None:
+        return None
+    try:
+        return int(match.group(1))
+    except (TypeError, ValueError):
+        return None
+
+
+def _discover_chain_directories(directory: Path) -> List[Path]:
+    found: List[Path] = []
+    try:
+        children = sorted(directory.iterdir())
+    except OSError:
+        return found
+    for child in children:
+        if child.is_dir() and _seed_from_directory_name(child.name) is not None:
+            found.append(child)
+    return found
+
+
+def iter_chain_directories(workdir: Any) -> List[Path]:
+    """Return every chain directory of ``workdir`` (layout-tolerant).
+
+    Chain directories are direct sub-directories named ``1``, ``seed_1`` or
+    ``chain_1``.  When there are none, one level down is searched inside
+    ``raw/``, ``chains/``, ``runs/`` and ``results/``, which is where curated
+    reference cases keep their chains.  Both ``assess`` and ``report`` use this
+    helper so the two commands always agree on what a chain is.
+    """
+    root = Path(workdir).expanduser()
+    if not root.is_dir():
+        return []
+    found = _discover_chain_directories(root)
+    if found:
+        return sorted(
+            found, key=lambda item: (_seed_from_directory_name(item.name) or 0, item.name)
+        )
+    try:
+        containers = sorted(root.iterdir())
+    except OSError:
+        return []
+    for child in containers:
+        if child.is_dir() and child.name.casefold() in _CHAIN_CONTAINERS:
+            nested = _discover_chain_directories(child)
+            if nested:
+                return sorted(
+                    nested, key=lambda item: (_seed_from_directory_name(item.name) or 0, item.name)
+                )
+    return []
+
+
+def _record_for_chain_dir(child: Path) -> Dict[str, Any]:
+    seed = _seed_from_directory_name(child.name)
+    assert seed is not None
+    trace_candidate = child / f"seed_{seed}_trace.log"
+    trace_log: Optional[Path] = trace_candidate if trace_candidate.exists() else None
+    if trace_log is None:
+        candidates = sorted(child.glob("*_trace.log")) or [
+            item
+            for item in sorted(child.glob("*.log"))
+            if item.name.casefold() not in _NON_TRACE_LOG_NAMES
+        ]
+        trace_log = candidates[0] if candidates else None
+    tree_candidate = child / f"seed_{seed}_tree.log"
+    tree_log: Optional[Path] = tree_candidate if tree_candidate.exists() else None
+    if tree_log is None:
+        candidates = sorted(child.glob("*_tree.log")) or sorted(child.glob("*.trees"))
+        tree_log = candidates[0] if candidates else None
+    run_log = child / "run.log"
+    run_meta = child / "run_meta.json"
+    meta = _load_run_meta(run_meta if run_meta.exists() else None)
+    # The directory name is only a hint; run_meta.json is the run's own record
+    # and wins when the two disagree.
+    meta_seed = meta.get("seed") if isinstance(meta, dict) else None
+    if isinstance(meta_seed, int) and meta_seed != seed:
+        seed = meta_seed
+    return {
+        "seed": seed,
+        "dir": child,
+        "trace_log": trace_log if trace_log and trace_log.exists() else None,
+        "tree_log": tree_log if tree_log and tree_log.exists() else None,
+        "run_log": run_log if run_log.exists() else None,
+        "run_meta": run_meta if run_meta.exists() else None,
+    }
+
+
+def discover_chains(workdir: Any) -> List[Dict[str, Any]]:
+    """Find the chain directories of a run workdir.
+
+    A chain directory is any direct sub-directory named ``1``, ``seed_1`` or
+    ``chain_1`` of ``WORKDIR``; when ``WORKDIR`` has no chain directory itself,
+    one level down is searched inside ``raw/``, ``chains/``, ``runs/`` and
+    ``results/``.  Every record carries the resolved paths of the four run
+    artefacts; missing artefacts are recorded as ``None`` and handled by
+    :func:`assess_chain` instead of raising here.
 
     Raises:
         AssessmentError: If ``workdir`` does not exist, is not a directory, or
-            contains no seed directories at all (exit code 2 territory).
+            contains no chain directories (exit code 2 territory).
     """
     root = Path(workdir).expanduser()
     if not root.exists():
@@ -177,52 +293,27 @@ def discover_chains(workdir: Any) -> List[Dict[str, Any]]:
             f"workdir not found: {C.display_path(root)}",
             fix=(
                 "Pass the directory you gave to `beastxpy run --workdir`; it "
-                "must contain one subdirectory per seed (e.g. 1/, 2/)."
+                "must contain one subdirectory per seed (e.g. 1/, seed_1/)."
             ),
         )
     if not root.is_dir():
         raise AssessmentError(
             f"workdir is not a directory: {C.display_path(root)}",
-            fix="Pass the run workdir (a directory with <seed>/ subdirectories).",
+            fix=(
+                "Pass the run workdir (a directory with <seed>/, seed_<n>/ or "
+                "chain_<n>/ subdirectories)."
+            ),
         )
-    records: List[Dict[str, Any]] = []
-    for child in sorted(root.iterdir()):
-        if not child.is_dir():
-            continue
-        try:
-            seed = int(child.name)
-        except ValueError:
-            continue
-        trace_candidate = child / f"seed_{seed}_trace.log"
-        trace_log: Optional[Path] = trace_candidate if trace_candidate.exists() else None
-        if trace_log is None:
-            candidates = sorted(child.glob("*_trace.log")) or sorted(child.glob("*.log"))
-            trace_log = candidates[0] if candidates else None
-        tree_candidate = child / f"seed_{seed}_tree.log"
-        tree_log: Optional[Path] = tree_candidate if tree_candidate.exists() else None
-        if tree_log is None:
-            candidates = sorted(child.glob("*_tree.log")) or sorted(child.glob("*.trees"))
-            tree_log = candidates[0] if candidates else None
-        run_log = child / "run.log"
-        run_meta = child / "run_meta.json"
-        records.append(
-            {
-                "seed": seed,
-                "dir": child,
-                "trace_log": trace_log if trace_log and trace_log.exists() else None,
-                "tree_log": tree_log if tree_log and tree_log.exists() else None,
-                "run_log": run_log if run_log.exists() else None,
-                "run_meta": run_meta if run_meta.exists() else None,
-            }
-        )
+    records = [_record_for_chain_dir(directory) for directory in iter_chain_directories(root)]
     if not records:
         raise AssessmentError(
             f"no chains found in {C.display_path(root)}",
             fix=(
-                "This does not look like a BeastXPy run workdir: no <seed>/ "
-                "subdirectories were found. Run `beastxpy run --config "
-                "config.yaml --workdir DIR` first, or point assess at the "
-                "directory that holds the seed folders."
+                "This does not look like a BeastXPy run workdir: no seed "
+                "directories (1/, seed_1/, chain_1/) were found directly or "
+                "under raw/, chains/, runs/ or results/. Run `beastxpy run "
+                "--config config.yaml --workdir DIR` first, or point assess at "
+                "the directory that holds the seed folders."
             ),
         )
     return records
@@ -303,13 +394,15 @@ def assess_chain(
     *,
     burnin_fraction: Optional[float],
     ess_threshold: float,
+    burnin_samples: Optional[int] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Assess one seed directory.
 
     ``burnin_fraction=None`` selects the automatic Geweke burn-in used by
     :func:`beastxpy.tracestats.compute_trace_stats`; a float selects that
-    fixed fraction.  The effective fraction is reported per chain so the two
-    modes can never be confused in the JSON.
+    fixed fraction, and ``burnin_samples`` selects an exact number of leading
+    samples (``--burnin 200``).  The effective fraction is reported per chain
+    so the three modes can never be confused in the JSON.
 
     Returns ``(chain_entry, extras)`` where ``chain_entry`` is the JSON record
     for ``chains[]`` and ``extras`` carries in-memory data the multichain step
@@ -319,7 +412,7 @@ def assess_chain(
     """
     seed = record["seed"]
     external = bool(record.get("external"))
-    auto_burnin = burnin_fraction is None
+    auto_burnin = burnin_fraction is None and burnin_samples is None
     entry: Dict[str, Any] = {
         "seed": seed,
         "status": C.STATUS_OK,
@@ -328,7 +421,9 @@ def assess_chain(
         "run_log": C.display_path(record["run_log"]) if record["run_log"] else None,
         "run_meta": C.display_path(record["run_meta"]) if record["run_meta"] else None,
         "samples": 0,
-        "burnin_mode": "auto" if auto_burnin else "fraction",
+        "burnin_mode": (
+            "auto" if auto_burnin else "samples" if burnin_samples is not None else "fraction"
+        ),
         "burnin_fraction": (float(burnin_fraction) if burnin_fraction is not None else None),
         "burnin_samples": 0,
         "parameters": {},
@@ -380,13 +475,19 @@ def assess_chain(
 
     n_samples = int(parsed["n_samples"])
     chain_ranges = [(c["start"], c["end"]) for c in parsed.get("chains", [])] or None
-    burnin_samples: Optional[int] = (
-        int(math.floor(burnin_fraction * n_samples)) if burnin_fraction is not None else None
-    )
+    if burnin_samples is not None:
+        # An explicit sample count is applied per chain, clamped so every
+        # chain keeps at least two samples (the same clamp trace uses).
+        requested = int(max(0, burnin_samples))
+        burnin_count: Optional[int] = min(requested, max(0, n_samples - 2))
+    elif burnin_fraction is not None:
+        burnin_count = int(math.floor(burnin_fraction * n_samples))
+    else:
+        burnin_count = None
     entry["samples"] = n_samples
     stats = compute_trace_stats(
         parsed["values"],
-        burnin=burnin_samples,
+        burnin=burnin_count,
         ess_threshold=ess_threshold,
         chains=chain_ranges,
     )
@@ -561,18 +662,32 @@ def assess_workdir(
     if isinstance(burnin, str):
         if burnin.strip().lower() != "auto":
             raise AssessmentError(
-                f"--burnin must be a fraction in [0, 1) or 'auto', got {burnin!r}",
-                fix="Pass --burnin 0.1 or --burnin auto.",
+                f"--burnin must be 'auto', a fraction in [0, 1) or a whole "
+                f"number of samples, got {burnin!r}",
+                fix="Pass --burnin 0.1 (10%), --burnin 200 (200 samples) " "or --burnin auto.",
             )
         burnin_value: Optional[float] = None
+        burnin_count: Optional[int] = None
         burnin_record: Any = "auto"
+    elif isinstance(burnin, int):
+        if int(burnin) < 0:
+            raise AssessmentError(
+                f"--burnin cannot be negative, got {burnin!r}",
+                fix="Pass --burnin 200 (samples) or --burnin 0.1 (10%).",
+            )
+        burnin_value = None
+        burnin_count = int(burnin)
+        burnin_record = burnin_count
     else:
         if not (0.0 <= float(burnin) < 1.0):
             raise AssessmentError(
-                f"--burnin must be a fraction in [0, 1) or 'auto', got {burnin!r}",
-                fix="Pass a fraction of the chain to discard, e.g. --burnin 0.1.",
+                f"--burnin must be 'auto', a fraction in [0, 1) or a whole "
+                f"number of samples, got {burnin!r}",
+                fix="Pass a fraction of the chain to discard, e.g. --burnin 0.1, "
+                "or a sample count such as --burnin 200.",
             )
         burnin_value = float(burnin)
+        burnin_count = None
         burnin_record = burnin_value
     if float(ess) <= 0.0:
         raise AssessmentError(
@@ -591,7 +706,12 @@ def assess_workdir(
     chains: List[Dict[str, Any]] = []
     extras_all: List[Dict[str, Any]] = []
     for record in records:
-        entry, extras = assess_chain(record, burnin_fraction=burnin_value, ess_threshold=float(ess))
+        entry, extras = assess_chain(
+            record,
+            burnin_fraction=burnin_value,
+            burnin_samples=burnin_count,
+            ess_threshold=float(ess),
+        )
         chains.append(entry)
         extras_all.append(extras)
 

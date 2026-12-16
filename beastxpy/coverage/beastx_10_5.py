@@ -22,7 +22,7 @@ Two analyses that rely on parsers that do **not** exist in BEAST 1.10.4:
     dead ``<reportTree>`` element; it uses the registered, executable
     ``branchLengthStatistic`` instead and names the analysis ``tree_report``.
 
-Both analyses are version-gated at Gate 0 through ``analysis.beast_version``
+Both analyses are version-gated at Config check through ``analysis.beast_version``
 and again at assembly time through ``control.beast_version``.
 """
 

@@ -288,7 +288,7 @@ class Alignment:
             whole alignment.
         data_type_source: ``auto`` or ``declared``.
         data_type_ambiguous: True when an auto-detected type could also be
-            the other alphabet (e.g. ACGT-only data) so Gate 0 can warn.
+            the other alphabet (e.g. ACGT-only data) so Config check can warn.
     """
 
     id: str
@@ -478,7 +478,7 @@ class HyperpriorConfig:
 #: top-level estimated parameter with its own prior and operator.  BEAST's
 #: ``exponentialDistributionModel``, ``betaDistributionModel`` and
 #: ``inverseGammaDistributionModel`` parsers only accept literal doubles, so
-#: those combinations are rejected at Gate 0 instead of being silently dropped.
+#: those combinations are rejected at Config check instead of being silently dropped.
 HYPERPRIOR_EMITTABLE_TARGETS: Dict[str, Tuple[str, ...]] = {
     "lognormal": ("mean", "stdev"),
     "normal": ("mean", "stdev"),
@@ -509,7 +509,7 @@ class CalibrationPoint:
             calibration (``taxa: null``).
         monophyletic: Enforce monophyly with ``monophylyStatistic`` and a
             ``constrainedTaxa`` starting-tree constraint.
-        distribution: Calibration distribution configuration.  Gate 0
+        distribution: Calibration distribution configuration.  Config check
             guarantees this is set for every parsed calibration.
         calibration_method: normalized ``clade`` (== crown) or ``stem``.
         provenance: Provenance metadata.
@@ -738,7 +738,7 @@ class BEASTConfig:
     #: Disabled unless explicitly enabled in the config *and* allowed on the
     #: command line.  Parsed, validated and applied by
     #: :mod:`beastxpy.fragments`; anything inserted this way must still pass
-    #: Gate 3 against the official BEAST jars, and is marked ``custom`` in the
+    #: Java validation against the official BEAST jars, and is marked ``custom`` in the
     #: provenance record.
     custom_fragments: Dict[str, Any] = field(default_factory=dict)
 
@@ -755,13 +755,13 @@ class BEASTConfig:
 
     @property
     def calibration_nodes(self) -> List[Dict[str, Any]]:
-        """Normalized calibration node identities for Gate 1/2 consumers.
+        """Normalized calibration node identities for XML structure check consumers.
 
         Each entry exposes the ``(taxa_set, node_type)`` identity, the
         normalized ``calibration_method`` and root marker so the diagnostics
         layer never has to re-derive stem/crown semantics from raw YAML.
         ``parent`` is the smallest strict superset clade (structural
-        containment only; age ordering remains Gate 2).
+        containment only; age ordering remains Model check).
         """
         entries: List[Dict[str, Any]] = []
         for cal in self.calibrations:

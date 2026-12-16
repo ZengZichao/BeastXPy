@@ -13,13 +13,13 @@ This page states what BeastXPy does not do. It is the most important page here.
 
 ## Validation
 
-* Gate 3 proves that the official parser accepts a document and can build the model graph. It does not prove the analysis is scientifically sound.
+* Java validation proves that the official parser accepts a document and can build the model graph. It does not prove the analysis is scientifically sound.
 * The `parse` and `java-core` modes use a BeastXPy-supplied `treeLikelihood` parser (see [validation](validation.md)). `instantiate` and `beagle` use the stock parser set; only `beagle` requires a native hmsbeagle library and therefore guarantees a native initial likelihood.
 * Validation covers the two BEAST versions in the manifest, on the platforms in the CI matrix.
 
 ## Blocked analyses
 
-`codon` (GY94 via `<convert dataType="codon">`) and `recombination` (ARG) are rejected at Gate 0. Both failures are in the official BEAST parsers, on both versions. BeastXPy does not ship a compatibility shim for either and does not describe one as official support. `srd06` is the supported codon path.
+`codon` (GY94 via `<convert dataType="codon">`) and `recombination` (ARG) are rejected by the config check. Both failures are in the official BEAST parsers, on both versions. BeastXPy does not ship a compatibility shim for either and does not describe one as official support. `srd06` is the supported codon path.
 
 ## Data and scale
 

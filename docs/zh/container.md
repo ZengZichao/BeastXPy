@@ -27,6 +27,6 @@ docker run --rm -v "$PWD:/work" beastxpy:0.1.2     generate --config /work/confi
 
 ## 已验证内容
 
-Docker 镜像已实际构建并运行：`beastxpy --version`、非 root 的 `uid=10001`、`check-environment` 解析出 JDK 17 与两个 jar、`capabilities`，以及一次 Gate 3 通过的 `generate --beast-validate`。原生 BEAGLE 确认位于 `/usr/local/lib`。
+Docker 镜像已实际构建并运行：`beastxpy --version`、非 root 的 `uid=10001`、`check-environment` 解析出 JDK 17 与两个 jar、`capabilities`，以及一次 Java 校验通过的 `generate --beast-validate`。原生 BEAGLE 确认位于 `/usr/local/lib`。
 
 **未验证：** Apptainer 构建（构建机上未安装 Apptainer），以及镜像内的原生 BEAST 1.10.4 MCMC（未打包 BEAGLE 3.1.0，只带 BEAST X 10.5.0 所需的 4.0.1）。

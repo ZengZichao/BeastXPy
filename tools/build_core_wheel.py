@@ -2,14 +2,14 @@
 """Build a jar-free ``beastxpy-core`` wheel.
 
 The default distribution bundles the two official BEAST jars (about 22 MB) so
-Gate 3 works offline.  Users who already have BEAST, or who want a smaller
+Java validation works offline.  Users who already have BEAST, or who want a smaller
 wheel and a simpler LGPL surface, can build the same code as
 ``beastxpy-core`` without the jars:
 
     python tools/build_core_wheel.py
     pip install dist-core/beastxpy_core-0.1.2-py3-none-any.whl
 
-The resulting package has every Python command, but Gate 3 is unavailable
+The resulting package has every Python command, but Java validation is unavailable
 until the user points ``BEASTX_JAR`` (or ``BEAST_*_HOME``) at their own BEAST
 installation. Signal ``beastxpy check-environment`` reports that clearly.
 

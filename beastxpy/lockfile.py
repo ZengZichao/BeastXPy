@@ -496,7 +496,7 @@ def collect_lock_document(
     except ConfigError as exc:
         raise LockError(
             f"{path.name}: configuration error: {exc}",
-            fix="fix the configuration first ('beastxpy generate --config ...' shows Gate 0).",
+            fix="fix the configuration first ('beastxpy generate --config ...' shows Config check).",
         ) from exc
     version = resolve_lock_beast_version(config, beast_version)
     environment = probe_beagle_environment(version, beagle_dir=beagle_dir, threads=beagle_threads)

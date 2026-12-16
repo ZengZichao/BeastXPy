@@ -27,6 +27,6 @@ For an offline build, put `beagle-lib.tar.gz` in `deploy/beagle/` first. See `de
 
 ## What is verified
 
-The Docker image was built and run: `beastxpy --version`, a non-root `uid=10001`, `check-environment` resolving JDK 17 and both jars, `capabilities`, and a `generate --beast-validate` whose Gate 3 passed. Native BEAGLE was confirmed present at `/usr/local/lib`.
+The Docker image was built and run: `beastxpy --version`, a non-root `uid=10001`, `check-environment` resolving JDK 17 and both jars, `capabilities`, and a `generate --beast-validate` whose Java validation passed. Native BEAGLE was confirmed present at `/usr/local/lib`.
 
 **Not verified:** an Apptainer build (Apptainer is not installed on the build machine), and a native BEAST 1.10.4 MCMC in the image (BEAGLE 3.1.0 is not bundled; only 4.0.1 for BEAST X 10.5.0).

@@ -2,7 +2,7 @@
 
 [English](native-beagle.md) | [中文](../zh/native-beagle.md)
 
-A real MCMC likelihood needs the native hmsbeagle JNI library. Without it BEAST falls back to a pure-Java implementation that never implemented the site log-likelihood entry point, so a run stops on its first evaluation rather than producing a chain that only looks real.
+A real MCMC likelihood needs the native hmsbeagle JNI library. Without it BEAST falls back to a pure-Java implementation that never implemented the site log-likelihood entry point, so `beastxpy run` refuses to start rather than producing a chain that only looks real.
 
 ## Step 1 — Get the right build
 
@@ -30,7 +30,7 @@ Both variables are optional and independent: set only the version you use. The d
 beastxpy check-environment
 ```
 
-`check-environment` reports the jars and Java. To confirm BEAST itself can use the library, run a Gate-3-validated generation — with the variable set, Gate 3 runs in `beagle` mode (the strongest validation):
+`check-environment` reports the jars and Java. To confirm BEAST itself can use the library, run a Java-validation-checked generation — with the variable set, Java validation runs in `beagle` mode (the strongest validation):
 
 ```
 beastxpy generate --config examples/config_subst_jc69.yaml \
@@ -41,7 +41,7 @@ The per-version core selection is automatic: `beagle` when a native library is d
 
 ## How `run` uses it
 
-`beastxpy run` exposes the discovered directory to the BEAST process the same way Gate 3 does: `-Djava.library.path=<dir>` **plus** the loader path (`LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows). The second part matters: BEAGLE loads its resource plugins (`libhmsbeagle-cpu.so` and friends) by bare library name through `dlopen`/`LoadLibrary`, which consults the loader path, not `java.library.path`. Setting only `-Djava.library.path` leads to
+`beastxpy run` exposes the discovered directory to the BEAST process the same way Java validation does: `-Djava.library.path=<dir>` **plus** the loader path (`LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows). The second part matters: BEAGLE loads its resource plugins (`libhmsbeagle-cpu.so` and friends) by bare library name through `dlopen`/`LoadLibrary`, which consults the loader path, not `java.library.path`. Setting only `-Djava.library.path` leads to
 
 ```
 Unable to load CPU plugin!
@@ -77,6 +77,6 @@ Pass `--beagle-threads 1` on Windows. Multi-threaded BEAGLE has been unreliable 
 |---|---|
 | `validate --beast` | no (falls back to the java-core harness) |
 | `generate --beast-validate` | no (same) |
-| `run` | yes for every BeastXPy document (all contain `<treeLikelihood>`) |
+| `run` | yes for every BeastXPy document (all contain `<treeLikelihood>`); without a discoverable library the run is refused before any seed directory is created and exits 2, and `--allow-no-beagle` skips that discovery check |
 | `compare` | yes, and fails closed without it |
 | `assess`, `report`, `lock`, `check-data` | no |

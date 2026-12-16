@@ -24,7 +24,7 @@ Diagnose MCMC output: ESS/ACT/HPD, PSRF and ASDSF, operators, tree summaries. Di
 **Synopsis**
 
 ```
-beastxpy assess [WORKDIR] [--trace PATH ...] [--trees PATH ...] [--burnin FRACTION|auto] [--ess MIN] [--psrf MAX] [--html PATH] [--strict] [--json PATH] [-q]
+beastxpy assess [WORKDIR] [--workdir DIR] [--trace PATH ...] [--trees PATH ...] [--burnin FRACTION|SAMPLES|auto] [--ess MIN] [--psrf MAX] [--html PATH] [--strict] [--json PATH] [-q]
 ```
 
 **Arguments**
@@ -32,9 +32,10 @@ beastxpy assess [WORKDIR] [--trace PATH ...] [--trees PATH ...] [--burnin FRACTI
 | Argument | Value | Required |
 |---|---|---|
 | `WORKDIR` | `--` | no (required unless `--trace` is given) |
+| `--workdir` | `DIR` | no (same as the `WORKDIR` positional) |
 | `--trace` | `PATH` | no (repeat for multiple chains) |
 | `--trees` | `PATH` | no (one per `--trace`, same order) |
-| `--burnin` | `FRACTION` or `auto` | no |
+| `--burnin` | `FRACTION`, `SAMPLES` or `auto` | no |
 | `--ess` | `MIN` | no |
 | `--psrf` | `MAX` | no |
 | `--html` | `PATH` | no |
@@ -57,6 +58,10 @@ beastxpy assess --trace seed_1.log --trace seed_2.log \
     --trees seed_1.trees --trees seed_2.trees --burnin auto
 ```
 
+`WORKDIR` may be the work directory `beastxpy run` wrote (`1/`, `seed_1/` or `chain_1/` sub-directories), or a directory that holds it one level down under `raw/`, `chains/`, `runs/` or `results/`. `examples/empirical/results` therefore works exactly like `examples/empirical/results/raw`.
+
+`--burnin` means the same thing here as in every other command: a whole number discards that many samples from the start of each chain, a fraction such as `0.1` discards 10% of every chain, and `auto` runs the Geweke-based probe. The per-chain line echoes the resolved value (`burnin=20`), and the JSON records both `burnin_fraction` and `burnin_samples`.
+
 **Output**
 
 A summary on stdout; --json and --html write files. Diagnostics only.
@@ -67,7 +72,7 @@ A summary on stdout; --json and --html write files. Diagnostics only.
 
 ### `beastxpy capabilities`
 
-Print the feature x BEAST-version support matrix.
+Print the feature x BEAST-version support matrix, and the scope it covers: the model subset shared by BEAST 1.10.4 and BEAST X 10.5.0, plus three BEAST X only features (age statistics, amino-acid mixtures, tree reports).
 
 **Synopsis**
 
@@ -91,7 +96,7 @@ beastxpy capabilities
 
 **Output**
 
-An aligned table on stdout; --json writes the envelope.
+An aligned table on stdout, ending with the manifest's `scope:` summary; --json writes the envelope, which carries the same `scope` block.
 
 **Exit codes**
 
@@ -237,11 +242,11 @@ The definition file bytes on stdout; nothing is built.
 
 **Exit codes**
 
-0 printed, 1 missing --print, 2 definition not available.
+0 printed, 2 missing --print or definition not available.
 
 ### `beastxpy diagnose`
 
-Calibration diagnostics (Gate 2 detail), optionally with a sensitivity sweep.
+Calibration diagnostics (model-check detail), optionally with a sensitivity sweep.
 
 **Synopsis**
 
@@ -288,7 +293,7 @@ beastxpy fingerprint --config CONFIG [--output OUTPUT]
 | Argument | Value | Required |
 |---|---|---|
 | `--config` | `CONFIG` | yes |
-| `--output` | `OUTPUT` | no |
+| `--output`, `--out` | `OUTPUT` | no |
 
 **Example**
 
@@ -306,7 +311,7 @@ Fingerprints on stdout; optional JSON file.
 
 ### `beastxpy generate`
 
-Generate a BEAST 1 XML from a YAML config; Gate 3 runs with `--beast-validate`.
+Generate a BEAST 1 XML from a YAML config; Java validation runs with `--beast-validate`.
 
 **Synopsis**
 
@@ -319,7 +324,7 @@ beastxpy generate --config CONFIG [--output OUTPUT] [--beast-validate] [--allow-
 | Argument | Value | Required |
 |---|---|---|
 | `--config` | `CONFIG` | yes |
-| `--output` | `OUTPUT` | no |
+| `--output`, `--out` | `OUTPUT` | no |
 | `--beast-validate` | `flag` | no |
 | `--allow-unvalidated` | `flag` | no |
 | `--no-data-check` | `flag` | no |
@@ -335,7 +340,7 @@ beastxpy generate --config examples/config_basic.yaml --output out.xml --beast-v
 
 **Output**
 
-The XML goes to stdout unless --output is given; gate progress goes to stderr.
+The XML goes to stdout unless --output (or its alias --out) is given; check progress goes to stderr.
 
 **Exit codes**
 
@@ -385,7 +390,7 @@ beastxpy lock --config PATH --output PATH [--beast-version {1.10.4,10.5.0}] [--s
 | Argument | Value | Required |
 |---|---|---|
 | `--config` | `PATH` | yes |
-| `--output` | `PATH` | yes |
+| `--output`, `--out` | `PATH` | yes |
 | `--beast-version` | `{1.10.4,10.5.0}` | no |
 | `--seeds` | `1,2,3` | no |
 | `--workdir` | `DIR` | no |
@@ -411,12 +416,12 @@ A sealed JSON lock at --output; no paths or credentials.
 
 ### `beastxpy logcombine`
 
-Combine trace or tree logs from several seeds. Note: `--burnin` counts **log rows** on the pure-Python path but **states** on the Java LogCombiner path; the Java path is used whenever the selected jar is available.
+Combine trace or tree logs from several seeds. `--burnin` means the same thing here as in every other command: a whole number is that many rows to drop from the start of every input log, a fraction such as `0.1` is 10% of every input log, and `auto` is not available for combined logs (it needs a single chain to probe).
 
 **Synopsis**
 
 ```
-beastxpy logcombine --logs LOGS [LOGS ...] --output OUTPUT [--burnin BURNIN] [--resample RESAMPLE] [--strip] [--beast-version {1.10.4,10.5.0}]
+beastxpy logcombine --logs LOGS [LOGS ...] --output OUTPUT [--burnin SAMPLES|FRACTION] [--resample RESAMPLE] [--strip] [--beast-version {1.10.4,10.5.0}]
 ```
 
 **Arguments**
@@ -424,8 +429,8 @@ beastxpy logcombine --logs LOGS [LOGS ...] --output OUTPUT [--burnin BURNIN] [--
 | Argument | Value | Required |
 |---|---|---|
 | `--logs` | `LOGS` | yes |
-| `--output` | `OUTPUT` | yes |
-| `--burnin` | `BURNIN` | no |
+| `--output`, `--out` | `OUTPUT` | yes |
+| `--burnin` | `SAMPLES`, `FRACTION` | no |
 | `--resample` | `RESAMPLE` | no |
 | `--strip` | `flag` | no |
 | `--beast-version` | `{1.10.4,10.5.0}` | no |
@@ -440,7 +445,7 @@ beastxpy logcombine --logs runs/demo/1/seed_1_trace.log runs/demo/2/seed_2_trace
 
 **Output**
 
-A combined log file at --output.
+A combined log file at --output. The command echoes the resolved burn-in (`burn-in: 50 rows per input log`) and, when you gave a fraction, a second line with the arithmetic (`burn-in source: 10% of the shortest input log (501 rows) = 50 rows per file`).
 
 **Exit codes**
 
@@ -461,7 +466,7 @@ beastxpy methods --config CONFIG [--output OUTPUT]
 | Argument | Value | Required |
 |---|---|---|
 | `--config` | `CONFIG` | yes |
-| `--output` | `OUTPUT` | no |
+| `--output`, `--out` | `OUTPUT` | no |
 
 **Example**
 
@@ -493,7 +498,7 @@ beastxpy pipeline --config CONFIG [--type {snakemake,nextflow}] [--output-dir OU
 |---|---|---|
 | `--config` | `CONFIG` | yes |
 | `--type` | `{snakemake,nextflow}` | no |
-| `--output-dir` | `OUTPUT_DIR` | no |
+| `--output-dir`, `--outdir`, `--out` | `OUTPUT_DIR` | no |
 
 **Example**
 
@@ -503,7 +508,7 @@ beastxpy pipeline --config examples/config_basic.yaml --type snakemake --output-
 
 **Output**
 
-`--output-dir` (created when missing) gets the pipeline file — `Snakefile` for `--type snakemake`, `main.nf` for `--type nextflow` — and a copy of the YAML config, so that directory is self-contained. The CLI prints `wrote <path>` for the pipeline file only.
+`--output-dir` (created when missing) gets the pipeline file — `Snakefile` for `--type snakemake`, `main.nf` for `--type nextflow` — and a copy of the YAML config, so that directory is self-contained. Point it at a `.smk` / `.nf` file instead and only that one file is written, with no config copy. The CLI prints `wrote <path>` for the pipeline file only.
 
 **Exit codes**
 
@@ -530,7 +535,7 @@ beastxpy quick --alignment ALIGNMENT [--tree-prior TREE_PRIOR] [--subst-model SU
 | `--calibration-yaml` | `CALIBRATION_YAML` | no |
 | `--chain-length` | `CHAIN_LENGTH` | no |
 | `--name` | `NAME` | no |
-| `--output` | `OUTPUT` | no |
+| `--output`, `--out` | `OUTPUT` | no |
 | `--beast-version` | `{1.10.4,10.5.0}` | no |
 | `--beast-validate` | `flag` | no |
 | `--allow-unvalidated` | `flag` | no |
@@ -557,7 +562,7 @@ Render a single offline HTML report for a run directory.
 **Synopsis**
 
 ```
-beastxpy report WORKDIR --output PATH [--lang {en,zh}] [--include-config] [--assessment PATH] [--ess-threshold N] [--no-plot] [--json PATH] [-q]
+beastxpy report WORKDIR --output PATH [--workdir WORKDIR] [--lang {en,zh}] [--include-config] [--assessment PATH] [--ess-threshold N] [--no-plot] [--json PATH] [-q]
 ```
 
 **Arguments**
@@ -565,7 +570,8 @@ beastxpy report WORKDIR --output PATH [--lang {en,zh}] [--include-config] [--ass
 | Argument | Value | Required |
 |---|---|---|
 | `WORKDIR` | `--` | yes |
-| `--output` | `PATH` | yes |
+| `--workdir` | `WORKDIR` | no (same as the `WORKDIR` positional) |
+| `--output`, `--out` | `PATH` | yes |
 | `--lang` | `{en,zh}` | no |
 | `--include-config` | `flag` | no |
 | `--assessment` | `PATH` | no |
@@ -581,6 +587,8 @@ Run `beastxpy run --config examples/config_basic.yaml --workdir runs/demo` first
 ```
 beastxpy report runs/demo --output runs/demo/report.html --lang en
 ```
+
+`WORKDIR` accepts the same layouts as `assess`: the directory `beastxpy run` wrote (`1/`, `seed_1/` or `chain_1/` sub-directories), or one that holds it a level down under `raw/`, `chains/`, `runs/` or `results/`. The assessment JSON is looked up in the directory you pass (`assessment.json`, `assess.json` or `beastxpy.assessment.json`); `--assessment PATH` overrides that. An assessment whose recorded seeds do not match the chains found is reported as found but not used (`assessment: found but not used (it does not describe this workdir)`) instead of being quoted.
 
 **Output**
 
@@ -633,12 +641,12 @@ A field-by-field comparison on stdout; --run re-executes BEAST.
 
 ### `beastxpy run`
 
-Run BEAST over a seed matrix; needs native BEAGLE. `--timeout` defaults to 86400 seconds (24 h) per seed; raise it or run in the background for long divergence-time analyses. A discovered BEAGLE directory is exposed to the BEAST process automatically (`-Djava.library.path` plus the loader path). `--java-only` maps to BEAST's `-java` flag; because BEAST's bundled pure-Java BEAGLE never implemented the site log-likelihood entry point, it is refused up front (exit 1) for any document containing `<treeLikelihood>` - which is every document BeastXPy generates.
+Run BEAST over a seed matrix; needs native BEAGLE. Without a discoverable native BEAGLE library the run is refused before any seed directory is created: it exits with code 2 and prints a line naming the fix (`BEASTX_BEAGLE_<tag>_LIB` and `beastxpy check-environment`); `--allow-no-beagle` is the explicit escape hatch for a JVM that finds the library another way. `--timeout` defaults to 86400 seconds (24 h) per seed; raise it or run in the background for long divergence-time analyses. A discovered BEAGLE directory is exposed to the BEAST process automatically (`-Djava.library.path` plus the loader path). `--java-only` maps to BEAST's `-java` flag; because BEAST's bundled pure-Java BEAGLE never implemented the site log-likelihood entry point, it is refused up front (exit 1) for any document containing `<treeLikelihood>` - which is every document BeastXPy generates.
 
 **Synopsis**
 
 ```
-beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] [--beast-version {1.10.4,10.5.0}] [--timeout TIMEOUT] [--resume] [--rerun-successful] [--checkpoint-every CHECKPOINT_EVERY] [--java-only] [--no-data-check] [--allow-custom-fragments] [--force]
+beastxpy run --config CONFIG [--workdir WORKDIR] [--outdir DIR] [--seeds SEEDS] [--parallel N] [--beast-version {1.10.4,10.5.0}] [--timeout TIMEOUT] [--resume] [--rerun-successful] [--checkpoint-every CHECKPOINT_EVERY] [--java-only] [--beagle-threads N] [--allow-no-beagle] [--no-data-check] [--allow-custom-fragments] [--force]
 ```
 
 **Arguments**
@@ -646,7 +654,7 @@ beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] 
 | Argument | Value | Required |
 |---|---|---|
 | `--config` | `CONFIG` | yes |
-| `--workdir` | `WORKDIR` | no |
+| `--workdir`, `--outdir` | `WORKDIR` | no |
 | `--seeds` | `SEEDS` | no |
 | `--parallel` | `N` | no (default 1; seeds run concurrently) |
 | `--beast-version` | `{1.10.4,10.5.0}` | no |
@@ -655,6 +663,8 @@ beastxpy run --config CONFIG [--workdir WORKDIR] [--seeds SEEDS] [--parallel N] 
 | `--rerun-successful` | `flag` | no |
 | `--checkpoint-every` | `CHECKPOINT_EVERY` | no |
 | `--java-only` | `flag` | no |
+| `--beagle-threads` | `N` | no (BEAGLE thread count handed to BEAST and recorded in `run_meta.json`) |
+| `--allow-no-beagle` | `flag` | no (start BEAST even if no native BEAGLE library is discoverable) |
 | `--no-data-check` | `flag` | no |
 | `--allow-custom-fragments` | `flag` | no (splices `custom_fragments` into the executed XML) |
 | `--force` | `flag` | no |
@@ -669,9 +679,9 @@ beastxpy run --config examples/config_basic.yaml --workdir runs/demo --seeds 1,2
 
 One sub-directory per seed under the workdir.
 
-**Exit codes**
+Exit codes
 
-0 all seeds ok; 1 pre-flight failure (including the `--java-only` refusal) or any seed failed.
+0 all seeds ok; 1 pre-flight failure (including the `--java-only` refusal) or any seed failed; 2 no usable Java, jar or native BEAGLE library, so nothing was started.
 
 ### `beastxpy trace`
 
@@ -680,7 +690,7 @@ Trace-file statistics in pure Python: ESS, ACT, HPD.
 **Synopsis**
 
 ```
-beastxpy trace --log LOG [--burnin BURNIN] [--ess-threshold ESS_THRESHOLD] [--plot PLOT] [--json]
+beastxpy trace --log LOG [--burnin SAMPLES|FRACTION|auto] [--ess-threshold ESS_THRESHOLD] [--plot PLOT] [--json]
 ```
 
 **Arguments**
@@ -688,7 +698,7 @@ beastxpy trace --log LOG [--burnin BURNIN] [--ess-threshold ESS_THRESHOLD] [--pl
 | Argument | Value | Required |
 |---|---|---|
 | `--log` | `LOG` | yes |
-| `--burnin` | `BURNIN` | no |
+| `--burnin` | `SAMPLES`, `FRACTION`, `auto` | no |
 | `--ess-threshold` | `ESS_THRESHOLD` | no |
 | `--plot` | `PLOT` | no |
 | `--json` | `flag` | no |
@@ -698,12 +708,12 @@ beastxpy trace --log LOG [--burnin BURNIN] [--ess-threshold ESS_THRESHOLD] [--pl
 Run `beastxpy run --config examples/config_basic.yaml --workdir runs/demo` first.
 
 ```
-beastxpy trace --log runs/demo/1/seed_1_trace.log
+beastxpy trace --log runs/demo/1/seed_1_trace.log --burnin 0.1
 ```
 
 **Output**
 
-A statistics table on stdout; optional plot and JSON.
+A statistics table on stdout; optional plot and JSON. The first line echoes the resolved burn-in and the request behind it: `burnin: 50 samples (removed inside every chain; clamped to keep 2 samples) [requested 10% of each chain]`.
 
 **Exit codes**
 
@@ -711,12 +721,12 @@ A statistics table on stdout; optional plot and JSON.
 
 ### `beastxpy tree-annotate`
 
-Annotate a tree log with clade support. Note: `--heights ca` (common-ancestor heights) requires the Java TreeAnnotator; it is refused under `--python-only` and when no usable jar is found.
+Annotate a tree log with clade support. `--burnin` means the same thing here as in every other command, counted in trees: a whole number drops that many trees from the start of the log, a fraction such as `0.1` drops 10% of every tree set, and `auto` is not available (tree annotation has no Geweke probe). Note: `--heights ca` (common-ancestor heights) requires the Java TreeAnnotator; it is refused under `--python-only` and when no usable jar is found.
 
 **Synopsis**
 
 ```
-beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mean,ca}] [--burnin BURNIN] [--limit LIMIT] [--python-only] [--tip-dates FILE] [--heterochronous] [--beast-version {1.10.4,10.5.0}]
+beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mean,ca}] [--burnin TREES|FRACTION] [--limit LIMIT] [--python-only] [--tip-dates FILE] [--heterochronous] [--beast-version {1.10.4,10.5.0}]
 ```
 
 **Arguments**
@@ -724,9 +734,9 @@ beastxpy tree-annotate --trees TREES --output OUTPUT [--heights {keep,median,mea
 | Argument | Value | Required |
 |---|---|---|
 | `--trees` | `TREES` | yes |
-| `--output` | `OUTPUT` | yes |
+| `--output`, `--out` | `OUTPUT` | yes |
 | `--heights` | `{keep,median,mean,ca}` | no |
-| `--burnin` | `BURNIN` | no |
+| `--burnin` | `TREES`, `FRACTION` | no |
 | `--limit` | `LIMIT` | no |
 | `--python-only` | `flag` | no |
 | `--tip-dates` | `FILE` | no |
@@ -743,7 +753,7 @@ beastxpy tree-annotate --trees runs/demo/1/seed_1_tree.log --output tree.tre
 
 **Output**
 
-An annotated tree file at --output.
+An annotated tree file at --output. The command echoes `burn-in: 50 trees` and, for a fraction, a `burn-in source:` line with the arithmetic (`10% of 501 trees = 50 trees`).
 
 **Exit codes**
 
@@ -751,7 +761,7 @@ An annotated tree file at --output.
 
 ### `beastxpy validate`
 
-Validate an existing XML file; `--beast` adds Gate 3.
+Validate an existing XML file; `--beast` adds Java validation.
 
 **Synopsis**
 

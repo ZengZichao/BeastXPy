@@ -2,42 +2,42 @@
 
 [English](validation.md) | [中文](../zh/validation.md)
 
-BeastXPy runs four gates. Each answers a different question, and the difference matters when you read a result.
+BeastXPy runs four checks. Each answers a different question, and the difference matters when you read a result.
 
-| Gate | Question | Engine |
+| Check | Question | Engine |
 |---|---|---|
-| 0 | Is the YAML a valid, self-consistent analysis? | pure Python |
-| 1 | Is the generated XML structurally valid BEAST 1? | pure Python |
-| 2 | Are the calibrations usable and non-contradictory? | pure Python |
-| 3 | Does the official BEAST jar accept and instantiate it? | Java |
+| Config check | Is the YAML a valid, self-consistent analysis? | pure Python |
+| XML structure check | Is the generated XML structurally valid BEAST 1? | pure Python |
+| Model check | Are the calibrations usable and non-contradictory? | pure Python |
+| Java validation | Does the official BEAST jar accept and instantiate it? | Java |
 
 (BEAST: Drummond & Rambaut 2007, Drummond et al. 2012 - see [references](references.md).)
 
-## Step 1 — Read the gate lines
+## Step 1 — Read the check lines
 
-`beastxpy generate --config demo.yaml --output demo.xml --beast-validate` prints one line per gate on stderr. This is the real output for the [quickstart](quickstart.md) demo config:
+`beastxpy generate --config demo.yaml --output demo.xml --beast-validate` prints one line per check on stderr. This is the real output for the [quickstart](quickstart.md) demo config:
 
 ```
-Gate 0 (parse-time, before the 3 generation gates): demo.yaml
-Gate 0: OK
-Gate 1/3: OK (0 warning(s), 0 error(s))
-Gate 2/3: OK (4 finding(s))
-  Gate 2 [info] LOGNORMAL_LOG_SPACE_MEAN calibration root: calibration 'root' does not set meanInRealSpace in the YAML, so BeastXPy writes meanInRealSpace="false" and BEAST reads mean=3.4 and stdev=0.5 in log space. (The YAML default is log space; BEAST's own XML attribute default is the opposite - an omitted meanInRealSpace with mean/stdev is a real-space mean, which is why the attribute is written explicitly. BEAUti also defaults to a real-space mean.) With offset 0 the actual prior median is 29.96 and the 95% interval is [11.25, 79.84]. Set parameters.meanInRealSpace: true if you intended mean to be the real-space mean (e.g. a date in Ma).
-  Gate 2 [info] AUTO_PRIOR clock.rate: automatic prior applied: clock.rate ~ oneOnXPrior (BeastXPy convention); override under parameter_priors
-  Gate 2 [info] AUTO_PRIOR frequencies: automatic prior applied: frequencies ~ uniformPrior(lower=0, upper=1) (BeastXPy convention); override under parameter_priors
-  Gate 2 [info] AUTO_PRIOR yule.birthRate: automatic prior applied: yule.birthRate ~ logNormalPrior(mean=2, stdev=1.5, offset=0.0, meanInRealSpace=false) (BEAUti-1.10.4 convention); override under parameter_priors
-Gate 3/3: BEAST 1.10.4 validation: OK [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim]
+Config check (parse-time, before generation): demo.yaml
+Config check: OK
+XML structure check: OK (0 warning(s), 0 error(s))
+Model check: OK (4 finding(s))
+  Model check [info] LOGNORMAL_LOG_SPACE_MEAN calibration root: calibration 'root' does not set meanInRealSpace in the YAML, so BeastXPy writes meanInRealSpace="false" and BEAST reads mean=3.4 and stdev=0.5 in log space. (BEAST 1.10.4's logNormalPrior parser defaults meanInRealSpace to false when the attribute is omitted - LogNormalDistributionModelParser reads getAttribute(MEAN_IN_REAL_SPACE, false) - so the generated document and a hand-written document without the attribute mean the same thing.) With offset 0 the actual prior median is 29.96 and the 95% interval is [11.25, 79.84]. Set parameters.meanInRealSpace: true if you intended mean to be the real-space mean (e.g. a date in Ma).
+  Model check [info] AUTO_PRIOR clock.rate: automatic prior applied: clock.rate ~ oneOnXPrior (BeastXPy convention); override under parameter_priors
+  Model check [info] AUTO_PRIOR frequencies: automatic prior applied: frequencies ~ uniformPrior(lower=0, upper=1) (BeastXPy convention); override under parameter_priors
+  Model check [info] AUTO_PRIOR yule.birthRate: automatic prior applied: yule.birthRate ~ logNormalPrior(mean=2, stdev=1.5, offset=0.0, meanInRealSpace=false) (BEAUti-1.10.4 convention); override under parameter_priors
+Java validation: BEAST 1.10.4: OK [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim]
   WARNING: this was NOT a native-BEAGLE validation: mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim. Only the `beagle` mode uses the full official parser set with a native initial likelihood/posterior; install native BEAGLE and re-run for that stronger evidence.
 ```
 
 How to read it:
 
-* `Gate 2 [info]` lines are informational, not faults: they restate what the log-space calibration mean actually means and name every automatic prior BeastXPy added (overridable under `parameter_priors`).
-* The bracketed field on the Gate 3 line names the mode actually used. On a machine with native BEAGLE it reads `[mode=beagle ...]`, the WARNING line disappears, and the evidence is full official validation.
+* `Model check [info]` lines are informational, not faults: they restate what the log-space calibration mean actually means and name every automatic prior BeastXPy added (overridable under `parameter_priors`).
+* The bracketed field on the `Java validation` line names the mode actually used. On a machine with native BEAGLE it reads `[mode=beagle ...]`, the WARNING line disappears, and the evidence is full official validation.
 
-Exit code 0 means **every requested gate actually ran and passed**. The distinct exit codes: 1 = Gate 0-2 failure or bad config; 2 = Gate 3 could not run (no Java/jar); 3 = Gate 3 ran and BEAST rejected the document.
+Exit code 0 means **every requested check actually ran and passed**. The distinct exit codes: 1 = config-check, XML-structure or model-check failure, or a bad config; 2 = Java validation could not run (no Java/jar); 3 = Java validation ran and BEAST rejected the document.
 
-Gate 1 matches element names **case-sensitively**, because BEAST's parser registry is case-sensitive. A document containing `<TreeModel>` is rejected with `ELEMENT_CASE_MISMATCH` (the finding names the canonical `<treeModel>`), rather than silently accepted.
+The XML structure check matches element names **case-sensitively**, because BEAST's parser registry is case-sensitive. A document containing `<TreeModel>` is rejected with `ELEMENT_CASE_MISMATCH` (the finding names the canonical `<treeModel>`), rather than silently accepted. It also checks attributes against a table built from the official parsers: an unknown attribute name, a value that is not an integer, a number or a boolean where BEAST expects one, and a value outside BEAST's own allowed list are all rejected - the same documents BEAST would refuse. `beastxpy/data/xml_attributes.json` holds that table for both BEAST versions, `tools/patch_xml_attributes.py` regenerates it from the packaged jars, and `python tools/patch_xml_attributes.py --check` fails if the committed table has drifted from them.
 
 ## Step 2 — Validate an existing XML
 
@@ -45,7 +45,7 @@ Gate 1 matches element names **case-sensitively**, because BEAST's parser regist
 beastxpy validate --xml demo.xml --beast --beast-version 1.10.4
 ```
 
-Here the labels differ slightly: `Gate 1/2` is the pure-Python structural validation, `Gate 2/2` the BEAST validation. Exit codes: 0 ok; 1 structural errors; 2 BEAST validation could not run; 3 BEAST rejected it.
+Here the labels differ slightly: `XML structure check` is the pure-Python structural validation, `Java validation` the BEAST validation. Exit codes: 0 ok; 1 structural errors; 2 BEAST validation could not run; 3 BEAST rejected it.
 
 ## Step 3 — Reproduce the repository matrices
 
@@ -54,26 +54,26 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" --mode java-
 python tools/validate_coverage.py
 ```
 
-The three steps above are the everyday surface. The rest of this page explains what the Gate 3 evidence does and does not prove.
+The three steps above are the everyday surface. The rest of this page explains what the Java validation evidence does and does not prove.
 
-## What Gate 3 actually runs
+## What Java validation actually runs
 
 `--beast-validate` invokes the BEAST jar with an XML parse, MCMC object construction and a finite initial posterior evaluation. A `passed` status means the official parser accepted the document and the model graph could be built.
 
-The low-level result has four states, never two: `executed-pass`, `executed-fail` (BEAST ran and rejected it), `not-run` (validation never started: timeout, missing XML, missing validator class) and `environment-missing` (no usable Java or jar). Every state carries a reason. The public CLI/API facade collapses `environment-missing` into `not-run` and keeps the distinction in `raw_status` and `environment_error` in the JSON, so the four-state detail is never lost. A gate that did not run is never rendered as `OK`.
+The low-level result has four states, never two: `executed-pass`, `executed-fail` (BEAST ran and rejected it), `not-run` (validation never started: timeout, missing XML, missing validator class) and `environment-missing` (no usable Java or jar). Every state carries a reason. The public CLI/API facade collapses `environment-missing` into `not-run` and keeps the distinction in `raw_status` and `environment_error` in the JSON, so the four-state detail is never lost. A check that did not run is never rendered as `OK`.
 
 ## Validation modes
 
-Gate 3 runs in the strongest mode the machine supports:
+Java validation runs in the strongest mode the machine supports:
 
 | Mode | What it does | Parser used for the likelihood |
 |---|---|---|
-| `parse` | XML parse only | official set + project `treeLikelihood` shim (see below) |
-| `instantiate` | parse + build the MCMC object graph **and read the initial posterior score**; native BEAGLE is not required, so the likelihood core is whichever the jar selects | official |
-| `java-core` | parse + instantiate + initial posterior | official set + project `treeLikelihood` shim (see below) |
-| `beagle` | parse + instantiate + real native likelihood | official |
+| `parse` | XML parse check only | official set + project `treeLikelihood` shim (see below) |
+| `instantiate` | model construction check: parse + build the MCMC object graph **and read the initial posterior score**; native BEAGLE is not required, so the likelihood core is whichever the jar selects | official |
+| `java-core` | Java core check: parse + instantiate + initial posterior through the project shim | official set + project `treeLikelihood` shim (see below) |
+| `beagle` | likelihood library check: parse + instantiate + real native likelihood | official |
 
-**The `parse` and `java-core` modes substitute a BeastXPy-supplied parser for the `<treeLikelihood>` subtree only.** BEAST's bundled pure-Java BEAGLE never implements the site log-likelihood entry point, so the legacy Java likelihood core is used instead. That parser is a validation harness component, not BEAST functionality and not a supported analysis path. Its syntax rules are a line-for-line mirror of `dr.evomodelxml.treelikelihood.BeagleTreeLikelihoodParser.rules` from both bundled BEAST versions, and a reflection test (`tests/test_beast_validation.py::test_shim_syntax_rules_equal_official_parser`) fails if they diverge. Gate 3 also records `tree_likelihood_rule_source=shim` or `official` in the environment stage and in the JSON result. A `<branchModel>` child is accepted by the mirrored rules but the shim cannot evaluate it; in that case it emits a `SHIM_BRANCH_MODEL` warning and uses only `<siteModel>`. `instantiate` and `beagle` run the stock official parser set; only `beagle` additionally requires a native hmsbeagle library, which is why native BEAGLE validation is the stronger evidence. The selection is automatic per BEAST version: `beagle` when a native hmsbeagle library is discoverable (`BEASTX_BEAGLE_<version>_LIB`, `BEASTX_BEAGLE_LIB`, `BEAGLE_HOME` or `BEAGLE_LIB`, each also tried with `/lib` and `/bin` appended, or a `beagle` directory next to the selected jar), otherwise `java-core`. A library that exists but fails to load is reported and the weaker core is used — an unusable BEAGLE is an environment fault, not a defect in the generated XML.
+**The `parse` and `java-core` modes substitute a BeastXPy-supplied parser for the `<treeLikelihood>` subtree only.** BEAST's bundled pure-Java BEAGLE never implements the site log-likelihood entry point, so the legacy Java likelihood core is used instead. That parser is a validation harness component, not BEAST functionality and not a supported analysis path. Its syntax rules are a line-for-line mirror of `dr.evomodelxml.treelikelihood.BeagleTreeLikelihoodParser.rules` from both bundled BEAST versions, and a reflection test (`tests/test_beast_validation.py::test_shim_syntax_rules_equal_official_parser`) fails if they diverge. Java validation also records `tree_likelihood_rule_source=shim` or `official` in the environment stage and in the JSON result. A `<branchModel>` child is accepted by the mirrored rules but the shim cannot evaluate it; in that case it emits a `SHIM_BRANCH_MODEL` warning and uses only `<siteModel>`. `instantiate` and `beagle` run the stock official parser set; only `beagle` additionally requires a native hmsbeagle library, which is why native BEAGLE validation is the stronger evidence. The selection is automatic per BEAST version: `beagle` when a native hmsbeagle library is discoverable (`BEASTX_BEAGLE_<version>_LIB`, `BEASTX_BEAGLE_LIB`, `BEAGLE_HOME` or `BEAGLE_LIB`, each also tried with `/lib` and `/bin` appended, or a `beagle` directory next to the selected jar), otherwise `java-core`. A library that exists but fails to load is reported and the weaker core is used — an unusable BEAGLE is an environment fault, not a defect in the generated XML.
 
 ### Evidence strength (what a claim means)
 
@@ -102,7 +102,7 @@ The following matrix was run from this checkout on 2026-10-22 (Linux x86_64, Tem
 | 1.10.4 | `beagle` | 3.1.2 (built from source, SHA-256 `dd872b48...`) | 16/16 |
 | 10.5.0 | `beagle` | 4.0.1 (built from source, SHA-256 `9d258cd9...`) | 16/16 |
 
-The matrices were rerun on 2026-12-11 with BeastXPy 0.1.2, macOS arm64, JDK 17.0.20 and BEAGLE 3.1.2 / 4.0.1 built from the same pinned archives. The complete evidence package (per-configuration stdout/stderr, generated XML, jar and library SHA-256, exact JVM commands, exit codes and CSVs) is shipped under `validation_evidence/`: java-core 32/32 examples, native-beagle 16/16 for each BEAST version, and 12/12 (1.10.4) plus 15/15 (10.5.0) coverage fixtures. Both beagle rows are full-parser, real-likelihood validation. The same checkout also passed every version-applicable coverage fixture in `examples/coverage/` (12/12 for BEAST 1.10.4 and 15/15 for BEAST X 10.5.0; three fixtures are gated to 10.5.0). The `beagle` rows are replayable: `tools/run_beagle_evidence.py` downloads the pinned BEAGLE archive, verifies its SHA-256, builds it (BEAGLE 4.0.1 with CMake, BEAGLE 3.1.2 with autotools), runs the matrix and writes `evidence.json` with commands, hashes and pass counts. The CI job `beagle-evidence` runs that script once per BEAST version on every push and uploads both artifacts. Building automatically requires a JDK; on a non-ASCII checkout path, build BEAGLE 3.1.2 from an ASCII directory (its autotools `javac` probe runs under `LC_ALL=C`).
+The matrices were rerun on 2026-12-11 with BeastXPy 0.1.2, macOS arm64, JDK 17.0.20 and BEAGLE 3.1.2 / 4.0.1 built from the same pinned archives. The complete evidence package (per-configuration stdout/stderr, generated XML, jar and library SHA-256, exact JVM commands, exit codes and CSVs) is shipped under `validation_evidence/`: java-core 32/32 examples, native-beagle 16/16 for each BEAST version, and 12/12 (1.10.4) plus 15/15 (10.5.0) coverage fixtures. Both beagle rows are full-parser, real-likelihood validation. The same checkout also passed every version-applicable coverage fixture in `examples/coverage/` (12/12 for BEAST 1.10.4 and 15/15 for BEAST X 10.5.0; three fixtures apply only to 10.5.0). The `beagle` rows are replayable: `tools/run_beagle_evidence.py` downloads the pinned BEAGLE archive, verifies its SHA-256, builds it (BEAGLE 4.0.1 with CMake, BEAGLE 3.1.2 with autotools), runs the matrix and writes `evidence.json` with commands, hashes and pass counts. The CI job `beagle-evidence` runs that script once per BEAST version on every push and uploads both artifacts. Building automatically requires a JDK; on a non-ASCII checkout path, build BEAGLE 3.1.2 from an ASCII directory (its autotools `javac` probe runs under `LC_ALL=C`).
 
 A `java-core`-only run remains the fallback when native BEAGLE is unavailable. It instantiates the official object graph and evaluates a legacy pure-Java initial posterior through the project shim; as the *Evidence strength* table shows, it is weaker evidence than a `beagle` row and does not cover the official `treeLikelihood` parser or `branchModel` semantics.
 
@@ -183,4 +183,4 @@ These are complete, per-replicate results from `recovery_summary.json`, not a se
 
 ## `--allow-unvalidated`
 
-It exists for debugging. Output produced under it is labelled `UNVALIDATED` and is never printed as `OK`. It does not apply to custom fragments: a spliced document must pass Gate 3 or generation is refused.
+It exists for debugging. Output produced under it is labelled `UNVALIDATED` and is never printed as `OK`. It does not apply to custom fragments: a spliced document must pass Java validation or generation is refused.

@@ -1,4 +1,4 @@
-"""Calibration diagnostics for BeastXPy (Gate 2 + ``diagnose`` command).
+"""Calibration diagnostics for BeastXPy (Model check + ``diagnose`` command).
 
 Implements the calibration-validation layer of the four-gate scheme over the
 parsed :class:`BEASTConfig`:
@@ -590,7 +590,7 @@ class CalibrationDiagnostics:
         These are generation-layer issues: ``calibration.constrained_taxa_fragment``
         must target the stem node for stem calibrations and must not emit a
         ``<tmrca>`` constraint when ``monophyletic=False``.  They are surfaced
-        as notes (not errors) so Gate 2 does not false-positive; the fix itself
+        as notes (not errors) so Model check does not false-positive; the fix itself
         lives in ``calibration.py``.
         """
         for cal in self.config.calibrations:
@@ -655,10 +655,12 @@ class CalibrationDiagnostics:
                     f'YAML, so BeastXPy writes meanInRealSpace="false" and BEAST '
                     f"reads mean={params.get('mean')!r} and "
                     f"stdev={params.get('stdev', params.get('S'))!r} in log space. "
-                    f"(The YAML default is log space; BEAST's own XML attribute "
-                    f"default is the opposite - an omitted meanInRealSpace with "
-                    f"mean/stdev is a real-space mean, which is why the attribute "
-                    f"is written explicitly. BEAUti also defaults to a real-space mean.) "
+                    f"(BEAST 1.10.4's logNormalPrior parser defaults "
+                    f"meanInRealSpace to false when the attribute is omitted - "
+                    f"LogNormalDistributionModelParser reads "
+                    f"getAttribute(MEAN_IN_REAL_SPACE, false) - so the generated "
+                    f"document and a hand-written document without the attribute "
+                    f"mean the same thing.) "
                     f"With offset {offset:g} the actual prior median is "
                     f"{median:.4g} and the 95% interval is {interval_text}. "
                     f"Set parameters.meanInRealSpace: true if you intended "

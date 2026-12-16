@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Produce replayable ``beagle``-mode Gate-3 evidence.
+"""Produce replayable ``beagle``-mode Java-validation evidence.
 
 This is the one-command companion to the CI ``beagle-evidence`` job:
 
