@@ -29,6 +29,20 @@ beast_versions:
   - "1.10.4"
   - "10.5.0"
 
+# What this manifest covers, stated once so "supported" is never read as
+# "every BEAST X element is exposed".
+scope:
+  summary: >-
+    BeastXPy generates the model subset shared by BEAST 1.10.4 and BEAST X
+    10.5.0, plus three BEAST X only features (age statistics, amino-acid
+    mixtures and tree reports). BEAST X elements outside that subset are
+    validated but not generated.
+  evidence_basis: "the intersection of both distributions' official parser stores"
+  x_only_features:
+    - age_statistic
+    - amino_acid_mixture
+    - tree_report
+
 features:
   # ------------------------------------------------------------------ core
   - id: nucleotide_substitution_models

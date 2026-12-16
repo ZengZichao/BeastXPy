@@ -26,7 +26,7 @@ class RegistryError(ValueError):
 # ---------------------------------------------------------------------------
 # Calibration/parameter prior distributions
 #
-# These tables are the single source of truth shared by Gate 0 (config.py)
+# These tables are the single source of truth shared by Config check (config.py)
 # and the XML boundary (``distribution_attrs``).  Keys are canonical parameter
 # names; aliases are normalised in config.py before they reach this module.
 # ---------------------------------------------------------------------------
@@ -686,10 +686,9 @@ class ModelRegistry:
     def distribution_attrs(dist_type: str, params: Dict[str, Any], offset: float) -> Dict[str, Any]:
         """Map distribution type + canonical parameters onto BEAST attributes.
 
-                ``offset`` is written only for the distributions whose BEAST prior
-                parser accepts it, and always for Poisson (whose ``offset`` attribute
-                is mandatory).  Unsupported combinations are rejected by Gate 0
-        .
+        ``offset`` is written only for the distributions whose BEAST prior
+        parser accepts it, and always for Poisson (whose ``offset`` attribute
+        is mandatory).  Unsupported combinations are rejected by Config check.
         """
         attrs: Dict[str, Any] = {}
         if dist_type == "normal":

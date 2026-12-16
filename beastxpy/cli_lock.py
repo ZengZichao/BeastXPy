@@ -39,6 +39,7 @@ def register(sub: Any) -> None:
     p.add_argument("--config", required=True, metavar="PATH", help="YAML config to lock")
     p.add_argument(
         "--output",
+        "--out",
         required=True,
         metavar="PATH",
         help="path of the lock file to write (conventionally beastxpy.lock)",

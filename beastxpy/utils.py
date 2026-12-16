@@ -574,3 +574,53 @@ def distribution_mean(dist_type: str, params: Dict[str, Any], offset: Optional[f
     except (KeyError, TypeError, ValueError, ZeroDivisionError):
         return None
     return None
+
+
+# ---------------------------------------------------------------------------
+# Burn-in
+# ---------------------------------------------------------------------------
+
+#: Burn-in specification: ``"auto"``, a float fraction of every chain, or an
+#: integer count of samples/trees.  ``trace``, ``tree-annotate``,
+#: ``logcombine`` and ``assess`` all parse ``--burnin`` with
+#: :func:`parse_burnin_spec`, so the same value means the same thing in every
+#: command: ``0.1`` is 10% of each chain, ``200`` is 200 samples/trees, and
+#: ``auto`` selects the Geweke-based automatic burn-in where it is available.
+BURNIN_AUTO = "auto"
+
+
+def parse_burnin_spec(raw: Any) -> Union[str, float, int]:
+    """Parse a ``--burnin`` value into ``"auto"``, a fraction or a count.
+
+    Rules (identical for every command):
+
+    * ``auto`` -> :data:`BURNIN_AUTO`;
+    * a number written with a decimal point or exponent (``0.1``, ``1e-1``)
+      -> a fraction that must satisfy ``0 <= value < 1``;
+    * an integer written without a decimal point (``200``) -> that many
+      samples (trace/assess) or trees (tree-annotate/logcombine).
+
+    Raises:
+        ValueError: For anything else, with a message that names both forms.
+    """
+    text = str(raw).strip()
+    if text.casefold() == BURNIN_AUTO:
+        return BURNIN_AUTO
+    looks_like_count = re.fullmatch(r"[+-]?\d+", text) is not None
+    try:
+        value = float(text)
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"expected 'auto', a fraction such as 0.1, or a whole number of "
+            f"samples such as 200, got {raw!r}"
+        ) from None
+    if looks_like_count:
+        if value < 0:
+            raise ValueError(f"burn-in cannot be negative, got {raw!r}")
+        return int(value)
+    if not 0.0 <= value < 1.0:
+        raise ValueError(
+            f"a fractional burn-in must satisfy 0 <= value < 1, got {raw!r}; "
+            "write 200 (no decimal point) for a sample/tree count"
+        )
+    return value

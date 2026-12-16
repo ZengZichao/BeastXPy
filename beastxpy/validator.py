@@ -1,6 +1,6 @@
-"""Validation subsystem for BeastXPy (Gate 1 pure Python + Gate 3 BEAST).
+"""Validation subsystem for BeastXPy (XML structure check pure Python + Java validation BEAST).
 
-Gate 1 (:class:`XMLValidator`) is a structural and semantic validator over a
+XML structure check (:class:`XMLValidator`) is a structural and semantic validator over a
 BEAST 1 XML document.  Its element vocabulary is generated from real evidence
 (``beastxpy/data/xml_spec.json``, see ``tools/patch_xml_spec.py``): parser
 names from the official BEAST jars/source trees, element names accepted by
@@ -9,7 +9,7 @@ corpora of BEAST 1.10.4 and BEAST X 10.5.0.  Hand-written ``EXTRA`` lists are
 not used, so names such as ``generalizedSkyline`` or ``bayesianSkyline`` are
 reported as unknown.
 
-Gate 1 checks:
+It checks:
 
 * well-formedness (``defusedxml``), root ``<beast>``, unique ids, resolvable
   and *backward* ``idref`` references (declaration must precede use),
@@ -24,7 +24,7 @@ Gate 1 checks:
 * estimated-parameter detection from operator/prior cross references
   (bounds alone never make a parameter estimated).
 
-Gate 3 wraps ``BeastXValidator`` (Java) and reports a four-state result:
+Java validation wraps ``BeastXValidator`` (Java) and reports a four-state result:
 ``executed-pass``, ``executed-fail``, ``not-run`` or ``environment-missing``.
 Availability of Java is established by executing the discovered runtime and
 parsing ``java.version``; vendor strings are never used as a gate.
@@ -62,7 +62,7 @@ GATE3_STATUSES = (
     GATE3_ENVIRONMENT_MISSING,
 )
 
-#: The four Gate 3 evidence modes, strongest last.  They are *not* a cumulative
+#: The four Java validation evidence modes, strongest last.  They are *not* a cumulative
 #: ladder (see docs/en/validation.md): each row covers different dimensions.
 #: Kept as a tuple so documentation, figures and tests read one list instead of
 #: re-spelling the names.
@@ -156,6 +156,67 @@ def _entry_versions(entry: Dict[str, Any]) -> List[str]:
     return []
 
 
+#: Attribute rules per BEAST version, loaded lazily from
+#: ``data/xml_attributes.json`` (generated from the official jars by
+#: ``tools/patch_xml_attributes.py``).
+_ATTRIBUTE_SPEC: Optional[Dict[str, Any]] = None
+
+
+def _load_attribute_spec() -> Dict[str, Any]:
+    global _ATTRIBUTE_SPEC
+    if _ATTRIBUTE_SPEC is None:
+        path = Path(__file__).parent / "data" / "xml_attributes.json"
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                loaded = json.load(handle)
+        except (OSError, json.JSONDecodeError):
+            loaded = {}
+        _ATTRIBUTE_SPEC = loaded if isinstance(loaded, dict) else {}
+    return _ATTRIBUTE_SPEC
+
+
+def _attribute_table(version: str) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """Return ``{element: {attribute: rule}}`` for ``version``.
+
+    ``both`` uses the intersection: an attribute must be declared, with the
+    same type and the same accepted values, by both distributions.
+    """
+    tables = _load_attribute_spec().get("attributes") or {}
+    if version in tables and isinstance(tables[version], dict):
+        return tables[version]
+    first = tables.get("1.10.4") or {}
+    second = tables.get("10.5.0") or {}
+    merged: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for element in set(first) & set(second):
+        shared = set(first[element]) & set(second[element])
+        merged[element] = {
+            name: first[element][name]
+            for name in shared
+            if first[element][name] == second[element][name]
+        }
+    return merged
+
+
+def _attribute_type_problem(type_name: str, raw: str) -> Optional[str]:
+    """Return why ``raw`` is not a valid value for ``type_name`` (else None)."""
+    text = raw.strip()
+    if type_name in ("int", "long"):
+        if re.fullmatch(r"[+-]?\d+", text) is None:
+            return "is not an integer; BEAST rejects the value"
+        return None
+    if type_name == "float":
+        try:
+            float(text)
+        except ValueError:
+            return "is not a number; BEAST rejects the value"
+        return None
+    if type_name == "boolean":
+        if text.lower() not in ("true", "false"):
+            return "is not true or false; BEAST rejects the value"
+        return None
+    return None
+
+
 def spec_summary() -> Dict[str, Any]:
     """Return a compact, machine-readable description of the loaded spec."""
     spec = _load_spec()
@@ -207,7 +268,7 @@ def _severity_sort_key(finding: ValidationFinding) -> Tuple[int, str, str]:
 
 
 class XMLValidationError(ValueError):
-    """Raised when a document fails Gate 1 (all findings collected below)."""
+    """Raised when a document fails XML structure check (all findings collected below)."""
 
     def __init__(self, findings: List[ValidationFinding]) -> None:
         self.findings = findings
@@ -217,12 +278,12 @@ class XMLValidationError(ValueError):
 
 
 # ---------------------------------------------------------------------------
-# Gate 1 validator
+# XML structure check validator
 # ---------------------------------------------------------------------------
 
 
 class XMLValidator:
-    """Pure-Python Gate 1 validator over BEAST 1 XML documents."""
+    """Pure-Python XML structure check validator over BEAST 1 XML documents."""
 
     def __init__(self, beast_version: str = "1.10.4", strict: bool = True) -> None:
         if beast_version not in TARGET_VERSIONS:
@@ -412,6 +473,8 @@ class XMLValidator:
                     "DANGLING_IDREF",
                 )
 
+        self._check_attributes()
+
     def _check_parameter_attrs(self, element, path: str) -> None:
         """Validate numeric vectors, dimension agreement and every bound."""
         if element.get("idref") is not None:
@@ -579,6 +642,65 @@ class XMLValidator:
                     f"(versions: {', '.join(versions) or 'none'}){extra}",
                     "VERSION_GATE",
                 )
+
+    # -- attributes (names, types, enumerations) -----------------------
+    def _check_attributes(self) -> None:
+        """Reject attribute names/types/values BEAST rejects.
+
+        The table comes from the official jars (``data/xml_attributes.json``,
+        generated by ``tools/patch_xml_attributes.py``): the attributes each
+        parser declares, their type and - when BEAST declares one - the list of
+        accepted values.
+
+        Some BEAST parsers read an attribute without declaring a rule, so an
+        attribute name that is declared for *any* element of the same BEAST
+        version is accepted on every element; only a name that no parser in
+        that version knows (``foo="bar"``) is reported as unknown.  This keeps
+        the check free of false positives on valid BEAST documents while still
+        catching typos and wrong value types, which BEAST itself rejects.
+        """
+        table = _attribute_table(self.beast_version)
+        if not table:
+            return
+        vocabulary = {name for attrs in table.values() for name in attrs}
+        global_ok = {"id", "idref"}
+        for element, path in self._paths:
+            if element.get("idref") is not None:
+                continue
+            rules = table.get(element.tag)
+            if not rules:
+                continue
+            for name, raw in element.attrib.items():
+                if name in global_ok:
+                    continue
+                if name not in rules:
+                    if name in vocabulary:
+                        continue
+                    self._error(
+                        path,
+                        f"unknown attribute {name!r} on <{element.tag}> (typo?); "
+                        "no BEAST parser in this version declares it and BEAST "
+                        "rejects the document with 'Unhandled attribute'",
+                        "UNKNOWN_ATTRIBUTE",
+                    )
+                    continue
+                rule = rules[name]
+                values = rule.get("values") or []
+                if values and raw not in values:
+                    self._error(
+                        path,
+                        f"{element.tag} {name}={raw!r} is not one of the values "
+                        f"BEAST accepts ({', '.join(str(v) for v in values)})",
+                        "ATTRIBUTE_ENUM",
+                    )
+                    continue
+                problem = _attribute_type_problem(str(rule.get("type") or ""), raw)
+                if problem:
+                    self._error(
+                        path,
+                        f"{element.tag} {name}={raw!r} {problem}",
+                        "ATTRIBUTE_TYPE",
+                    )
 
     # -- required attributes ------------------------------------------
     def _check_required_attributes(self) -> None:
@@ -1239,21 +1361,21 @@ def _has_implicit_prior(pid: str, path: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Convenience Gate 1 entry points
+# Convenience XML structure check entry points
 # ---------------------------------------------------------------------------
 
 
 def validate_xml_string(
     xml_str: str, beast_version: str = "1.10.4", strict: bool = True
 ) -> List[ValidationFinding]:
-    """Validate a BEAST 1 XML string; returns the finding list (Gate 1)."""
+    """Validate a BEAST 1 XML string; returns the finding list (XML structure check)."""
     return XMLValidator(beast_version=beast_version, strict=strict).validate_string(xml_str)
 
 
 def validate_xml_file(
     path: str, beast_version: str = "1.10.4", strict: bool = True
 ) -> List[ValidationFinding]:
-    """Validate a BEAST 1 XML file; returns the finding list (Gate 1)."""
+    """Validate a BEAST 1 XML file; returns the finding list (XML structure check)."""
     return XMLValidator(beast_version=beast_version, strict=strict).validate_file(path)
 
 
@@ -1634,7 +1756,7 @@ def _reference_install_dirs(version: str, search_root: Path) -> List[Path]:
     """Official BEAST distribution roots beside ``search_root``.
 
     The reference bundle uses several directory spellings (``BEASTv1.10.4``,
-    ``BEAST.v1.10.4/BEAST v1.10.4``, ...), and Gate 3 must not silently fall
+    ``BEAST.v1.10.4/BEAST v1.10.4``, ...), and Java validation must not silently fall
     back to the bundled jar just because one spelling was hard-coded wrongly.
     Each candidate is only accepted if it actually holds ``lib/beast.jar``
     (see :func:`jar_candidates`).
@@ -1758,13 +1880,13 @@ def lookup_beagle(beast_version: str, explicit: Optional[str] = None) -> Optiona
 
 
 # ---------------------------------------------------------------------------
-# Gate 3: BEAST invocation
+# Java validation: BEAST invocation
 # ---------------------------------------------------------------------------
 
 
 @dataclass
 class BeastValidationResult:
-    """Structured result of a BEAST (Gate 3) validation run.
+    """Structured result of a BEAST (Java validation) validation run.
 
     ``status`` is one of :data:`GATE3_STATUSES`:
 
@@ -1829,7 +1951,7 @@ class BeastValidationResult:
 
 
 class JavaNotFoundError(RuntimeError):
-    """Raised when Gate 3 cannot find a usable JDK (carries diagnostics)."""
+    """Raised when Java validation cannot find a usable JDK (carries diagnostics)."""
 
     def __init__(self, runtime: JavaRuntime) -> None:
         self.runtime = runtime

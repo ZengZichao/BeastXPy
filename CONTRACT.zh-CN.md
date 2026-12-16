@@ -10,18 +10,18 @@
 
 BeastXPy 是面向 BEAST 1.10.4 与 BEAST X 10.5.0 的工作流层。它不替代 BEAST，不断言模型在生物学上充分，也不宣称 MCMC 收敛。它报告的每一个数字，要么由指定的输入产物计算得到，要么以 `not_computable` 报告并附上原因。
 
-## §2 Gate
+## §2 检查
 
-| Gate | 问题 | 引擎 | 失败行为 |
+| 检查 | 问题 | 引擎 | 失败行为 |
 |---|---|---|---|
-| 0 | YAML 是否是合法且自洽的分析？ | 纯 Python | 生成/运行中止，exit 1 |
-| 1 | 生成的 XML 结构上是否是合法的 BEAST 1？ | 纯 Python | 生成/运行中止，exit 1 |
-| 2 | 标定与数据是否可用且不矛盾？ | 纯 Python | 错误会中止；警告与提示照常报告 |
-| 3 | 官方 BEAST jar 是否接受并实例化它？ | Java | 未运行时 exit 2，被 BEAST 拒绝时 exit 3 |
+| 配置检查 | YAML 是否是合法且自洽的分析？ | 纯 Python | 生成/运行中止，exit 1 |
+| XML 结构检查 | 生成的 XML 结构上是否是合法的 BEAST 1？ | 纯 Python | 生成/运行中止，exit 1 |
+| 模型检查 | 标定与数据是否可用且不矛盾？ | 纯 Python | 错误会中止；警告与提示照常报告 |
+| Java 校验 | 官方 BEAST jar 是否接受并实例化它？ | Java | 未运行时 exit 2，被 BEAST 拒绝时 exit 3 |
 
-Gate 3 有四个底层状态：`executed-pass`、`executed-fail`、`not-run` 和 `environment-missing`。公开 API 把 `environment-missing` 归并到 `not-run`，同时保留 `raw_status` 与 `environment_error`。未执行的 Gate 绝不显示为 `OK`。
+Java 校验有四个底层状态：`executed-pass`、`executed-fail`、`not-run` 和 `environment-missing`。公开 API 把 `environment-missing` 归并到 `not-run`，同时保留 `raw_status` 与 `environment_error`。未执行的检查绝不显示为 `OK`。
 
-Gate-3 的模式始终会被记录，并在 CLI 输出中显示：
+Java 校验模式始终会被记录，并在 CLI 输出中显示：
 
 | 模式 | 似然 |
 |---|---|
@@ -75,8 +75,8 @@ Gate-3 的模式始终会被记录，并在 CLI 输出中显示：
 ## §7 —— `assess` 命令接口
 
 ```
-beastxpy assess <workdir> [--trace PATH ...] [--trees PATH ...]
-                [--burnin FRACTION|auto] [--ess MIN]
+beastxpy assess <workdir> [--workdir DIR] [--trace PATH ...] [--trees PATH ...]
+                [--burnin FRACTION|SAMPLES|auto] [--ess MIN]
                 [--psrf MAX] [--strict] [--json PATH]
                 [--html PATH] [-q]
 ```
@@ -106,7 +106,7 @@ thresholds, counts, chains, multichain, reasons, limitations
 凡是因为配置未指定而由 BeastXPy 添加的先验，都会：
 
 1. 在生成的 XML 中以一条以 `BXP auto prior (` 开头、其后紧跟该项先验的溯源标签（例如 `BEAUti-1.10.4 convention`）的注释标出；
-2. 作为 Gate-2 的 `info` 发现项报告，代码为 `AUTO_PRIOR`，可在 `generate --beast-validate` 的输出中看到；
+2. 作为模型检查的 `info` 发现项报告，代码为 `AUTO_PRIOR`，可在 `generate --beast-validate` 的输出中看到；
 3. 列在 `report` 的 HTML 章节“自动先验”中；
 4. 可在 YAML 的 `parameter_priors` 下覆盖。
 

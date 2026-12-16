@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT_%2B_LGPL--2.1-blue)](./LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0001--6553--970X-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0000-0001-6553-970X)
 
-BeastXPy 用于生成、校验并诊断 **BEAST 1** 分歧时间分析。它把一份严格的 YAML 描述转成 BEAST XML，用随包分发的官方 BEAST 1.10.4 与 BEAST X 10.5.0 jar 校验该文档（Gate 3；各模式分别证明了什么见[“验证”](#验证)），运行种子矩阵，并如实报告 MCMC 输出呈现出的样子。
+BeastXPy 用于生成、校验并诊断 **BEAST 1** 分歧时间分析。它把一份严格的 YAML 描述转成 BEAST XML，用随包分发的官方 BEAST 1.10.4 与 BEAST X 10.5.0 jar 校验该文档（Java 校验；各模式分别证明了什么见[“验证”](#验证)），运行种子矩阵，并如实报告 MCMC 输出呈现出的样子。
 
 版本 0.1.2。需要 Python 3.10+。
 
@@ -17,7 +17,7 @@ python -m pip install beastxpy
 beastxpy --version
 ```
 
-两个 BEAST jar 随包提供，因此 Gate 3 无需另外安装 BEAST。校验与运行需要 JDK（`JAVA_HOME`）；真实似然需要原生 BEAGLE（`BEASTX_BEAGLE_1_10_4_LIB`、`BEASTX_BEAGLE_10_5_0_LIB`）。若从源码检出工作，改在该目录运行 `python -m pip install .`。分步安装说明见 [docs/zh/installation.md](docs/zh/installation.md)。
+两个 BEAST jar 随包提供，因此 Java 校验无需另外安装 BEAST。校验与运行需要 JDK（`JAVA_HOME`）；真实似然需要原生 BEAGLE（`BEASTX_BEAGLE_1_10_4_LIB`、`BEASTX_BEAGLE_10_5_0_LIB`）。若从源码检出工作，改在该目录运行 `python -m pip install .`。分步安装说明见 [docs/zh/installation.md](docs/zh/installation.md)。
 
 ## 六命令工作流
 
@@ -30,7 +30,7 @@ beastxpy report runs/demo --output runs/demo/report.html --lang zh
 beastxpy lock --config examples/config_subst_jc69.yaml --workdir runs/demo --output beastxpy.lock
 ```
 
-这六个是日常工作流；`beastxpy --help` 列出全部 21 个命令（`quick`、`validate`、`trace`、`tree-annotate`、`logcombine`、`compare`、`pipeline`、`reproduce` 等）。`beastxpy capabilities` 打印权威的功能 × 版本矩阵。
+这六个是日常工作流；`beastxpy --help` 列出全部 21 个命令（`quick`、`validate`、`trace`、`tree-annotate`、`logcombine`、`compare`、`pipeline`、`reproduce` 等）。`beastxpy capabilities` 打印权威的功能 × 版本矩阵，以及它覆盖的范围：BEAST 1.10.4 与 BEAST X 10.5.0 共有的模型子集，外加三项 BEAST X 独有功能（年龄统计量、氨基酸混合模型、树报告）。
 
 ## 它不做什么
 
@@ -38,13 +38,13 @@ BeastXPy 不宣称收敛、不做模型选择，也不判断模型是否适合�
 
 ## 平台范围与同类工具
 
-BeastXPy 面向 BEAST 1 谱系（1.10.4）及其仍在维护的延续版本 BEAST X 10.5.0，而不是 BEAST 2。BEAST 2 是另一个程序，XML 模式与扩展包生态都不同；既有 BEAST 1 分析和模型（EBSP、StarBEAST1、随机局部钟、经验密码子模型、MDS）需要该谱系。这里主张的新颖性是四道校验 Gate、随包官方 jar、诚实多链诊断与锁文件级可复现性的组合，而不是“YAML 转 XML”本身。与 BEAUti、babette（BEAST 2）、BEASTifier、RevBayes 和 BEASTling 的对比见 [docs/zh/index.md#定位](docs/zh/index.md#定位)；英文概览见 [README.md](README.md) 与 [docs/en/index.md](docs/en/index.md)。
+BeastXPy 面向 BEAST 1 谱系（1.10.4）及其仍在维护的延续版本 BEAST X 10.5.0，而不是 BEAST 2。BEAST 2 是另一个程序，XML 模式与扩展包生态都不同；既有 BEAST 1 分析和模型（EBSP、StarBEAST1、随机局部钟、经验密码子模型、MDS）需要该谱系。这里主张的新颖性是四道校验检查、随包官方 jar、诚实多链诊断与锁文件级可复现性的组合，而不是“YAML 转 XML”本身。与 BEAUti、babette（BEAST 2）、BEASTifier、RevBayes 和 BEASTling 的对比见 [docs/zh/index.md#定位](docs/zh/index.md#定位)；英文概览见 [README.md](README.md) 与 [docs/en/index.md](docs/en/index.md)。
 
 ## 文档
 
 中文：[docs/zh/index.md](docs/zh/index.md) · [English](README.md) · [docs/en/index.md](docs/en/index.md)
 
-包含安装、快速上手、配置、完整 CLI 参考、四道校验 Gate、原生 BEAGLE、流水线、运行后评估、报告、模型比较、可复现性、自定义 XML 片段、容器、故障排查、Python API、开发说明、能力边界与常见问题。
+包含安装、快速上手、配置、完整 CLI 参考、四道校验检查、原生 BEAGLE、流水线、运行后评估、报告、模型比较、可复现性、自定义 XML 片段、容器、故障排查、Python API、开发说明、能力边界与常见问题。
 
 ## 验证
 
@@ -74,7 +74,7 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" \
 
 模式细节见 [docs/zh/validation.md](docs/zh/validation.md)，其中记录了实际的“平台 × 版本 × 示例数”矩阵（校验机上 BEAST 1.10.4 + BEAGLE 3.1.2 与 BEAST X 10.5.0 + BEAGLE 4.0.1 的 `beagle` 模式均为 16/16）。
 
-没有 JDK 的机器上，`pytest -q` 会有意让 Gate-3 用例失败（fail-not-skip 是一项被锁定的政策）。只跑不依赖 Java 的子集请用：
+没有 JDK 的机器上，`pytest -q` 会有意让 Java 校验用例失败（fail-not-skip 是一项被锁定的政策）。只跑不依赖 Java 的子集请用：
 
 ```
 python -m pytest -q -m "not java"

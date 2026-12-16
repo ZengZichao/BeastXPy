@@ -75,9 +75,9 @@ thresholds: burnin=0.1 ess=200.0 psrf=1.01 operator=[0.01, 0.95]
 beastxpy assess runs/demo --burnin 0.1 --ess 200 --psrf 1.01 --html report.html
 ```
 
-`--burnin auto` 采用**首个通过点**规则：返回第一个使所有可计算的 Geweke |z| 均不超过 2 的比例（0.0、0.05、……），并且不再检查更靠后的比例；因此一条先通过、随后又漂移的链会保留这个答案。它只是诊断的起点筛查，绝不是平稳性检验。
+`WORKDIR` 既可以是 `beastxpy run` 写出的目录（其下为 `1/`、`seed_1/` 或 `chain_1/` 子目录），也可以是再往下一层、通过 `raw/`、`chains/`、`runs/` 或 `results/` 容器目录包含它的目录。因此 `examples/empirical/results` 与 `examples/empirical/results/raw` 完全等价。
 
-`--burnin` 是从每条链开头丢弃的比例（0..1）；`--burnin auto` 使用与 `beastxpy trace --burnin auto` 相同的 Geweke 自动 burn-in，并按链记录有效比例。若没有可计算的 Geweke 分数（样本少于 100，或所有参数恒定），该次运行标记为 `burnin_status: not_computable`，产生一条 warning 发现项，并把判定降级为 `warn`；此时 burn-in 0 只是因为无法丢弃样本，明确不是收敛估计。请改传显式比例。两者的默认值是刻意不同的：`trace` 只分析单个日志并默认使用自动探测，而 `assess` 默认固定 0.1，因此每个种子都以相同比例丢弃，且这一选择仅从 JSON 就能复现。想要跨种子使用自动探测时，请传 `--burnin auto`。`--html` 在 JSON 旁生成一个自包含摘要页，并打印实际使用的阈值，以免把 `pass` 误读成独立于设置的收敛证明。JSON 信封（`beastxpy.assessment/v1`）始终携带 [`CONTRACT.md` §7](../../CONTRACT.md) 列出的那些顶层键：`schema_version`、`generated_at`、`tool_version`、`workdir`、`verdict`、`strict`、`thresholds`、`counts`、`chains`、`multichain`、`reasons` 和 `limitations`；其中 `counts` 是 `reasons` 的发现项计数（`error`、`warning`、`info`）。
+`--burnin` 在所有 BeastXPy 命令中含义相同：整数表示每条链开头丢弃的样本数，`0.1` 这样的分数表示每条链丢弃 10%，`auto` 表示使用 Geweke 自动探测。每条链都会报告解析结果（`samples=201 burnin=20`），JSON 同时记录 `burnin_fraction` 与 `burnin_samples`，而 `trace`/`tree-annotate`/`logcombine` 会以 `burnin:` / `burn-in source:` 行回显。`--burnin auto` 采用**首个通过点**规则：返回第一个使所有可计算的 Geweke |z| 均不超过 2 的比例（0.0、0.05、……），并且不再检查更靠后的比例；因此一条先通过、随后又漂移的链会保留这个答案。它只是诊断的起点筛查，绝不是平稳性检验。若没有可计算的 Geweke 分数（样本少于 100，或所有参数恒定），该次运行标记为 `burnin_status: not_computable`，产生一条 warning 发现项，并把判定降级为 `warn`；此时请改传显式数值。默认值是刻意不同的：`trace` 只分析单个日志并默认使用自动探测，而 `assess` 默认固定 0.1，因此每个种子都以相同比例丢弃，且这一选择仅从 JSON 就能复现；想要跨种子使用自动探测时，请传 `--burnin auto`。`--html` 在 JSON 旁生成一个自包含摘要页，并打印实际使用的阈值，以免把 `pass` 误读成独立于设置的收敛证明。JSON 信封（`beastxpy.assessment/v1`）始终携带 [`CONTRACT.md` §7](../../CONTRACT.md) 列出的那些顶层键：`schema_version`、`generated_at`、`tool_version`、`workdir`、`verdict`、`strict`、`thresholds`、`counts`、`chains`、`multichain`、`reasons` 和 `limitations`；其中 `counts` 是 `reasons` 的发现项计数（`error`、`warning`、`info`）。
 
 ## 与参考实现的一致性
 

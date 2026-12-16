@@ -6,7 +6,7 @@ Symptom, cause, fix. Entries are ordered the way you are likely to hit them: env
 
 ## `no usable Java runtime found` / `NOT RUN`
 
-Gate 3 or the runner could not start a JVM. `beastxpy check-environment` shows what resolved and from which source. Fix by setting `JAVA_HOME` (or `BEASTX_JAVA`) to a JDK and putting its `bin` on `PATH`.
+Java validation or the runner could not start a JVM. `beastxpy check-environment` shows what resolved and from which source. Fix by setting `JAVA_HOME` (or `BEASTX_JAVA`) to a JDK and putting its `bin` on `PATH`.
 
 ## `jar ... NOT FOUND`
 
@@ -26,29 +26,29 @@ java -XshowSettings:properties -version 2>&1 | grep os.arch
 
 The JNI library loaded, but BEAGLE's resource plugins (`libhmsbeagle-cpu.so`, ...) did not. Plugins are `dlopen`ed by bare name, which follows the **loader path**, not `java.library.path`. When you run BEAST through `beastxpy run` this is handled for you; when you run BEAST by hand, export `LD_LIBRARY_PATH=<beagle lib dir>` (Linux), `DYLD_LIBRARY_PATH` (macOS) or prepend to `PATH` (Windows) yourself.
 
-## A run stops almost immediately with `No acceptable BEAGLE library plugins found`
+## A run is refused with `no native BEAGLE library found for BEAST ...`
 
-No native BEAGLE was available to the JVM at all. Check `beastxpy check-environment`, set `BEASTX_BEAGLE_<version>_LIB`, re-run. A failed seed leaves its `run.log`, `run_meta.json` (status `failed`) and any partial logs in place; after fixing the environment, re-run with `--force` (or `--resume` with `--rerun-successful`).
+`run` refused to start, so nothing ran and no seed directory was created; the exit code is 2 and the `next step:` line names the variable to set. Check `beastxpy check-environment`, set `BEASTX_BEAGLE_<version>_LIB`, and re-run. If the JVM does find the library by another route (a system-wide `java.library.path`, for example), re-run with `--allow-no-beagle` to skip the discovery check.
 
 ## `run: --java-only cannot run this analysis`
 
 `--java-only` maps to BEAST's `-java` flag, and BEAST's bundled pure-Java BEAGLE does not implement `getSiteLogLikelihoods` — so any document with a `<treeLikelihood>` (which is every BeastXPy document) aborts under it. Install native BEAGLE and drop the flag.
 
-## `Gate 0: unknown key`
+## `Config check: unknown key`
 
 Configuration parsing is strict on purpose. The message names the key and the section; either fix the spelling or remove the key. Quoted booleans (`auto_optimize: "true"`) are also rejected.
 
-## `calibrations[...].distribution.parameters.mean: must be > 0 for lognormal`
+## `calibrations[...].distribution.parameters.mean: must be > 0 when meanInRealSpace is true`
 
-The lognormal `mean` lives on the log scale but must still be positive. For a root height of about 30 time units use `mean: 3.4` (e^3.4 ≈ 30), or give a real-space mean with `meanInRealSpace: true`.
+A real-space mean has to be positive. Give a date in Ma with `meanInRealSpace: true`, or drop the flag and give a log-space mean such as `mean: 3.4` for a root height of about 30 time units (e^3.4 ≈ 30). A log-space mean may be zero or negative.
 
-## `Gate 2 failed` on calibrations
+## `Model check: FAILED` on calibrations
 
 Calibrations contradict each other or the tree prior. Run `beastxpy diagnose --config config.yaml --output-dir diag` for the detail, including prior density plots and an overlap heatmap.
 
-## `Gate 3/3: ... FAILED` with a BEAST parse error
+## `Java validation: ... FAILED` with a BEAST parse error
 
-BEAST itself rejected the document. The message names the XML path and the parser complaint; this is a BeastXPy bug or a custom fragment problem — please report it with the config attached. If you must ship the document while debugging, `--allow-unvalidated` writes it labelled `UNVALIDATED` (never for custom fragments, which must pass Gate 3).
+BEAST itself rejected the document. The message names the XML path and the parser complaint; this is a BeastXPy bug or a custom fragment problem — please report it with the config attached. If you must ship the document while debugging, `--allow-unvalidated` writes it labelled `UNVALIDATED` (never for custom fragments, which must pass Java validation).
 
 ## Nextflow fails on Windows
 

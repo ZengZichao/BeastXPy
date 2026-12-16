@@ -10,8 +10,8 @@ $ beastxpy run --config config.yaml --workdir runs/demo --seeds 1,2,3
 
 Steps:
 
-1. Parse the configuration (Gate 0), then assemble the XML and run Gate 1
-   (structure/semantics) and Gate 2 (calibration diagnostics) before Java is
+1. Parse the configuration (Config check), then assemble the XML and run XML structure check
+   (structure/semantics) and Model check (calibration diagnostics) before Java is
    ever started.  A failed gate aborts the run.
 2. Write a per-seed XML into ``<workdir>/<seed>/`` (with logger files renamed
    to ``trace.log`` / ``tree.log``) and launch
@@ -33,7 +33,7 @@ Steps:
 Runtime premise (see ``docs/en/native-beagle.md``): analyses containing a
 ``<treeLikelihood>`` require a native BEAGLE (hmsbeagle) to run past the first
 evaluation step.  The runner exposes a discovered native BEAGLE directory to
-the JVM exactly like Gate 3 does (``-Djava.library.path`` plus
+the JVM exactly like Java validation does (``-Djava.library.path`` plus
 ``LD_LIBRARY_PATH``/``DYLD_LIBRARY_PATH``/``PATH``); without a native BEAGLE
 the BEAST process aborts on the first likelihood evaluation.  ``--java-only``
 is refused outright for documents containing ``<treeLikelihood>``: BEAST's
@@ -72,6 +72,20 @@ _MAX_CAPTURE = 20_000
 
 class RunError(RuntimeError):
     """Raised when a run orchestration step fails."""
+
+
+class RunEnvironmentError(RunError):
+    """Raised when the environment cannot run BEAST at all (exit code 2).
+
+    BEAST 1.10.4 and BEAST X 10.5.0 have no pure-Java ``treeLikelihood``
+    parser, so a document containing ``<treeLikelihood>`` cannot be evaluated
+    without a native BEAGLE library.  A run that discovers no library is
+    refused *before* any seed directory is created, exactly like ``compare``.
+    """
+
+    def __init__(self, message: str, fix: Optional[str] = None) -> None:
+        super().__init__(message)
+        self.fix = fix
 
 
 # ---------------------------------------------------------------------------
@@ -424,6 +438,8 @@ class BeastRunner:
         rerun_successful: bool = False,
         parallel: int = 1,
         allow_custom_fragments: bool = False,
+        allow_no_beagle: bool = False,
+        beagle_threads: Optional[int] = None,
     ) -> None:
         self.config_path = Path(config_path)
         self.workdir = Path(workdir)
@@ -438,6 +454,14 @@ class BeastRunner:
         self.rerun_successful = rerun_successful
         self.parallel = int(parallel)
         self.allow_custom_fragments = bool(allow_custom_fragments)
+        self.allow_no_beagle = bool(allow_no_beagle)
+        if beagle_threads is None:
+            self.beagle_threads: Optional[int] = None
+        else:
+            count = int(beagle_threads)
+            if count < 1:
+                raise ValueError(f"--beagle-threads must be >= 1, got {beagle_threads}")
+            self.beagle_threads = count
         self.config: Optional[BEASTConfig] = None
         self.beast_version = "1.10.4"
         self.analysis_name = "analysis"
@@ -478,6 +502,41 @@ class BeastRunner:
                 f"BEASTX_BEAGLE_{self.beast_version.replace('.', '_')}_LIB) "
                 "and drop --java-only."
             )
+        # Refuse to start without a native likelihood library.  BEAST would
+        # start a JVM, write logs, and fail at the first likelihood
+        # evaluation for every seed; doing that 100 times wastes a seed matrix
+        # and contradicts the documented "run/compare are refused" behaviour.
+        if not self.java_only:
+            details = lookup_beagle_details(self.beast_version)
+            if details is None and not _system_beagle_present() and not self.allow_no_beagle:
+                tag = self.beast_version.replace(".", "_")
+                expected = "3.1.x" if self.beast_version == "1.10.4" else "4.0.x"
+                lib_name = (
+                    "libhmsbeagle-jni.so (Linux), libhmsbeagle-jni.jnilib "
+                    "(macOS) or hmsbeagle64.dll (Windows)"
+                )
+                raise RunEnvironmentError(
+                    f"no native BEAGLE library found for BEAST {self.beast_version}; "
+                    "BEAST cannot evaluate <treeLikelihood> without it, so the run "
+                    "was not started and no seed directory was created",
+                    fix=(
+                        f"install BEAGLE {expected}, then export "
+                        f"BEASTX_BEAGLE_{tag}_LIB=/path/to/the/directory that "
+                        f"contains {lib_name}; run `beastxpy check-environment` "
+                        "to confirm. If the JVM finds the library another way, "
+                        "re-run with --allow-no-beagle."
+                    ),
+                )
+            if details is None and not _system_beagle_present():
+                _LOGGER.warning(
+                    "no native hmsbeagle library discovered for BEAST %s and "
+                    "--allow-no-beagle is set: BEAST will abort at the first "
+                    "likelihood evaluation unless its JVM finds the library by "
+                    "itself (set BEASTX_BEAGLE_%s_LIB and re-run to silence this).",
+                    self.beast_version,
+                    self.beast_version.replace(".", "_"),
+                )
+            self.beagle_details = details
         self.workdir.mkdir(parents=True, exist_ok=True)
         fingerprint = analysis_fingerprint(self.config)
         content = content_fingerprint(self.config)
@@ -491,26 +550,15 @@ class BeastRunner:
         for name, source in sidecars.items():
             atomic_copy_file(str(source), str(self.workdir / name))
 
-        # Expose a discovered native BEAGLE to the run exactly like Gate 3
+        # Expose a discovered native BEAGLE to the run exactly like Java validation
         # does: the JVM needs -Djava.library.path to load the JNI library,
         # and the loader (dlopen/LoadLibrary) needs the directory on
         # LD_LIBRARY_PATH/DYLD_LIBRARY_PATH/PATH to resolve the BEAGLE
         # resource plugins, which are dlopened by bare soname.
-        self.beagle_details = (
-            lookup_beagle_details(self.beast_version) if not self.java_only else None
-        )
         beagle_env: Dict[str, str] = {}
         beagle_flags: List[str] = []
         if self.beagle_details is not None:
             beagle_env, beagle_flags = _beagle_env(Path(self.beagle_details["path"]))
-        elif not _system_beagle_present():
-            _LOGGER.warning(
-                "no native hmsbeagle library discovered for BEAST %s; if the "
-                "run fails to load BEAGLE, set BEASTX_BEAGLE_%s_LIB to the "
-                "directory holding the library (see docs, native-beagle).",
-                self.beast_version,
-                self.beast_version.replace(".", "_"),
-            )
 
         summary = RunSummary(
             workdir=str(self.workdir),
@@ -638,7 +686,7 @@ class BeastRunner:
         return seeds
 
     def _assemble(self) -> Tuple[str, Dict[str, Path]]:
-        """Assemble the XML and run Gate 1 + Gate 2."""
+        """Assemble the XML and run XML structure check + Model check."""
         assert self.config is not None
         from .assembly import AssemblyError, assemble_document
 
@@ -647,10 +695,10 @@ class BeastRunner:
                 self.config, self.beast_version
             )
         except AssemblyError as exc:
-            raise RunError("Gate 1 failed: " + exc.message) from exc
+            raise RunError("XML structure check failed: " + exc.message) from exc
 
         # Custom fragments are opt-in and spliced by the same helper `generate`
-        # uses; a run must never drop them silently.  Gate 3 is not forced here
+        # uses; a run must never drop them silently.  Java validation is not forced here
         # because the run itself hands the document to BEAST, the strongest
         # check available.
         from .fragments import provenance_record, splice_if_enabled
@@ -668,7 +716,7 @@ class BeastRunner:
         )
         if report.has_errors:
             raise RunError(
-                "Gate 2 failed: "
+                "Model check failed: "
                 + "; ".join(f.message for f in report.findings if f.severity == "error")
             )
         return xml_str, sidecars
@@ -759,7 +807,7 @@ class BeastRunner:
         (``id="fileLog"`` and ``id="treeFileLog"``) are touched: loggers
         injected through ``--allow-custom-fragments`` keep their own file
         names, so several custom loggers can never be collapsed onto one
-        file.  Gate 1 separately rejects duplicate output file names.
+        file.  XML structure check separately rejects duplicate output file names.
         """
         own_outputs = {"fileLog": "trace.log", "treeFileLog": "tree.log"}
 
@@ -819,6 +867,12 @@ class BeastRunner:
         args: List[str] = list(beagle_flags)
         args += ["-cp", str(jar), "dr.app.beast.BeastMain"]
         args += ["-seed", str(seed), "-overwrite", "-prefix", prefix]
+        if self.beagle_threads is not None and self.beagle_details is not None:
+            # The flag is spelled differently in the two distributions:
+            # 1.10.4 uses -beagle_thread_count, 10.5.0 uses -beagle_threads
+            # (verified with `java -jar beast-<version>.jar -help`).
+            flag = "-beagle_thread_count" if self.beast_version == "1.10.4" else "-beagle_threads"
+            args += [flag, str(int(self.beagle_threads))]
         if self.java_only:
             args.append("-java")
 
@@ -938,6 +992,7 @@ class BeastRunner:
             "java_path": self.java_path,
             "jar_path": jar_info.get("path", ""),
             "jar_sha256": jar_info.get("sha256", ""),
+            "beagle_threads": self.beagle_threads,
             "command": result.command,
             "exit_code": result.exit_code,
             "elapsed_seconds": round(result.elapsed_seconds, 3),

@@ -33,7 +33,7 @@ What this module does *not* claim
 ---------------------------------
 
 It does not decide whether the spliced document is a valid BEAST analysis.
-BeastXPy deliberately does not re-implement BEAST's semantics: only Gate 3
+BeastXPy deliberately does not re-implement BEAST's semantics: only Java validation
 (the official BEAST jars) can do that, which is exactly why fragments force it.
 
 Public API (all pure functions, no argparse)::
@@ -132,7 +132,7 @@ MAX_FRAGMENT_BYTES = 64 * 1024
 #     and friends, ``yuleModel``, ``birthDeathModel``, ``constantSize``,
 #     ``coalescentSimulator``, ``skyline*``, ``treeModel`` *as a definition*.
 #     Re-typing or re-building the alignment/model is exactly how a fragment
-#     would smuggle a Gate-0-blocked construct past Gate 0, and it would
+#     would smuggle a Gate-0-blocked construct past Config check, and it would
 #     invalidate the recorded data digest.  ``treeModel`` and ``statistic`` are
 #     therefore allowed **only as a reference** (``idref``, never ``id``); see
 #     ``FRAGMENT_REFERENCE_ONLY_ELEMENTS``.
@@ -236,7 +236,7 @@ FRAGMENT_PROTECTED_ANCHOR_ELEMENTS: FrozenSet[str] = frozenset(
     }
 )
 
-#: Elements that re-introduce a construct Gate 0 hard-rejects.  Codon GY94 and
+#: Elements that re-introduce a construct Config check hard-rejects.  Codon GY94 and
 #: ARG recombination are blocked by two independent upstream BEAST parser
 #: defects each; a custom fragment is not a route around that, and BeastXPy
 #: never presents a shim as official BEAST support.
@@ -653,7 +653,7 @@ def parse_spec(
 ) -> Dict[str, Any]:
     """Normalise the Gate-0-checked ``custom_fragments`` block into a spec.
 
-    Gate 0 (:meth:`beastxpy.config.ConfigParser._parse_custom_fragments`) has
+    Config check (:meth:`beastxpy.config.ConfigParser._parse_custom_fragments`) has
     already shape-checked the block when it came from a config file; this
     function re-checks the shape for callers that build a spec directly, adds
     the defaults, and resolves every ``file:`` value against ``base_dir``
@@ -755,7 +755,7 @@ def _lexical_findings(text: str, where: str) -> List[Dict[str, Any]]:
         fix=(
             "Remove the processing instruction. ElementTree drops it, so it would vanish "
             "silently from the spliced document; if you need a stylesheet, post-process "
-            "the XML after Gate 3 instead."
+            "the XML after Java validation instead."
         ),
     )
     reject(
@@ -864,19 +864,18 @@ def _walk_fragment(
 
     blocked = _blocked_construct(tag, element.attrib)
     if blocked is not None:
-        construct, detail = blocked
         findings.append(
             C.finding(
                 "fragment-blocked-construct",
                 C.SEVERITY_ERROR,
-                f"{where}: <{tag}> re-introduces {construct}, which Gate 0 hard-rejects "
-                f"({detail})",
+                f"{where}: <{tag}> is not allowed: {blocked} is blocked by Config check, so a "
+                "custom fragment must not add it back",
                 category="gate0-bypass",
                 location=location,
                 fix=(
-                    f"Remove <{tag}>. {construct} is blocked because the official BEAST "
+                    f"Remove <{tag}>. {blocked} is blocked because the official BEAST "
                     "1.10.4/10.5.0 parsers reject it; a custom fragment is not a route "
-                    "around Gate 0 and BeastXPy does not ship a shim. Run "
+                    "around Config check and BeastXPy does not ship a shim. Run "
                     "`beastxpy capabilities` for the recorded status and reason."
                 ),
             )
@@ -940,11 +939,11 @@ def _walk_fragment(
                     "fragment-blocked-construct",
                     C.SEVERITY_ERROR,
                     f"{where}: attribute {name!r} on <{tag}> belongs to {blocked_attr}, "
-                    "which Gate 0 hard-rejects",
+                    "which Config check hard-rejects",
                     category="gate0-bypass",
                     location=location,
                     fix=(
-                        f"Remove the {name!r} attribute. {blocked_attr} is blocked at Gate 0 "
+                        f"Remove the {name!r} attribute. {blocked_attr} is blocked at Config check "
                         "and a custom fragment must not become a back door for it."
                     ),
                 )
@@ -992,20 +991,20 @@ def _walk_fragment(
         _walk_fragment(child, where, findings, declared, references, depth + 1, order)
 
 
-def _blocked_construct(tag: str, attrib: Dict[str, str]) -> Optional[Tuple[str, str]]:
-    """Return ``(construct, detail)`` when a fragment element is a Gate-0 block."""
+def _blocked_construct(tag: str, attrib: Dict[str, str]) -> Optional[str]:
+    """Return what Config check blocks about this element (else None)."""
     if tag in FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS:
-        return ("a Gate-0-blocked construct", FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS[tag])
+        return FRAGMENT_BLOCKED_CONSTRUCT_ELEMENTS[tag]
     lowered = tag.lower()
     if "codon" in lowered:
-        return ("a Gate-0-blocked construct", f"codon GY94 (<{tag}>)")
+        return f"codon GY94 (<{tag}>)"
     if lowered.startswith("arg"):
-        return ("a Gate-0-blocked construct", f"ARG recombination (<{tag}>)")
+        return f"ARG recombination (<{tag}>)"
     data_type = attrib.get("dataType", "")
     if "codon" in data_type.lower():
-        return ("a Gate-0-blocked construct", f'codon GY94 (dataType="{data_type}")')
+        return f'codon GY94 (dataType="{data_type}")'
     if attrib.get("partitionType", "").lower() in {"recombination", "arg"}:
-        return ("a Gate-0-blocked construct", "ARG recombination (partitionType)")
+        return "ARG recombination (partitionType)"
     return None
 
 
@@ -1099,7 +1098,7 @@ def _load_fragment_text(entry: Dict[str, Any], where: str) -> Tuple[Optional[str
                 location={"fragment": where, "file": entry.get("file")},
                 fix=(
                     "A fragment is a snippet, not a second analysis. Split it, or put the "
-                    "model in the config where Gate 0 can check it."
+                    "model in the config where Config check can check it."
                 ),
             )
         ]
@@ -1168,7 +1167,7 @@ def _evaluate(
                 fix=(
                     "Set 'custom_fragments.enabled: true' in the config, or pass "
                     "--allow-custom-fragments on the command line. Fragments are off by "
-                    "default and always force Gate 3."
+                    "default and always force Java validation."
                 ),
             )
         )
@@ -1293,7 +1292,7 @@ def _evaluate(
                     fix=(
                         "BEAST's parser stops once it has built the MCMC object, so this "
                         "fragment is never constructed: it cannot change the analysis, but "
-                        "Gate 3 does not look at it either. Anchor the fragment before "
+                        "Java validation does not look at it either. Anchor the fragment before "
                         "<mcmc> (for example anchor_id 'speciation' or the id of any "
                         "element above the operators block) if you want it validated."
                     ),
@@ -1341,7 +1340,7 @@ def _evaluate(
                 location={"fragment": where},
                 value={"sha256": record["sha256"]},
                 fix=(
-                    "No action needed; the spliced document must still pass Gate 3 against "
+                    "No action needed; the spliced document must still pass Java validation against "
                     "the official BEAST jars before BeastXPy writes it."
                 ),
             )
@@ -1360,12 +1359,12 @@ def _evaluate(
             "fragments-gate3-required",
             C.SEVERITY_INFO,
             f"{spliced_count} custom fragment(s) applied; the document is marked 'custom' "
-            "and Gate 3 (official BEAST validation) is now mandatory",
+            "and Java validation (official BEAST validation) is now mandatory",
             category="policy",
             value={"requires_gate3": True},
             fix=(
                 "Run `beastxpy generate --beast-validate` (or `beastxpy validate --beast`). "
-                "BeastXPy refuses to write a spliced document that Gate 3 did not pass."
+                "BeastXPy refuses to write a spliced document that Java validation did not pass."
             ),
         )
     )
@@ -1566,7 +1565,7 @@ def _anchor_policy_ok(
                     fix=(
                         f"Anchor on an element outside <{ancestor.tag}>. Changing the "
                         "alignment, the site model or the tree prior belongs in the config, "
-                        "where Gate 0 checks it and the recorded data digest stays true."
+                        "where the config check verifies it and the recorded data digest stays true."
                     ),
                 )
             )
@@ -1602,7 +1601,7 @@ def _anchor_policy_ok(
                 location={"fragment": where, "anchor": tag},
                 fix=(
                     f"Place the fragment before or after <{tag}>, or change the "
-                    "data/model in the config so Gate 0 can check it and the recorded "
+                    "data/model in the config so Config check can check it and the recorded "
                     "data digest stays true."
                 ),
             )
@@ -1621,10 +1620,10 @@ def _cutoff(document: _Document, position: int, splice_position: str) -> int:
 def _lands_after_mcmc(document: _Document, position: int, splice_position: str) -> bool:
     """True when the fragment would be spliced after the whole ``<mcmc>`` block.
 
-    BEAST's ``XMLParser.parse(reader, MCMC.class)`` -- which is what Gate 3's
+    BEAST's ``XMLParser.parse(reader, MCMC.class)`` -- which is what Java validation's
     instantiate stage calls -- stops as soon as it has built the MCMC object,
     so anything after ``<mcmc>`` is never constructed.  Such a fragment cannot
-    change the analysis, but Gate 3 will not have looked at it either, and the
+    change the analysis, but Java validation will not have looked at it either, and the
     user is told so instead of being left to assume it was validated.
     """
     mcmc = [
@@ -1703,7 +1702,7 @@ def _check_references(
     target has not been declared yet ("Object with idref=... has not been
     previously declared").  BeastXPy cannot fix that by moving the fragment --
     the anchor decides where it goes -- so a forward reference is refused here
-    rather than being discovered by Gate 3.
+    rather than being discovered by Java validation.
     """
     cutoff = _cutoff(document, position, entry["position"])
     declared: List[str] = list(item["declared"])
@@ -1865,18 +1864,18 @@ def _build_report(
         },
         "limitations": [
             "BeastXPy checks well-formedness, ids, idrefs, the element/attribute "
-            "allow-list and the anchor; only Gate 3 (the official BEAST jars) can decide "
+            "allow-list and the anchor; only Java validation (the official BEAST jars) can decide "
             "whether the spliced document is a valid BEAST analysis.",
-            "A document containing custom fragments always requires Gate 3 and is always "
+            "A document containing custom fragments always requires Java validation and is always "
             "marked 'custom' in provenance; BeastXPy never writes one unvalidated.",
             "The allow-list deliberately excludes the MCMC, operator, logger, likelihood "
             "and alignment blocks, so a fragment can sit next to BeastXPy's machinery but "
             "can never replace it.",
-            "Codon GY94 and ARG recombination stay hard-rejected at Gate 0; a fragment "
+            "Codon GY94 and ARG recombination stay hard-rejected at Config check; a fragment "
             "that names them is refused, and no shim is offered as official BEAST support.",
             "BEAST's parser stops once it has built the MCMC object, so a fragment spliced "
             "after <mcmc> is never constructed. BeastXPy reports that as a "
-            "'fragment-after-mcmc' warning instead of implying Gate 3 covered it.",
+            "'fragment-after-mcmc' warning instead of implying Java validation covered it.",
         ],
     }
     return report
@@ -1964,7 +1963,7 @@ def apply_fragments(xml_text: str, spec: Any) -> str:
     Raises :class:`beastxpy._contracts.ContractError` (always carrying a fix)
     when validation fails, when the feature is disabled, or when the spliced
     result would not be well-formed.  A caller that gets a string back still
-    owes Gate 3: see :func:`splice_document` for the ``requires_gate3`` flag
+    owes Java validation: see :func:`splice_document` for the ``requires_gate3`` flag
     and the ``custom`` provenance record.
     """
     return str(splice_document(xml_text, spec)["xml"])

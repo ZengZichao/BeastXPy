@@ -13,7 +13,7 @@ python -m pip install -e .
 python -m pip install -r requirements-test.txt
 ```
 
-运行 Gate 3 与完整测试套件需要 JDK。运行或比较链需要原生 BEAGLE（生成 XML 不需要）。
+运行 Java 校验与完整测试套件需要 JDK。运行或比较链需要原生 BEAGLE（生成 XML 不需要）。
 
 ## 测试
 
@@ -22,9 +22,9 @@ python -m pytest -q                 # full suite, needs a JDK
 python -m pytest -q -m "not java"   # Java-free subset
 ```
 
-找不到 JDK 时，Gate-3 测试会失败而非跳过；这是有意为之（一项校验主张绝不能悄无声息地消失）。`java` 标记是本地工作的逃生通道，会被 `-m "not java"` 排除。
+找不到 JDK 时，Java 校验测试会失败而非跳过；这是有意为之（一项校验主张绝不能悄无声息地消失）。`java` 标记是本地工作的逃生通道，会被 `-m "not java"` 排除。
 
-## 质量 Gate
+## 质量检查
 
 CI 质量作业运行以下命令：
 

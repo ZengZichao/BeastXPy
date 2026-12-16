@@ -6,7 +6,7 @@ produced) and renders it as a single HTML file with no external CSS, JS, fonts
 or images.
 
 If ``assess`` was not run, the report says so explicitly.  It never invents,
-estimates or back-fills a diagnostic number, and a Gate that did not run is
+estimates or back-fills a diagnostic number, and a check that did not run is
 shown as ``not-run`` with its recorded reason rather than a tick.
 """
 
@@ -30,7 +30,7 @@ def register(sub: Any) -> None:
     )
     p.description = (
         "Summarise a run directory as one offline HTML file: conclusion, "
-        "provenance and fingerprints, Gate 0-3 status, diagnostics, run "
+        "provenance and fingerprints, validation-check status, diagnostics, run "
         "metadata, trace and assessment summary, the file manifest and the "
         "limitations. Images are inlined as data: URIs and all user text is "
         "HTML-escaped. If assess was not run the report says 'not assessed' "
@@ -40,9 +40,16 @@ def register(sub: Any) -> None:
         "Exit codes: 0 = report written, 1 = bad arguments or write failure, "
         "2 = work directory missing or unreadable."
     )
-    p.add_argument("workdir", metavar="WORKDIR", help="run directory to report on")
+    p.add_argument("workdir", metavar="WORKDIR", nargs="?", help="run directory to report on")
+    p.add_argument(
+        "--workdir",
+        dest="workdir_option",
+        metavar="WORKDIR",
+        help="same as the WORKDIR positional argument",
+    )
     p.add_argument(
         "--output",
+        "--out",
         required=True,
         metavar="PATH",
         help="path of the HTML file to write",
@@ -93,6 +100,8 @@ def _summary(data: dict, html_path: Path) -> List[str]:
     assessment = data.get("assessment") or {}
     if assessment.get("available"):
         lines.append(f"assessment: present (verdict {assessment.get('verdict')})")
+    elif assessment.get("status") == "out_of_scope":
+        lines.append("assessment: found but not used (it does not describe this workdir)")
     else:
         lines.append("assessment: not assessed (no assessment document found)")
     return [line.encode("ascii", "backslashreplace").decode("ascii") for line in lines]
@@ -100,7 +109,15 @@ def _summary(data: dict, html_path: Path) -> List[str]:
 
 def cmd_report(args: argparse.Namespace) -> int:
     """Render the report; return the documented exit code."""
-    workdir = Path(args.workdir).expanduser()
+    workdir_value = args.workdir or getattr(args, "workdir_option", None)
+    if not workdir_value:
+        C.log(
+            "error: no work directory given\n"
+            "  next step: pass it positionally (`beastxpy report runs/demo "
+            "--output report.html`) or with --workdir."
+        )
+        return EXIT_WORKDIR
+    workdir = Path(workdir_value).expanduser()
     if not workdir.exists() or not workdir.is_dir():
         # The contract gives an unusable work directory its own exit code (2),
         # distinct from a bad argument or a failed write (1).

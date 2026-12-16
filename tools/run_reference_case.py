@@ -11,7 +11,7 @@ Steps, each executed through the public CLI and recorded with its exit code,
 wall time and command:
 
 1. ``check-data``
-2. ``generate --beast-validate`` (Gate 3)
+2. ``generate --beast-validate`` (Java validation)
 3. ``run`` over a seed matrix
 4. ``assess --json``
 5. ``report`` (HTML + JSON)

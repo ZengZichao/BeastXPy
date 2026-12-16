@@ -2,12 +2,12 @@
 
 This module powers ``beastxpy check-data`` and the ``generate``/``run``
 pre-check hook.  It inspects the *data and calibration semantics* of a parsed
-:class:`~beastxpy.models.BEASTConfig` (or, when Gate 0 rejected the config, a
+:class:`~beastxpy.models.BEASTConfig` (or, when Config check rejected the config, a
 lenient reconstruction of it) and produces findings that always carry a
 severity, a precise location and an actionable fix.
 
 What this module does NOT do: it never generates XML, never runs BEAST, never
-re-implements Gate 0 structural validation and never claims anything about
+re-implements Config check structural validation and never claims anything about
 model adequacy or convergence.
 
 Severity policy (fixed by the command specification; errors are never
@@ -82,7 +82,7 @@ from .sequence import (
 DEFAULT_AMBIGUITY_THRESHOLD = 0.10
 
 #: Substitution-model keys implying protein-coding (codon) data.  Codon models
-#: are hard-rejected at Gate 0 (no BEAST 1 shim), but ``check-data`` still runs
+#: are hard-rejected at Config check (no BEAST 1 shim), but ``check-data`` still runs
 #: codon inspectors when such a model or a codon ``data_type`` is declared.
 CODON_SITE_MODELS = frozenset({"gy94", "mg94", "gy94_codon", "codon"})
 
@@ -405,7 +405,7 @@ def _check_partitions(
         try:
             n_sites = alignment.n_sites
         except ValueError:
-            # Ragged alignment: the sequence checks (and Gate 0) report it;
+            # Ragged alignment: the sequence checks (and Config check) report it;
             # site windows are meaningless without one shared site count.
             continue
         base = _loc(
@@ -727,7 +727,7 @@ def _check_empirical_tree(
         return []  # no empirical tree configured: nothing to compare
     newick = getattr(control, "newick", None)
     if not newick or not str(newick).strip():
-        return []  # Gate 0 rejects 'newick' without a tree string
+        return []  # Config check rejects 'newick' without a tree string
     from .treetools import TreeToolsError, _parse_newick
 
     base = _loc(config_path, tree="control.newick")
@@ -748,7 +748,7 @@ def _check_empirical_tree(
     tree_taxa = frozenset(str(tip) for tip in tips)
     alignment_taxa = frozenset(_alignment_taxa(config))
     if not alignment_taxa:
-        return []  # no alignment taxa to compare (Gate 0 reports the alignment)
+        return []  # no alignment taxa to compare (Config check reports the alignment)
     missing = sorted(alignment_taxa - tree_taxa)
     extra = sorted(tree_taxa - alignment_taxa)
     if not missing and not extra:
@@ -873,7 +873,7 @@ def envelope_exit_code(envelope: Dict[str, Any]) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Lenient reconstruction (used when Gate 0 rejected the config file)
+# Lenient reconstruction (used when Config check rejected the config file)
 # ---------------------------------------------------------------------------
 
 
@@ -971,7 +971,7 @@ def build_lenient_config(config_path: Any) -> Optional[BEASTConfig]:
                     data_type=declared,
                     alignment_id=str(alignment_id),
                 )
-            except Exception:  # noqa: BLE001 - unreadable file: Gate 0 explains it
+            except Exception:  # noqa: BLE001 - unreadable file: Config check explains it
                 continue
             if is_codon_data_type(declared):
                 setattr(alignment, _CODON_MARKER, True)
@@ -1084,7 +1084,7 @@ def check_config_file(
             findings = [
                 _finding(
                     "config-parse-error",
-                    f"Gate 0 rejected this config: {parse_failure}",
+                    f"Config check rejected this config: {parse_failure}",
                     fix=(
                         "Fix the reported problem(s) and re-run check-data; the "
                         "findings below come from a lenient re-read of the same "

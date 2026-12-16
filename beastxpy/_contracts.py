@@ -356,6 +356,7 @@ def print_summary(lines: Sequence[str], *, quiet: bool = False) -> None:
 
 __all__ = [
     "ALL_SCHEMAS",
+    "CHECK_LABELS",
     "ContractError",
     "EXIT_CHECK_ERROR",
     "EXIT_CHECK_PASS",
@@ -387,6 +388,7 @@ __all__ = [
     "VERDICT_WARN",
     "add_json_argument",
     "add_quiet_argument",
+    "check_label",
     "count_severities",
     "display_path",
     "emit_json",
@@ -406,3 +408,18 @@ __all__ = [
     "verdict_from_counts",
     "write_json",
 ]
+
+#: User-facing names of the four validation checks.  The code keeps its
+#: historical ``gate0..gate3`` identifiers (GateError.gate_name, GATE3_*), but
+#: every message a user sees names the check instead of a "gate" number.
+CHECK_LABELS = {
+    "0": "Config check",
+    "1": "XML structure check",
+    "2": "Model check",
+    "3": "Java validation",
+}
+
+
+def check_label(name: str) -> str:
+    """Return the user-facing name of check ``name`` (``"0"``..``"3"``)."""
+    return CHECK_LABELS.get(str(name), f"Check {name}")

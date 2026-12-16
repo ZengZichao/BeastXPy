@@ -75,6 +75,9 @@ def _summary(version: str, manifest: dict) -> List[str]:
         "(native BEAGLE) for a full-parser, real-likelihood check. This is not "
         "a convergence or model-selection claim."
     )
+    scope = (manifest.get("scope") or {}).get("summary")
+    if scope:
+        lines.append("Scope: " + " ".join(str(scope).split()))
     return lines
 
 

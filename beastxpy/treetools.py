@@ -830,6 +830,45 @@ def parse_tip_heights(path: Any) -> Dict[str, float]:
     return heights
 
 
+_TREE_LINE_RE = re.compile(r"^\s*(?:tree|utree)\s", re.IGNORECASE)
+
+
+def _count_tree_entries(path: str) -> int:
+    """Count NEXUS ``tree``/``utree`` statements (0 for a bare Newick file)."""
+    count = 0
+    try:
+        with open(path, "r", encoding="utf-8-sig", errors="replace") as handle:
+            for line in handle:
+                if _TREE_LINE_RE.match(line):
+                    count += 1
+    except OSError:
+        return 0
+    return count
+
+
+def _resolve_tree_burnin(burnin: Any, trees_path: str) -> Tuple[int, Optional[str]]:
+    """Turn a ``--burnin`` value into a number of trees.
+
+    ``int`` is already a tree count.  A ``float`` is a fraction of the trees in
+    ``trees_path`` (the same rule ``trace`` uses for samples), and the resolved
+    count is returned as a note so the CLI can echo it.  ``"auto"`` is rejected
+    because tree annotation has no Geweke-style automatic burn-in.
+    """
+    if isinstance(burnin, str):
+        raise TreeToolsError(
+            "--burnin auto is not available for tree-annotate; pass a fraction "
+            "(for example 0.1) or a number of trees (for example 500)"
+        )
+    if isinstance(burnin, float):
+        total = _count_tree_entries(trees_path)
+        resolved = int(math.floor(burnin * max(0, total)))
+        return resolved, f"{burnin * 100:.4g}% of {total} trees = {resolved} trees"
+    value = int(burnin)
+    if value < 0:
+        raise TreeToolsError(f"burn-in must be >= 0, got {value}")
+    return value, None
+
+
 def annotate_tree_command(
     trees_path: str,
     output_path: str,
@@ -858,6 +897,7 @@ def annotate_tree_command(
             "common-ancestor (ca) heights need the Java TreeAnnotator; "
             "drop --python-only or use 'mean'/'median'"
         )
+    burnin, burnin_note = _resolve_tree_burnin(burnin, trees_path)
     jar_error: Optional[str] = None
     if not python_only:
         result = run_tree_annotator(
@@ -876,6 +916,7 @@ def annotate_tree_command(
                 "output": output_path,
                 "heights": heights,
                 "burnin": burnin,
+                "burnin_note": burnin_note,
                 "limit": limit,
             }
         if not _java_unavailable(result):
@@ -919,6 +960,7 @@ def annotate_tree_command(
         "output": output_path,
         "heights": heights,
         "burnin": burnin,
+        "burnin_note": burnin_note,
         "limit": limit,
         "n_trees": stats["n_trees"],
         "n_tips": stats["n_tips"],
@@ -1038,6 +1080,48 @@ def _combine_logs_python(
     }
 
 
+def _count_log_rows(path: str) -> int:
+    """Count numeric data rows of a BEAST tab-separated log."""
+    count = 0
+    try:
+        with open(path, "r", encoding="utf-8-sig", errors="replace") as handle:
+            for line in handle:
+                if not line.strip() or line.lstrip().startswith("#"):
+                    continue
+                first = line.split("\t", 1)[0].strip()
+                try:
+                    float(first)
+                except ValueError:
+                    continue
+                count += 1
+    except OSError:
+        return 0
+    return count
+
+
+def _resolve_log_burnin(burnin: Any, inputs: List[str]) -> Tuple[int, Optional[str]]:
+    """Resolve ``--burnin`` for logcombine (rows of every input log)."""
+    if isinstance(burnin, str):
+        raise TreeToolsError(
+            "--burnin auto is not available for logcombine; pass a fraction "
+            "(for example 0.1) or a number of samples (for example 200)"
+        )
+    if isinstance(burnin, float):
+        counts = [_count_log_rows(path) for path in inputs]
+        if not counts:
+            return 0, None
+        usable = min(counts)
+        resolved = int(math.floor(burnin * max(0, usable)))
+        return resolved, (
+            f"{burnin * 100:.4g}% of the shortest input log ({usable} rows) "
+            f"= {resolved} rows per file"
+        )
+    value = int(burnin)
+    if value < 0:
+        raise TreeToolsError(f"burn-in must be >= 0, got {value}")
+    return value, None
+
+
 def combine_logs_command(
     inputs: List[str],
     output_path: str,
@@ -1055,6 +1139,7 @@ def combine_logs_command(
     """
     if not inputs:
         raise TreeToolsError("no input logs given")
+    burnin, burnin_note = _resolve_log_burnin(burnin, inputs)
     jar_error: Optional[str] = None
     if not python_only:
         result = run_log_combiner(
@@ -1072,6 +1157,7 @@ def combine_logs_command(
                 "beast_version": beast_version,
                 "output": output_path,
                 "burnin": burnin,
+                "burnin_note": burnin_note,
                 "resample": resample,
                 "strip": strip,
             }
@@ -1093,6 +1179,7 @@ def combine_logs_command(
             "beast_version": None,
             "output": output_path,
             "fallback_reason": jar_error,
+            "burnin_note": burnin_note,
         }
     )
     return summary

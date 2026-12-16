@@ -1870,7 +1870,7 @@ class ModelAssembler:
         distribution argument (``HYPERPRIOR_EMITTABLE_TARGETS``): the
         calibration prior becomes a ``<distributionLikelihood>`` whose
         ``*DistributionModel`` references these parameters instead of literal
-        numbers.  Unsupported combinations are rejected at Gate 0, never
+        numbers.  Unsupported combinations are rejected at Config check, never
         dropped silently.
         """
         from .calibration import (

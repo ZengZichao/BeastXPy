@@ -2,42 +2,42 @@
 
 [English](../en/validation.md) | [中文](validation.md)
 
-BeastXPy 有四道 Gate。每道回答不同的问题，这个区别在读结果时很重要。
+BeastXPy 有四道检查。每道回答不同的问题，这个区别在读结果时很重要。
 
-| Gate | 问题 | 引擎 |
+| 检查 | 问题 | 引擎 |
 |---|---|---|
-| 0 | YAML 是否是合法且自洽的分析？ | 纯 Python |
-| 1 | 生成的 XML 结构上是否是合法 BEAST 1？ | 纯 Python |
-| 2 | 标定是否可用且不矛盾？ | 纯 Python |
-| 3 | 官方 BEAST jar 是否接受并实例化？ | Java |
+| 配置检查 | YAML 是否是合法且自洽的分析？ | 纯 Python |
+| XML 结构检查 | 生成的 XML 结构上是否是合法 BEAST 1？ | 纯 Python |
+| 模型检查 | 标定是否可用且不矛盾？ | 纯 Python |
+| Java 校验 | 官方 BEAST jar 是否接受并实例化？ | Java |
 
 （BEAST：Drummond & Rambaut 2007、Drummond 等 2012——见 [references](references.md)。）
 
-## 第 1 步 —— 读懂每一道 Gate 的输出
+## 第 1 步 —— 读懂每一道检查的输出
 
-`beastxpy generate --config demo.yaml --output demo.xml --beast-validate` 在 stderr 上每个 Gate 打印一行。以下是[快速上手](quickstart.md)演示配置的真实输出：
+`beastxpy generate --config demo.yaml --output demo.xml --beast-validate` 在 stderr 上每道检查打印一行。以下是[快速上手](quickstart.md)演示配置的真实输出：
 
 ```
-Gate 0 (parse-time, before the 3 generation gates): demo.yaml
-Gate 0: OK
-Gate 1/3: OK (0 warning(s), 0 error(s))
-Gate 2/3: OK (4 finding(s))
-  Gate 2 [info] LOGNORMAL_LOG_SPACE_MEAN calibration root: calibration 'root' does not set meanInRealSpace in the YAML, so BeastXPy writes meanInRealSpace="false" and BEAST reads mean=3.4 and stdev=0.5 in log space. (The YAML default is log space; BEAST's own XML attribute default is the opposite - an omitted meanInRealSpace with mean/stdev is a real-space mean, which is why the attribute is written explicitly. BEAUti also defaults to a real-space mean.) With offset 0 the actual prior median is 29.96 and the 95% interval is [11.25, 79.84]. Set parameters.meanInRealSpace: true if you intended mean to be the real-space mean (e.g. a date in Ma).
-  Gate 2 [info] AUTO_PRIOR clock.rate: automatic prior applied: clock.rate ~ oneOnXPrior (BeastXPy convention); override under parameter_priors
-  Gate 2 [info] AUTO_PRIOR frequencies: automatic prior applied: frequencies ~ uniformPrior(lower=0, upper=1) (BeastXPy convention); override under parameter_priors
-  Gate 2 [info] AUTO_PRIOR yule.birthRate: automatic prior applied: yule.birthRate ~ logNormalPrior(mean=2, stdev=1.5, offset=0.0, meanInRealSpace=false) (BEAUti-1.10.4 convention); override under parameter_priors
-Gate 3/3: BEAST 1.10.4 validation: OK [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim]
+Config check (parse-time, before generation): demo.yaml
+Config check: OK
+XML structure check: OK (0 warning(s), 0 error(s))
+Model check: OK (4 finding(s))
+  Model check [info] LOGNORMAL_LOG_SPACE_MEAN calibration root: calibration 'root' does not set meanInRealSpace in the YAML, so BeastXPy writes meanInRealSpace="false" and BEAST reads mean=3.4 and stdev=0.5 in log space. (BEAST 1.10.4's logNormalPrior parser defaults meanInRealSpace to false when the attribute is omitted - LogNormalDistributionModelParser reads getAttribute(MEAN_IN_REAL_SPACE, false) - so the generated document and a hand-written document without the attribute mean the same thing.) With offset 0 the actual prior median is 29.96 and the 95% interval is [11.25, 79.84]. Set parameters.meanInRealSpace: true if you intended mean to be the real-space mean (e.g. a date in Ma).
+  Model check [info] AUTO_PRIOR clock.rate: automatic prior applied: clock.rate ~ oneOnXPrior (BeastXPy convention); override under parameter_priors
+  Model check [info] AUTO_PRIOR frequencies: automatic prior applied: frequencies ~ uniformPrior(lower=0, upper=1) (BeastXPy convention); override under parameter_priors
+  Model check [info] AUTO_PRIOR yule.birthRate: automatic prior applied: yule.birthRate ~ logNormalPrior(mean=2, stdev=1.5, offset=0.0, meanInRealSpace=false) (BEAUti-1.10.4 convention); override under parameter_priors
+Java validation: BEAST 1.10.4: OK [mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim]
   WARNING: this was NOT a native-BEAGLE validation: mode=java-core (official parsers + project shim; legacy Java initial posterior evaluated; no native likelihood); tree_likelihood_rule_source=shim. Only the `beagle` mode uses the full official parser set with a native initial likelihood/posterior; install native BEAGLE and re-run for that stronger evidence.
 ```
 
 解读要点：
 
-* `Gate 2 [info]` 是提示而不是错误：它如实说明对数尺度标定均值的实际含义，并逐一列出 BeastXPy 自动添加的先验（可在 `parameter_priors` 中覆盖）。
-* Gate 3 行方括号里是实际使用的校验模式。在有原生 BEAGLE 的机器上，这里会显示 `[mode=beagle ...]`，WARNING 行消失，证据即完整的官方校验。
+* `Model check [info]` 是提示而不是错误：它如实说明对数尺度标定均值的实际含义，并逐一列出 BeastXPy 自动添加的先验（可在 `parameter_priors` 中覆盖）。
+* `Java validation` 行方括号里是实际使用的校验模式。在有原生 BEAGLE 的机器上，这里会显示 `[mode=beagle ...]`，WARNING 行消失，证据即完整的官方校验。
 
-退出码 0 表示**每个被请求的 Gate 都真实运行且通过**。退出码的区分：1 = Gate 0-2 失败或配置错误；2 = Gate 3 无法运行（缺 Java/jar）；3 = Gate 3 运行且 BEAST 拒绝了文档。
+退出码 0 表示**每个被请求的检查都真实运行且通过**。退出码的区分：1 = 配置检查、XML 结构检查或模型检查失败，或配置错误；2 = Java 校验无法运行（缺 Java/jar）；3 = Java 校验运行且 BEAST 拒绝了文档。
 
-Gate 1 的元素名匹配**区分大小写**，因为 BEAST 的解析器注册表区分大小写。包含 `<TreeModel>` 的文档会以 `ELEMENT_CASE_MISMATCH` 被拒绝（该发现项会指出规范的 `<treeModel>`），而不是被静默接受。
+XML 结构检查的元素名匹配**区分大小写**，因为 BEAST 的解析器注册表区分大小写。包含 `<TreeModel>` 的文档会以 `ELEMENT_CASE_MISMATCH` 被拒绝（该发现项会指出规范的 `<treeModel>`），而不是被静默接受。它还会按官方解析器生成的属性表检查属性：未知属性名、在 BEAST 要求整数/数值/布尔的地方给出无法解析的值、以及超出 BEAST 自身允许列表的取值，都会被拒绝——也就是 BEAST 本身会拒绝的那些文档。`beastxpy/data/xml_attributes.json` 保存两个 BEAST 版本的属性表，`tools/patch_xml_attributes.py` 从随包 jar 重新生成它，`python tools/patch_xml_attributes.py --check` 会在提交的表与 jar 漂移时失败。
 
 ## 第 2 步 —— 校验已有 XML
 
@@ -45,7 +45,7 @@ Gate 1 的元素名匹配**区分大小写**，因为 BEAST 的解析器注册�
 beastxpy validate --xml demo.xml --beast --beast-version 1.10.4
 ```
 
-此时标签略有不同：`Gate 1/2` 是纯 Python 结构校验，`Gate 2/2` 是 BEAST 校验。退出码：0 通过；1 结构错误；2 BEAST 校验无法运行；3 被 BEAST 拒绝。
+此时标签略有不同：`XML structure check` 是纯 Python 结构校验，`Java validation` 是 BEAST 校验。退出码：0 通过；1 结构错误；2 BEAST 校验无法运行；3 被 BEAST 拒绝。
 
 ## 第 3 步 —— 复现仓库自带矩阵
 
@@ -54,26 +54,26 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" --mode java-
 python tools/validate_coverage.py
 ```
 
-以上三步是日常用到的表层；本页其余部分解释 Gate 3 的证据到底证明什么、不证明什么。
+以上三步是日常用到的表层；本页其余部分解释 Java 校验的证据到底证明什么、不证明什么。
 
-## Gate 3 实际做了什么
+## Java 校验实际做了什么
 
 `--beast-validate` 用 BEAST jar 执行 XML 解析、MCMC 对象构建，并计算一次有限的初始后验。`passed` 表示官方解析器接受了文档，模型图可以建起来。
 
-底层结果有四种状态，而不是两种：`executed-pass`、`executed-fail`（BEAST 运行并拒绝）、`not-run`（校验根本没开始：超时、XML 缺失、校验器类缺失）与 `environment-missing`（没有可用的 Java 或 jar），每种都带原因。公开的 CLI/API 门面把 `environment-missing` 折叠进 `not-run`，但在 JSON 的 `raw_status` 与 `environment_error` 中保留区分，四态信息绝不会丢失。没运行过的 Gate 绝不会被打印成 `OK`。
+底层结果有四种状态，而不是两种：`executed-pass`、`executed-fail`（BEAST 运行并拒绝）、`not-run`（校验根本没开始：超时、XML 缺失、校验器类缺失）与 `environment-missing`（没有可用的 Java 或 jar），每种都带原因。公开的 CLI/API 门面把 `environment-missing` 折叠进 `not-run`，但在 JSON 的 `raw_status` 与 `environment_error` 中保留区分，四态信息绝不会丢失。没运行过的检查绝不会被打印成 `OK`。
 
 ## 校验模式
 
-Gate 3 以本机支持的最强模式运行：
+Java 校验以本机支持的最强模式运行：
 
 | 模式 | 做什么 | 似然使用的解析器 |
 |---|---|---|
-| `parse` | 只做 XML 解析 | 官方集合 + 项目 `treeLikelihood` shim（见下） |
-| `instantiate` | 解析 + 构建 MCMC 对象图，**并读取初始后验分数**；不要求原生 BEAGLE，似然核心由 jar 自行选择 | 官方 |
-| `java-core` | 解析 + 实例化 + 初始后验 | 官方集合 + 项目 `treeLikelihood` shim（见下） |
-| `beagle` | 解析 + 实例化 + 真实原生似然 | 官方 |
+| `parse` | 只做 XML 解析检查 | 官方集合 + 项目 `treeLikelihood` shim（见下） |
+| `instantiate` | 模型构建检查：解析 + 构建 MCMC 对象图，**并读取初始后验分数**；不要求原生 BEAGLE，似然核心由 jar 自行选择 | 官方 |
+| `java-core` | Java 核心校验：解析 + 实例化 + 经项目 shim 计算初始后验 | 官方集合 + 项目 `treeLikelihood` shim（见下） |
+| `beagle` | 似然库校验：解析 + 实例化 + 真实原生似然 | 官方 |
 
-**`parse` 与 `java-core` 模式只把 `<treeLikelihood>` 子树替换成 BeastXPy 自带的解析器。** BEAST 内置的纯 Java BEAGLE 从不实现位点对数似然入口，因此改用旧版 Java 似然核心。该解析器属于校验工装，不是 BEAST 功能，也不是受支持的分析路径。它的语法规则逐行镜像两个随包 BEAST 版本的 `dr.evomodelxml.treelikelihood.BeagleTreeLikelihoodParser.rules`；反射测试（`tests/test_beast_validation.py::test_shim_syntax_rules_equal_official_parser`）会在两者偏离时失败。Gate 3 还会在 environment 阶段与 JSON 结果中记录 `tree_likelihood_rule_source=shim` 或 `official`。镜像规则接受 `<branchModel>` 子元素，但 shim 无法计算它；此时会发出 `SHIM_BRANCH_MODEL` 警告并只使用 `<siteModel>`。`instantiate` 与 `beagle` 运行原样的官方解析器集合；只有 `beagle` 额外要求原生 hmsbeagle 库，所以原生 BEAGLE 校验才是更强的证据。选择按 BEAST 版本自动进行：能发现原生 hmsbeagle 库（`BEASTX_BEAGLE_<version>_LIB`、`BEASTX_BEAGLE_LIB`、`BEAGLE_HOME` 或 `BEAGLE_LIB`，每个还会追加 `/lib`、`/bin` 再试，或所选 jar 旁的 `beagle` 目录）时用 `beagle`，否则用 `java-core`。库存在但加载失败会被报告并改用较弱核心——不可用的 BEAGLE 是环境故障，不是生成 XML 的缺陷。
+**`parse` 与 `java-core` 模式只把 `<treeLikelihood>` 子树替换成 BeastXPy 自带的解析器。** BEAST 内置的纯 Java BEAGLE 从不实现位点对数似然入口，因此改用旧版 Java 似然核心。该解析器属于校验工装，不是 BEAST 功能，也不是受支持的分析路径。它的语法规则逐行镜像两个随包 BEAST 版本的 `dr.evomodelxml.treelikelihood.BeagleTreeLikelihoodParser.rules`；反射测试（`tests/test_beast_validation.py::test_shim_syntax_rules_equal_official_parser`）会在两者偏离时失败。Java 校验还会在 environment 阶段与 JSON 结果中记录 `tree_likelihood_rule_source=shim` 或 `official`。镜像规则接受 `<branchModel>` 子元素，但 shim 无法计算它；此时会发出 `SHIM_BRANCH_MODEL` 警告并只使用 `<siteModel>`。`instantiate` 与 `beagle` 运行原样的官方解析器集合；只有 `beagle` 额外要求原生 hmsbeagle 库，所以原生 BEAGLE 校验才是更强的证据。选择按 BEAST 版本自动进行：能发现原生 hmsbeagle 库（`BEASTX_BEAGLE_<version>_LIB`、`BEASTX_BEAGLE_LIB`、`BEAGLE_HOME` 或 `BEAGLE_LIB`，每个还会追加 `/lib`、`/bin` 再试，或所选 jar 旁的 `beagle` 目录）时用 `beagle`，否则用 `java-core`。库存在但加载失败会被报告并改用较弱核心——不可用的 BEAGLE 是环境故障，不是生成 XML 的缺陷。
 
 ### 证据强度（一个声明到底意味着什么）
 
@@ -181,4 +181,4 @@ python tools/simulate_end_to_end.py --study recovery \
 
 ## `--allow-unvalidated`
 
-它用于调试。在该选项下产出的结果会被标记为 `UNVALIDATED`，绝不会被打印成 `OK`。它不适用于自定义片段：拼接后的文档必须通过 Gate 3，否则拒绝生成。
+它用于调试。在该选项下产出的结果会被标记为 `UNVALIDATED`，绝不会被打印成 `OK`。它不适用于自定义片段：拼接后的文档必须通过 Java 校验，否则拒绝生成。

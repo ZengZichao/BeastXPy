@@ -416,9 +416,24 @@ def test_cli_html_written(tmp_path):
 
 
 def test_cli_bad_burnin_exit_two():
-    proc = _cli(str(MULTI), "--burnin", "2")
+    # A fractional value must satisfy 0 <= x < 1; 1.5 is neither a fraction nor
+    # a whole number of samples, so it is rejected before any work is done.
+    proc = _cli(str(MULTI), "--burnin", "1.5")
     assert proc.returncode == 2
-    assert "next step:" in proc.stderr
+    assert "burn-in" in proc.stderr
+
+
+def test_cli_burnin_accepts_a_sample_count(tmp_path):
+    # P1-5: --burnin has one meaning in every command.  A whole number is a
+    # sample count (assess used to reject anything >= 1).
+    out = tmp_path / "a.json"
+    proc = _cli(str(MULTI), "--burnin", "200", "--json", str(out))
+    assert proc.returncode in (0, 1, 3)
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    assert doc["thresholds"]["burnin"] == 200
+    # The count is clamped per chain so at least two samples survive.
+    assert doc["chains"][0]["burnin_samples"] == min(200, doc["chains"][0]["samples"] - 2)
+    assert doc["chains"][0]["burnin_mode"] == "samples"
 
 
 def test_assess_bare_trace_files_without_a_workdir(tmp_path):

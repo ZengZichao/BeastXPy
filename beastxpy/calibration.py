@@ -223,7 +223,7 @@ def hyperprior_parameter_bounds(
     are positive, a log-space lognormal mean is unbounded).
     """
     dist = cal.distribution
-    if dist is None:  # pragma: no cover - Gate 0 guarantees a distribution
+    if dist is None:  # pragma: no cover - Config check guarantees a distribution
         raise ValueError(f"calibration {cal.name!r} has no distribution")
     hyper = cal.hyperpriors[target]
     if hyper.type == "uniform":

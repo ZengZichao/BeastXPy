@@ -2,7 +2,7 @@
 
 [English](configuration.md) | [中文](../zh/configuration.md)
 
-A BeastXPy analysis is one YAML file. Parsing is strict (Gate 0): unknown keys, wrong types, quoted booleans, duplicate keys and contradictory settings are **errors**, not warnings. A typo stops you before BEAST ever runs.
+A BeastXPy analysis is one YAML file. Parsing is strict (the config check): unknown keys, wrong types, quoted booleans, duplicate keys and contradictory settings are **errors**, not warnings. A typo stops you before BEAST ever runs.
 
 ## Step 1 — Know the top-level keys
 
@@ -57,7 +57,7 @@ Generate without writing anywhere (XML goes to stdout):
 beastxpy generate --config demo.yaml
 ```
 
-Add `--output out.xml` to write a file, and `--beast-validate` for Gate 3.
+Add `--output out.xml` to write a file, and `--beast-validate` for Java validation.
 
 ## Step 3 — Pick model names
 
@@ -75,7 +75,7 @@ Tree-prior aliases (`birth-death`, `constant`, `exponential`, `bayesian_skyline`
 
 Per-model parameters:
 
-* `hky`: `kappa`; `tn93`: `kappa1`, `kappa2`; `gtr`: `rates` (6 values, `{mode: estimated|fixed, value: [...]}`); the sixth value is the fixed base rate `rateGT` and must be 1.0 — the five free `rateXX` parameters are written, `rateGT` is emitted as fixed 1.0 and any other sixth value is rejected at Gate 0; plus `frequencies`.
+* `hky`: `kappa`; `tn93`: `kappa1`, `kappa2`; `gtr`: `rates` (6 values, `{mode: estimated|fixed, value: [...]}`); the sixth value is the fixed base rate `rateGT` and must be 1.0 — the five free `rateXX` parameters are written, `rateGT` is emitted as fixed 1.0 and any other sixth value is rejected by the config check; plus `frequencies`.
 * `frequencies`: `{mode: estimated|empirical|fixed, value: [...], dimension: 4}`. Amino-acid models accept only `mode: empirical`. `mode: empirical` counts bases over the partition's own `from`/`to` window (the same window used by `<patterns>`), not over the entire alignment; for a single-partition analysis the two are the same. `<patterns>` uses the same window, so the model and the data stay aligned when the partition covers a subset of sites. Non-ACGT characters are ignored and the four frequencies are normalised to sum to 1.
 * `strict`: `clock_rate`; `ucln`: `ucld_mean`, `ucld_stdev`; `uce`: `exponential_mean`; `rlc`: `rlc_indicators` (>= 2).
 * Tree priors carry their own parameters (`birth_rate`, `population_size`, `growth_rate`, `t50`, `skyline_groups`, ...); using a parameter that does not belong to the chosen prior is an error.
@@ -113,9 +113,9 @@ Distribution parameter rules that most often bite:
 | `poisson` | `mean` | `offset` is **mandatory** |
 | others | see `--help` on `check-data` errors | `offset` only for lognormal/exponential/gamma/inverse_gamma/beta |
 
-`chi_square` is a recognised spelling but rejected as unsupported (BEAST has no chi-square prior parser on either version). Conflicting or partially-overlapping monophyletic clades are Gate 0/Gate 2 errors; run `beastxpy diagnose` for the detail.
+`chi_square` is a recognised spelling but rejected as unsupported (BEAST has no chi-square prior parser on either version). Conflicting or partially-overlapping monophyletic clades are config-check and model-check errors; run `beastxpy diagnose` for the detail.
 
-**`meanInRealSpace` trap.** BEAST reads a lognormal `mean`/`stdev` in log space unless `parameters.meanInRealSpace: true`; BEAUti's calibration builder defaults to a real-space mean. If the flag is omitted, Gate 2 emits an `info` finding (`LOGNORMAL_LOG_SPACE_MEAN`) stating the actual prior median and 95% interval, e.g. offset 25 with `mean: 1.0, stdev: 0.5` has median about 27.7 Ma, not 25 Ma. Set the flag when you mean a date in Ma.
+**`meanInRealSpace` trap.** BEAST 1.10.4's `logNormalPrior` parser defaults `meanInRealSpace` to false, so an omitted attribute and `meanInRealSpace: false` mean the same thing: a log-space `mean`/`stdev`. BEAUti's calibration builder writes `meanInRealSpace=true` by default (see `tests/golden/beauti_reference/`), which is NOT BEAST's parser default, so a BEAUti-style real-space mean has to be written explicitly. When the flag is omitted, the model check emits an `info` finding (`LOGNORMAL_LOG_SPACE_MEAN`) stating the actual prior median and 95% interval, e.g. offset 25 with `mean: 1.0, stdev: 0.5` has median about 27.7 Ma, not 25 Ma. Set the flag when you mean a date in Ma.
 
 ## Step 5 — Set priors, run length and logging
 
@@ -158,14 +158,14 @@ When `parameter_priors` does not name a parameter, `ModelAssembler` emits a defa
 | simplex frequencies | uniform over the simplex | BeastXPy convention; BEAUti uses a Dirichlet prior |
 | any other unconstrained parameter | lognormal (log mean 1, log sd 1.25) | BeastXPy fallback, deliberately weakly informative |
 
-The BEAUti-attributed rows were checked against the 1.10.4 code paths that write the XML templates. The BeastXPy-convention rows are deliberate choices, not BEAUti defaults; the generated XML comment and Gate 2 name the same provenance. The fallback should be replaced for a real analysis.
+The BEAUti-attributed rows were checked against the 1.10.4 code paths that write the XML templates. The BeastXPy-convention rows are deliberate choices, not BEAUti defaults; the generated XML comment and the model check name the same provenance. The fallback should be replaced for a real analysis.
 
 **Proper and improper defaults.** Most rows above are proper densities. The exception is `oneOnX` (a density proportional to 1/x), which is *improper*: its integral diverges, so the posterior is proper only because the likelihood and the remaining priors confine it. BeastXPy uses it for clock rates, `ucld.mean`, `populationMean` and any parameter bounded below but not above, which is a deliberate convention shared with BEAUti's `popSize` template - not a claim that it is weakly informative. Treat an `AUTO_PRIOR` message naming `oneOnX` as an assumption to confirm against your data, not as a validation result, and override it with `parameter_priors` when you need an explicit proper prior.
 
 Automatic priors are visible at every stage:
 
 1. **XML.** Each automatic prior element is preceded by a comment starting `BXP auto prior (` followed by that prior's provenance label, for example `BEAUti-1.10.4 convention`, that names the parameter and the emitted distribution.
-2. **Gate 2.** `generate --beast-validate` lists every automatic prior as an `info` finding with code `AUTO_PRIOR`.
+2. **Model check.** `generate --beast-validate` lists every automatic prior as an `info` finding with code `AUTO_PRIOR`.
 3. **Report.** `beastxpy report` has an **Automatic priors** section listing every annotation found in the generated XML.
 4. **Override.** Any of them can be replaced under `parameter_priors`.
 
@@ -180,20 +180,20 @@ No default is hidden.
 
 ## Coverage analyses and fragments
 
-Setting `analysis.type` switches to a non-standard family (discrete traits, ancestral states, BDSS, StarBEAST, MLE, ...). Each is version-gated, and some are blocked outright:
+Setting `analysis.type` switches to a non-standard family (discrete traits, ancestral states, BDSS, StarBEAST, MLE, ...). Each is specific to a BEAST version, and some are blocked outright:
 
 ```
 beastxpy capabilities
 ```
 
-prints the authoritative list. `codon` and `recombination` are rejected at Gate 0 because the official BEAST parsers cannot accept them; the reason is recorded per version in the manifest. Hand-written XML goes through `custom_fragments` — see [extensions](extensions.md).
+prints the authoritative list. `codon` and `recombination` are rejected by the config check because the official BEAST parsers cannot accept them; the reason is recorded per version in the manifest. Hand-written XML goes through `custom_fragments` — see [extensions](extensions.md).
 
-## When Gate 0 rejects your file
+## When the config check rejects your file
 
 The error names the section, the key and the reason:
 
 ```
-Gate 0: FAILED -- partitions[0].gamma_shape: requires gamma_categories > 1 (it would otherwise be silently ignored)
+Config check: FAILED -- partitions[0].gamma_shape: requires gamma_categories > 1 (it would otherwise be silently ignored)
 ```
 
 Fix exactly what is named. `beastxpy check-data --config demo.yaml` runs the data-side pre-checks (duplicate taxa, ambiguous sequences, calibration conflicts) without generating anything.

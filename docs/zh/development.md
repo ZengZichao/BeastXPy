@@ -13,14 +13,14 @@ beastxpy/
   api.py             the facade every command goes through
   _contracts.py      schema ids, exit codes, JSON helpers
   utils.py           shared helpers
-  config.py          Gate 0: strict YAML parsing
-  partition.py       Gate 0: partition checks
+  config.py          config check: strict YAML parsing
+  partition.py       config check: partition checks
   datacheck.py       pre-flight data and calibration checks
   sequence.py        sequence reading and validation
   models.py          data model definitions
   calibration.py     calibration assembly
-  validator.py       Gate 1 (pure Python) and Gate 3 (official jars)
-  diagnostics.py     Gate 2 calibration diagnostics and diagnose
+  validator.py       XML structure check (pure Python) and Java validation (official jars)
+  diagnostics.py     model check: calibration diagnostics and diagnose
   model.py           XML assembly
   xml_writer.py      canonical BEAST 1 XML serialisation
   fragments.py       user-supplied XML spliced into the document
@@ -59,7 +59,7 @@ python tools/validate_coverage.py
 
 ## 代码遵循的规则
 
-* [`CONTRACT.md`](../../CONTRACT.md) 中的行为契约是规范性的：Gate 状态、`assess` 的诚实性规则、数据检查严重程度。
+* [`CONTRACT.md`](../../CONTRACT.md) 中的行为契约是规范性的：检查状态、`assess` 的诚实性规则、数据检查严重程度。
 * 兼容 Python 3.10 的类型写法，`from __future__ import annotations`。
 * 每次读写文件都显式 `encoding="utf-8"`。
 * `subprocess` 一律传参数列表，绝不用 `shell=True`。
