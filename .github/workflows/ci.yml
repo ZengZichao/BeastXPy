@@ -279,7 +279,7 @@ jobs:
           if-no-files-found: warn
 
   spec-drift:
-    name: xml_spec drift guard
+    name: spec drift guard (xml_spec + xml_attributes)
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -317,3 +317,10 @@ jobs:
 
       - name: Verify xml_spec.json is byte-identical to a fresh evidence build
         run: python tools/patch_xml_spec.py --check
+
+      # The attribute table is what the XML structure check uses to reject
+      # attributes BEAST would reject; regenerate it from the packaged jars and
+      # fail if the committed file no longer matches (same drift guard as above,
+      # JDK 17 is already set up in this job).
+      - name: Verify xml_attributes.json is byte-identical to a fresh probe
+        run: python tools/patch_xml_attributes.py --check

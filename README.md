@@ -80,7 +80,7 @@ See [docs/en/validation.md](docs/en/validation.md) for the mode details, includi
 python -m pytest -q -m "not java"
 ```
 
-CI runs the full suite (with a JDK and BEAST) on 3 OSes x 3 Python versions (3.10, 3.11, 3.12) x 2 BEAST versions, plus a build-from-source `beagle` evidence job and a byte-level `xml_spec.json` drift guard.
+CI runs the full suite (with a JDK and BEAST) on 3 OSes x 3 Python versions (3.10, 3.11, 3.12) x 2 BEAST versions, plus a build-from-source `beagle` evidence job and byte-level drift guards for `xml_spec.json` and the `xml_attributes.json` attribute table.
 
 ## Data availability
 

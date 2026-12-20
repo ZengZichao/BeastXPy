@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import types
 from pathlib import Path
 
@@ -167,6 +168,16 @@ def test_attribute_table_is_generated_and_in_sync_with_its_schema():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason=(
+        "Windows has no POSIX permission bits: chmod() only toggles the read-only "
+        "attribute and CPython reports st_mode 0o666 for any writable file "
+        "(attributes_to_mode in Python/fileutils.c), so the umask cannot be "
+        "observed through st_mode; test_atomic_write_output_is_readable_and_writable "
+        "covers the portable half of this contract there"
+    ),
+)
 @pytest.mark.parametrize(("mask", "expected"), [(0o022, 0o644), (0o077, 0o600)])
 def test_atomic_write_mode_follows_umask(tmp_path, mask, expected):
     previous = os.umask(mask)
@@ -175,6 +186,24 @@ def test_atomic_write_mode_follows_umask(tmp_path, mask, expected):
     finally:
         os.umask(previous)
     assert target.stat().st_mode & 0o777 == expected
+
+
+def test_atomic_write_output_is_readable_and_writable(tmp_path):
+    """The portable half of P2-1, for every platform including Windows.
+
+    The umask handling exists so that a collaborator on a shared filesystem can
+    open the artefact; asserting that directly keeps Windows covered, where the
+    exact mode bits above are not observable.
+    """
+    previous = os.umask(0o077)
+    try:
+        target = atomic_write_text(str(tmp_path / "out.xml"), "<beast/>\n")
+    finally:
+        os.umask(previous)
+    assert target.read_text(encoding="utf-8") == "<beast/>\n"
+    mode = target.stat().st_mode
+    assert mode & stat.S_IREAD
+    assert mode & stat.S_IWRITE
 
 
 # ---------------------------------------------------------------------------
