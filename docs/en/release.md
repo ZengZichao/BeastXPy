@@ -56,3 +56,13 @@ When Zenodo has issued the first DOI, record it in `CITATION.cff` (add a `doi:` 
 ## Version numbering
 
 Versions follow semantic versioning: `MAJOR.MINOR.PATCH`. Bump the minor number for new models or commands, the patch number for fixes. Never edit version strings by hand; `tools/bump_version.py` exists so that `pyproject.toml`, the package, `CITATION.cff`, the READMEs, the docs and `tools/build_core_wheel.py` stay consistent, and `tests/test_release_contract.py` fails when they do not.
+
+## Release notes
+
+### 0.1.3
+
+- Diagnostics and validation now report what was actually computed: an assessment that cannot reach a conclusion exits non-zero and says why instead of printing a verdict, and generated XML is checked before it is written rather than after a run.
+- Running and reporting are easier to use: clearer error messages, stable exit codes and a report that states its own limits.
+- The Windows build is green again. One test asserted POSIX permission bits that Windows does not have; the assertion is now POSIX-only, and a platform-independent test covers the same guarantee everywhere.
+- CI guards the attribute table as well as the XML specification, so either can no longer drift silently.
+- The container image is built and smoke-tested by CI whenever `deploy/` changes. It builds native BEAGLE 3.1.2 and 4.0.1, so one image serves both BEAST 1.10.4 and BEAST X 10.5.0; the Apptainer definition remains a manual check.

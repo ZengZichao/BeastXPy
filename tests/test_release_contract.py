@@ -491,6 +491,55 @@ def test_ci_runs_replayable_beagle_evidence_and_spec_drift_guard():
     assert "actions/setup-java" in coverage_text
 
 
+def test_container_workflow_builds_and_smoke_tests_the_image():
+    """The image recipe is built in CI, not only described in prose.
+
+    A Dockerfile nobody builds is a recipe nobody has tried: the pinned base
+    digest and the two native BEAGLE builds can rot without a single test
+    noticing. The workflow must stay build-only (it never pushes an image), and
+    it must not be wired to every Python change, which would pay for a BEAGLE
+    compile after a docstring edit.
+    """
+    path = ROOT / ".github" / "workflows" / "container.yml"
+    assert path.is_file(), "missing .github/workflows/container.yml"
+    workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+    triggers = workflow.get(True, workflow.get("on"))
+    assert "workflow_dispatch" in triggers
+    for event in ("push", "pull_request"):
+        paths = triggers[event]["paths"]
+        assert "deploy/**" in paths, f"{event} does not watch deploy/**"
+        assert ".github/workflows/container.yml" in paths
+
+    job = workflow["jobs"]["docker"]
+    assert job["timeout-minutes"] <= 90
+    steps = job["steps"]
+    build = [
+        step for step in steps if str(step.get("uses", "")).startswith("docker/build-push-action")
+    ]
+    assert build, "no docker/build-push-action step"
+    options = build[0]["with"]
+    assert options["file"] == "deploy/Dockerfile"
+    assert options["context"] == "."
+    assert options["load"] is True
+    assert options["tags"] == "beastxpy:ci"
+    assert "type=gha" in options["cache-to"]
+    assert not options.get("push", False), "the container workflow must never publish"
+
+    text = "\n".join(json.dumps(step, ensure_ascii=False) for step in steps)
+    assert "--version" in text
+    assert "check-environment" in text
+    assert "/opt/beagle/3.1.2/lib" in text and "/opt/beagle/4.0.1/lib" in text
+
+
+def test_release_notes_cover_the_declared_version():
+    """A version bump without release notes is an incomplete release."""
+    from beastxpy import __version__ as pkg_version
+
+    for language in ("en", "zh"):
+        text = (ROOT / "docs" / language / "release.md").read_text(encoding="utf-8")
+        assert f"### {pkg_version}" in text, f"docs/{language}/release.md lacks {pkg_version} notes"
+
+
 def test_no_version_string_lags_the_declared_version():
     """Every version a reader can copy equals the declared package version.
 

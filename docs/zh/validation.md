@@ -102,7 +102,7 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" \
 | 1.10.4 | `beagle` | 3.1.2（源码构建，SHA-256 `dd872b48...`） | 16/16 |
 | 10.5.0 | `beagle` | 4.0.1（源码构建，SHA-256 `9d258cd9...`） | 16/16 |
 
-2026-12-11 用 BeastXPy 0.1.2、macOS arm64、JDK 17.0.20 以及由同一固定归档构建的 BEAGLE 3.1.2 / 4.0.1 重跑了这些矩阵。完整证据包（逐配置 stdout/stderr、生成的 XML、jar 与库的 SHA-256、实际 JVM 命令、退出码与 CSV）随仓库提供于 `validation_evidence/`：java-core 32/32 示例、每个 BEAST 版本的 native-beagle 16/16，以及 1.10.4 的 12/12 和 10.5.0 的 15/15 coverage 夹具。两行都是完整解析器 + 真实似然的校验。同一检出还通过了 `examples/coverage/` 中所有适用于该版本的覆盖夹具（BEAST 1.10.4 为 12/12，BEAST X 10.5.0 为 15/15；其中三个夹具仅适用于 10.5.0）。两行 `beagle` 记录均可重放：`tools/run_beagle_evidence.py` 下载固定版本的 BEAGLE 归档、校验 SHA-256、构建（4.0.1 用 CMake，3.1.2 用 autotools）、运行矩阵，并写出 `evidence.json`（命令、哈希、通过数）。CI 的 `beagle-evidence` job 在每次 push 时按 BEAST 版本各运行该脚本一次，并上传两个产物。自动构建需要 JDK；若检出路径含非 ASCII 字符，请在 ASCII 目录构建 3.1.2（其 autotools 的 `javac` 探测在 `LC_ALL=C` 下运行）。
+2026-12-11 用 BeastXPy v0.1.2、macOS arm64、JDK 17.0.20 以及由同一固定归档构建的 BEAGLE 3.1.2 / 4.0.1 重跑了这些矩阵。完整证据包（逐配置 stdout/stderr、生成的 XML、jar 与库的 SHA-256、实际 JVM 命令、退出码与 CSV）随仓库提供于 `validation_evidence/`：java-core 32/32 示例、每个 BEAST 版本的 native-beagle 16/16，以及 1.10.4 的 12/12 和 10.5.0 的 15/15 coverage 夹具。两行都是完整解析器 + 真实似然的校验。同一检出还通过了 `examples/coverage/` 中所有适用于该版本的覆盖夹具（BEAST 1.10.4 为 12/12，BEAST X 10.5.0 为 15/15；其中三个夹具仅适用于 10.5.0）。两行 `beagle` 记录均可重放：`tools/run_beagle_evidence.py` 下载固定版本的 BEAGLE 归档、校验 SHA-256、构建（4.0.1 用 CMake，3.1.2 用 autotools）、运行矩阵，并写出 `evidence.json`（命令、哈希、通过数）。CI 的 `beagle-evidence` job 在每次 push 时按 BEAST 版本各运行该脚本一次，并上传两个产物。自动构建需要 JDK；若检出路径含非 ASCII 字符，请在 ASCII 目录构建 3.1.2（其 autotools 的 `javac` 探测在 `LC_ALL=C` 下运行）。
 
 仅 `java-core` 的运行是原生 BEAGLE 不可用时的回退：它实例化官方对象图，并通过项目 shim 计算一个旧版纯 Java 初始后验；如*证据强度*表所示，其证据弱于 `beagle` 行，且不覆盖官方 `treeLikelihood` 解析器或 `branchModel` 语义。
 
@@ -123,7 +123,7 @@ python tools/run_reference_case.py \
     --beast-version 10.5.0 --seeds 1,2,3,4 --parallel 4
 ```
 
-当前运行（BeastXPy 0.1.2、BEAST X 10.5.0、BEAGLE 4.0.1、JDK 17.0.20、macOS arm64，2026-12-11；锁从运行元数据记录种子 1--4，原始日志见 `examples/empirical/results/raw/`）：
+当前运行（BeastXPy v0.1.2、BEAST X 10.5.0、BEAGLE 4.0.1、JDK 17.0.20、macOS arm64，2026-12-11；锁从运行元数据记录种子 1--4，原始日志见 `examples/empirical/results/raw/`）：
 
 | 指标 | 结果 |
 |---|---|

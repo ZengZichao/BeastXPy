@@ -8,7 +8,7 @@
 
 BeastXPy 用于生成、校验并诊断 **BEAST 1** 分歧时间分析。它把一份严格的 YAML 描述转成 BEAST XML，用随包分发的官方 BEAST 1.10.4 与 BEAST X 10.5.0 jar 校验该文档（Java 校验；各模式分别证明了什么见[“验证”](#验证)），运行种子矩阵，并如实报告 MCMC 输出呈现出的样子。
 
-版本 0.1.2。需要 Python 3.10+。
+版本 0.1.3。需要 Python 3.10+。
 
 ## 安装
 
@@ -80,7 +80,7 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" \
 python -m pytest -q -m "not java"
 ```
 
-CI 在 3 个操作系统 × 3 个 Python 版本（3.10、3.11、3.12）× 2 个 BEAST 版本上运行完整套件（含 JDK 与 BEAST），并额外运行从源码构建 BEAGLE 的 `beagle` 证据作业，以及对 `xml_spec.json` 与 `xml_attributes.json` 属性表的字节级漂移检查。
+CI 在 3 个操作系统 × 3 个 Python 版本（3.10、3.11、3.12）× 2 个 BEAST 版本上运行完整套件（含 JDK 与 BEAST），并额外运行从源码构建 BEAGLE 的 `beagle` 证据作业，以及对 `xml_spec.json` 与 `xml_attributes.json` 属性表的字节级漂移检查。另有独立工作流在 `deploy/` 变更时构建 `deploy/Dockerfile` 并冒烟测试镜像；它从不推送镜像。
 
 ## 数据可用性
 

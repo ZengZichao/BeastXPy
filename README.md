@@ -8,7 +8,7 @@
 
 BeastXPy generates, validates and diagnoses **BEAST 1** divergence-time analyses. It turns a strict YAML description into a BEAST XML document, checks that document against the packaged official BEAST 1.10.4 and BEAST X 10.5.0 jars (Java validation; the evidence each mode proves is described under [Verification](#verification)), runs the seed matrix, and reports what the MCMC output actually looks like.
 
-Version 0.1.2. Python 3.10+.
+Version 0.1.3. Python 3.10+.
 
 ## Install
 
@@ -80,7 +80,7 @@ See [docs/en/validation.md](docs/en/validation.md) for the mode details, includi
 python -m pytest -q -m "not java"
 ```
 
-CI runs the full suite (with a JDK and BEAST) on 3 OSes x 3 Python versions (3.10, 3.11, 3.12) x 2 BEAST versions, plus a build-from-source `beagle` evidence job and byte-level drift guards for `xml_spec.json` and the `xml_attributes.json` attribute table.
+CI runs the full suite (with a JDK and BEAST) on 3 OSes x 3 Python versions (3.10, 3.11, 3.12) x 2 BEAST versions, plus a build-from-source `beagle` evidence job and byte-level drift guards for `xml_spec.json` and the `xml_attributes.json` attribute table. A separate workflow builds `deploy/Dockerfile` and smoke-tests the image whenever `deploy/` changes; it never pushes an image.
 
 ## Data availability
 

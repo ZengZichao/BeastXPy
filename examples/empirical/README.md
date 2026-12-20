@@ -63,7 +63,7 @@ copies that value.
 
 ## Recorded result (2026-12-11)
 
-BeastXPy 0.1.2, BEAST X 10.5.0, BEAGLE 4.0.1, JDK 17.0.20, macOS arm64; four seeds
+BeastXPy v0.1.2, BEAST X 10.5.0, BEAGLE 4.0.1, JDK 17.0.20, macOS arm64; four seeds
 in parallel, 2,000,000 steps, two partitions (HKY+G), strict clock, Yule prior
 and two demonstration calibrations.
 

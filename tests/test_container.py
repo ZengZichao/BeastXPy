@@ -73,6 +73,23 @@ class TestImageProperties:
         assert "libhmsbeagle.so" in dockerfile
         assert "BUILD_CUDA=OFF" in dockerfile
 
+    def test_builds_beagle_312_with_autotools(self, dockerfile):
+        """3.1.2 ships configure.ac only, so CMake cannot build it.
+
+        The recipe builds two BEAGLE lines: 4.0.1 has CMakeLists.txt and stays on
+        CMake, while 3.1.2 must go through autogen/configure (as
+        tools/run_beagle_evidence.py does). Building 3.1.2 with CMake fails
+        immediately with "does not appear to contain CMakeLists.txt", which is
+        what the first container CI run hit.
+        """
+        assert "autogen.sh" in dockerfile
+        assert "--enable-shared" in dockerfile
+        assert "--with-jdk=" in dockerfile
+        assert "CMakeLists.txt" in dockerfile, "the recipe must branch on the build system"
+        for package in ("autoconf", "automake", "libtool", "pkg-config"):
+            assert package in dockerfile, f"{package} missing from the apt layer"
+        assert "--disable-shared" not in dockerfile
+
     def test_no_curl_pipe_to_shell(self, dockerfile):
         assert "curl | sh" not in dockerfile
         assert "curl | bash" not in dockerfile
@@ -92,6 +109,17 @@ class TestApptainerDefinition:
     def test_runscript_invokes_beastxpy(self):
         text = (ROOT / "deploy" / "apptainer.def").read_text(encoding="utf-8")
         assert "exec beastxpy" in text
+
+    def test_builds_beagle_312_with_autotools(self):
+        """The Apptainer recipe must not repeat the CMake-only bug."""
+        text = (ROOT / "deploy" / "apptainer.def").read_text(encoding="utf-8")
+        assert "autogen.sh" in text
+        assert "--enable-shared" in text
+        assert "--with-jdk=" in text
+        assert "CMakeLists.txt" in text
+        for package in ("autoconf", "automake", "libtool", "pkg-config"):
+            assert package in text, f"{package} missing from the %post apt layer"
+        assert "--disable-shared" not in text
 
 
 class TestDeployReadme:
