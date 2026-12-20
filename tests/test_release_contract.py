@@ -479,6 +479,9 @@ def test_ci_runs_replayable_beagle_evidence_and_spec_drift_guard():
     )
     assert "tools/fetch_beast.py" in spec_text
     assert "tools/patch_xml_spec.py --check" in spec_text
+    # The attribute table drives the XML structure check, so it needs the same
+    # drift guard as xml_spec.json (both run against the packaged jars).
+    assert "tools/patch_xml_attributes.py --check" in spec_text
 
     coverage_text = "\n".join(
         json.dumps(step, ensure_ascii=False) for step in jobs["coverage"]["steps"]

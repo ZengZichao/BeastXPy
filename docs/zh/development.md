@@ -38,7 +38,7 @@ beastxpy/
   cli_<name>.py      the commands that self-register: assess,
                      capabilities, check-data, compare, container, lock,
                      report, reproduce
-  data/              capabilities.yaml, xml_spec.json
+  data/              capabilities.yaml, xml_spec.json, xml_attributes.json
   tools/             the BEAST validator harness and the official jars
 deploy/              container definitions
 docs/en, docs/zh     this documentation

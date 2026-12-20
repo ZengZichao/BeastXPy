@@ -80,7 +80,7 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" \
 python -m pytest -q -m "not java"
 ```
 
-CI 在 3 个操作系统 × 3 个 Python 版本（3.10、3.11、3.12）× 2 个 BEAST 版本上运行完整套件（含 JDK 与 BEAST），并额外运行从源码构建 BEAGLE 的 `beagle` 证据作业与 `xml_spec.json` 字节级漂移检查。
+CI 在 3 个操作系统 × 3 个 Python 版本（3.10、3.11、3.12）× 2 个 BEAST 版本上运行完整套件（含 JDK 与 BEAST），并额外运行从源码构建 BEAGLE 的 `beagle` 证据作业，以及对 `xml_spec.json` 与 `xml_attributes.json` 属性表的字节级漂移检查。
 
 ## 数据可用性
 
