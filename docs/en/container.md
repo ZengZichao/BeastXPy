@@ -15,7 +15,7 @@ The command prints the file verbatim and builds nothing. The definitions live ne
 
 Python 3.10, JDK 17, both BEAST jars from `beastxpy/tools/jars/`, native BEAGLE 3.1.2 and 4.0.1 compiled from source, and BeastXPy 0.1.3. It runs as the unprivileged user `beastxpy` (uid 10001) and its entrypoint is `beastxpy`. The base image is pinned by digest, and both the downloaded and the offline BEAGLE archive must match a pinned SHA-256; the build fails on an empty or wrong digest.
 
-Building both libraries is what lets one image run either distribution: BEAST X 10.5.0 needs the 4.0.x ABI, BEAST 1.10.4 the 3.1.x one. The definitions are never built by the CLI — `container --print` only prints them.
+Building both libraries is what lets one image run either distribution: BEAST X 10.5.0 needs the 4.0.x ABI, BEAST 1.10.4 the 3.1.x one. They use different build systems upstream — 4.0.1 ships CMake, 3.1.2 only autotools — so the recipe branches on which build file the unpacked archive contains. The definitions are never built by the CLI: `container --print` only prints them.
 
 ## Build and run
 
@@ -39,6 +39,6 @@ docker run --rm --entrypoint id beastxpy:ci
 docker run --rm beastxpy:ci check-environment
 ```
 
-The same checks pass by hand: `--version` reports the declared version, the process runs as `uid=10001`, `check-environment` resolves JDK 17 and both jars, and `capabilities` exits 0. Both native BEAGLE builds are checked on disk (`/opt/beagle/3.1.2/lib` and `/opt/beagle/4.0.1/lib`).
+The same checks are what a maintainer runs by hand. The workflow is the only automated evidence for the recipe, so treat the image as unverified until its latest run is green: `--version` reporting the declared version, the process running as `uid=10001`, `check-environment` resolving JDK 17 and both jars, `capabilities` exiting 0, and both native BEAGLE builds present on disk (`/opt/beagle/3.1.2/lib` and `/opt/beagle/4.0.1/lib`).
 
 **Not verified:** an Apptainer build — hosted runners cannot run `apptainer build` without extra user-namespace setup, so `deploy/apptainer.def` remains a manual check — and a native MCMC inside the image. The libraries are present, but no likelihood run is recorded for either distribution, so no native run inside the image is claimed to work.

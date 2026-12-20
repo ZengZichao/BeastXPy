@@ -19,8 +19,9 @@
 - BEAST 1.10.4 与 BEAST X 10.5.0 —— 仓库内提交在 `beastxpy/tools/jars/`
   下的 jar 作为包数据安装，
   因此 Gate 3 在运行时无需网络访问
-- 原生 BEAGLE 3.1.2 与 4.0.1，二者都在构建期间从源码编译，安装到
-  `/opt/beagle/<version>/lib`，并分别导出为
+- 原生 BEAGLE 3.1.2 与 4.0.1，二者都在构建期间从源码编译（3.1.2 用 autotools，
+  因为上游只提供 `configure.ac` 而没有 `CMakeLists.txt`；4.0.1 用 CMake），
+  安装到 `/opt/beagle/<version>/lib`，并分别导出为
   `BEASTX_BEAGLE_1_10_4_LIB` 与 `BEASTX_BEAGLE_10_5_0_LIB`
 - BeastXPy 0.1.3，入口点 `beastxpy`
 - 一个非特权用户 `beastxpy`（uid/gid 10001）；`/work`
@@ -138,7 +139,8 @@ docker run --rm --entrypoint sh beastxpy:ci -c \
 ```
 
 该工作流只把镜像加载进 runner 的守护进程，从不推送，因此绿色运行只说明配方
-能构建、能启动，不表示已发布任何 tag。
+能构建、能启动，不表示已发布任何 tag。在它最新一次运行变绿之前，请把镜像视为
+未验证，而不要假定它能构建。
 
 **未验证：** Apptainer 构建。开发机上没有安装 Apptainer，而 GitHub 托管 runner
 在不额外配置 user namespace 的情况下无法执行 `apptainer build`，因此

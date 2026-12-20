@@ -19,8 +19,10 @@ verbatim, so what you read here is exactly what you build.
 - BEAST 1.10.4 and BEAST X 10.5.0 — the jars committed under
   `beastxpy/tools/jars/` are installed as package data, so Gate 3 works with no
   network access at run time
-- Native BEAGLE 3.1.2 and 4.0.1, both compiled from source during the build,
-  installed under `/opt/beagle/<version>/lib` and exported as
+- Native BEAGLE 3.1.2 and 4.0.1, both compiled from source during the build
+  (3.1.2 with autotools, because upstream ships `configure.ac` rather than a
+  `CMakeLists.txt`; 4.0.1 with CMake), installed under
+  `/opt/beagle/<version>/lib` and exported as
   `BEASTX_BEAGLE_1_10_4_LIB` and `BEASTX_BEAGLE_10_5_0_LIB`
 - BeastXPy 0.1.3, entrypoint `beastxpy`
 - An unprivileged user, `beastxpy` (uid/gid 10001); `/work` is its writable
@@ -141,6 +143,8 @@ docker run --rm --entrypoint sh beastxpy:ci -c \
 
 The workflow loads the image into the runner's daemon and never pushes it, so a
 green run means the recipe builds and starts — not that a tag was published.
+Until its latest run is green, treat the image as unverified rather than assume
+it builds.
 
 **Not verified:** an Apptainer build. Apptainer is not installed on the machines
 this repository is developed on, and GitHub-hosted runners cannot run an

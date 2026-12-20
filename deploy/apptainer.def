@@ -21,13 +21,16 @@ From: eclipse-temurin:17-jdk-jammy@sha256:73ed442231ec66cfe48cae0b263ce619a75ab9
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
     apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev build-essential cmake curl ca-certificates
+        python3 python3-pip python3-dev build-essential cmake \
+        autoconf automake libtool pkg-config curl ca-certificates
     rm -rf /var/lib/apt/lists/*
 
     # Native BEAGLE, both ABIs: 3.1.2 for BEAST 1.10.4 and 4.0.1 for BEAST X
     # 10.5.0. A tarball dropped into deploy/beagle/ as
     # beagle-lib-<version>.tar.gz (beagle-lib.tar.gz is accepted for 4.0.1) is
     # used instead of downloading; every path must match the pinned SHA-256.
+    # 4.0.1 builds with CMake, 3.1.2 with autotools (it has no CMakeLists.txt);
+    # the flags mirror tools/run_beagle_evidence.py.
     build_beagle() {
         version="$1"; url="$2"; sha="$3"
         mkdir -p "/tmp/beagle-${version}"
@@ -40,10 +43,21 @@ From: eclipse-temurin:17-jdk-jammy@sha256:73ed442231ec66cfe48cae0b263ce619a75ab9
         fi
         echo "${sha}  /tmp/beagle-${version}.tar.gz" | sha256sum -c -
         tar -xzf "/tmp/beagle-${version}.tar.gz" -C "/tmp/beagle-${version}" --strip-components=1
-        cmake -S "/tmp/beagle-${version}" -B "/tmp/beagle-${version}/build" \
-              -DCMAKE_BUILD_TYPE=Release -DBUILD_CUDA=OFF
-        cmake --build "/tmp/beagle-${version}/build" --parallel "$(nproc)"
-        cmake --install "/tmp/beagle-${version}/build" --prefix "/opt/beagle/${version}"
+        if [ -f "/tmp/beagle-${version}/CMakeLists.txt" ]; then
+            cmake -S "/tmp/beagle-${version}" -B "/tmp/beagle-${version}/build" \
+                  -DCMAKE_BUILD_TYPE=Release -DBUILD_CUDA=OFF -DJAVA_HOME="${JAVA_HOME}"
+            cmake --build "/tmp/beagle-${version}/build" --parallel "$(nproc)"
+            cmake --install "/tmp/beagle-${version}/build" --prefix "/opt/beagle/${version}"
+        else
+            cd "/tmp/beagle-${version}"
+            ./autogen.sh
+            ./configure --prefix="/opt/beagle/${version}" \
+                        --with-jdk="${JAVA_HOME}" \
+                        --enable-shared
+            make -j"$(nproc)"
+            make install
+            cd /
+        fi
         rm -rf "/tmp/beagle-${version}" "/tmp/beagle-${version}.tar.gz"
         test -e "/opt/beagle/${version}/lib/libhmsbeagle.so"
     }
