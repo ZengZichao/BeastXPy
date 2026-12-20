@@ -1,0 +1,82 @@
+name: Container
+
+# Builds the shipped image definition (`deploy/Dockerfile`, which compiles
+# native BEAGLE 3.1.2 and 4.0.1 from pinned source archives) and smoke-tests
+# it. Nothing is pushed to a registry: this workflow answers "does the recipe
+# still build and start", not "what is published".
+#
+# Apptainer stays manual. GitHub-hosted runners cannot run the unprivileged
+# user-namespace/mount stack an `apptainer build` needs without extra setup, so
+# `deploy/apptainer.def` is verified by hand (see `deploy/README.md`) instead of
+# in CI. Do not add a job that pretends otherwise.
+#
+# Triggered only by changes to the two definition directories and by hand, so a
+# Python-only change does not pay for a BEAGLE compile.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "deploy/**"
+      - ".github/workflows/container.yml"
+  pull_request:
+    paths:
+      - "deploy/**"
+      - ".github/workflows/container.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker:
+    name: docker build + smoke test
+    runs-on: ubuntu-latest
+    # Two BEAGLE builds from source dominate the wall clock; 90 minutes leaves
+    # room for a cold cache on a slow runner without hiding a real hang.
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build the image (load locally, never push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          load: true
+          tags: beastxpy:ci
+          cache-from: type=gha,scope=container
+          cache-to: type=gha,mode=max,scope=container
+          provenance: false
+
+      - name: Smoke test the CLI
+        run: |
+          set -eux
+          docker run --rm beastxpy:ci --version
+          docker run --rm beastxpy:ci --help > /dev/null
+          docker run --rm beastxpy:ci capabilities > /dev/null
+
+      - name: Check the image reports the declared version
+        run: |
+          set -eu
+          declared=$(python3 -c "import re,pathlib; print(re.search(r'^version = \"([^\"]+)\"', pathlib.Path('pyproject.toml').read_text(encoding='utf-8'), re.M).group(1))")
+          image_version=$(docker run --rm beastxpy:ci --version | awk '{print $2}')
+          echo "declared=$declared image=$image_version"
+          test "$declared" = "$image_version"
+
+      - name: Check the unprivileged runtime and the BEAST installation
+        run: |
+          set -eu
+          docker run --rm --entrypoint id beastxpy:ci | grep -q "uid=10001"
+          docker run --rm beastxpy:ci check-environment
+          # Both native BEAGLE ABIs must be on disk: BEAST 1.10.4 needs 3.1.x,
+          # BEAST X 10.5.0 needs 4.0.x.
+          docker run --rm --entrypoint sh beastxpy:ci -c \
+            'test -e /opt/beagle/3.1.2/lib/libhmsbeagle.so && test -e /opt/beagle/4.0.1/lib/libhmsbeagle.so'

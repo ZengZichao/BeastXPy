@@ -40,7 +40,7 @@ python tools/run_reference_case.py \
 
 ## 记录结果（2026-12-11）
 
-BeastXPy 0.1.2、BEAST X 10.5.0、BEAGLE 4.0.1、JDK 17.0.20、macOS arm64；四个种子并行，2,000,000 步，两个分区（各为 HKY+G）、严格钟、Yule 先验与两个演示标定。
+BeastXPy v0.1.2、BEAST X 10.5.0、BEAGLE 4.0.1、JDK 17.0.20、macOS arm64；四个种子并行，2,000,000 步，两个分区（各为 HKY+G）、严格钟、Yule 先验与两个演示标定。
 
 | 指标 | 结果 |
 |---|---|

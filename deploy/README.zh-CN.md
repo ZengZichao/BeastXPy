@@ -19,9 +19,10 @@
 - BEAST 1.10.4 与 BEAST X 10.5.0 —— 仓库内提交在 `beastxpy/tools/jars/`
   下的 jar 作为包数据安装，
   因此 Gate 3 在运行时无需网络访问
-- 原生 BEAGLE 4.0.1，在构建期间从源码编译，安装到
-  `/usr/local/lib` 并作为 `BEASTX_BEAGLE_10_5_0_LIB` 导出
-- BeastXPy 0.1.2，入口点 `beastxpy`
+- 原生 BEAGLE 3.1.2 与 4.0.1，二者都在构建期间从源码编译，安装到
+  `/opt/beagle/<version>/lib`，并分别导出为
+  `BEASTX_BEAGLE_1_10_4_LIB` 与 `BEASTX_BEAGLE_10_5_0_LIB`
+- BeastXPy 0.1.3，入口点 `beastxpy`
 - 一个非特权用户 `beastxpy`（uid/gid 10001）；`/work`
   是它的可写工作目录
 
@@ -30,7 +31,7 @@
 在仓库根目录执行（构建上下文必须包含 `beastxpy/`）：
 
 ```
-docker build -f deploy/Dockerfile -t beastxpy:0.1.2 .
+docker build -f deploy/Dockerfile -t beastxpy:0.1.3 .
 ```
 
 构建会编译 BEAGLE，所以它需要 C/C++ 工具链；
@@ -45,7 +46,7 @@ digest 为空或不正确时构建会中止，而不是给出警告。
 
 ```
 cp /path/to/beagle-lib-4.0.1.tar.gz deploy/beagle/beagle-lib.tar.gz
-docker build -f deploy/Dockerfile -t beastxpy:0.1.2 .
+docker build -f deploy/Dockerfile -t beastxpy:0.1.3 .
 rm deploy/beagle/beagle-lib.tar.gz    # never commit the tarball
 ```
 
@@ -71,23 +72,23 @@ docker tag  docker.m.daocloud.io/eclipse-temurin:17-jdk-jammy eclipse-temurin:17
 ## 运行
 
 ```
-docker run --rm beastxpy:0.1.2 --help
-docker run --rm beastxpy:0.1.2 --version
+docker run --rm beastxpy:0.1.3 --help
+docker run --rm beastxpy:0.1.3 --version
 
 # work on files in the current directory
-docker run --rm -v "$PWD:/work" beastxpy:0.1.2 \
+docker run --rm -v "$PWD:/work" beastxpy:0.1.3 \
     generate --config /work/config.yaml --output /work/out.xml --beast-validate
 
-docker run --rm -v "$PWD:/work" beastxpy:0.1.2 \
+docker run --rm -v "$PWD:/work" beastxpy:0.1.3 \
     check-data --config /work/config.yaml
 ```
 
 Apptainer：
 
 ```
-apptainer build beastxpy_0.1.2.sif deploy/apptainer.def
-apptainer run beastxpy_0.1.2.sif --help
-apptainer exec --bind "$PWD:/work" beastxpy_0.1.2.sif \
+apptainer build beastxpy_0.1.3.sif deploy/apptainer.def
+apptainer run beastxpy_0.1.3.sif --help
+apptainer exec --bind "$PWD:/work" beastxpy_0.1.3.sif \
     beastxpy generate --config /work/config.yaml --help
 ```
 
@@ -98,12 +99,12 @@ BEAST 的 JNI ABI 随版本而变：
 | BEAST | BEAGLE | 此处打包 |
 |---|---|---|
 | BEAST X 10.5.0 | 4.0.x | 是，4.0.1 |
-| BEAST 1.10.4 | 3.1.0 | **否** —— 若你需要在 1.10.4 上使用原生似然，请自行提供 |
+| BEAST 1.10.4 | 3.1.x | 是，3.1.2 |
 
-镜像始终设置 `BEASTX_BEAGLE_10_5_0_LIB=/usr/local/lib`。要进行原生
-1.10.4 运行，请绑定挂载一个包含 3.1.0 `libhmsbeagle*.so` 的目录，并把
-`BEASTX_BEAGLE_1_10_4_LIB` 指向它。Gate 3 校验完全不需要 BEAGLE；
-只有真实的 MCMC 似然才需要。
+两个库在同一个镜像里构建，因此 `run` 对两种发行版都能原生工作：镜像设置
+`BEASTX_BEAGLE_1_10_4_LIB=/opt/beagle/3.1.2/lib` 与
+`BEASTX_BEAGLE_10_5_0_LIB=/opt/beagle/4.0.1/lib`。Gate 3 校验完全不需要
+BEAGLE；只有真实的 MCMC 似然才需要。
 
 `compare` 需要原生 BEAGLE，缺少时失败关闭（退出码 2，不给出任何数字）。
 这是有意为之。
@@ -118,29 +119,28 @@ jar 带有自己的 `META-INF/LICENSE.txt` 与 `META-INF/NOTICE.txt`，
 
 ## 验证状态
 
-**已于 2026-10-21 构建并运行**，环境是 Windows 上的 Docker Desktop 29.8.0
-（linux/amd64），并使用本地的 BEAGLE 4.0.1 源码归档，
-因此构建没有执行任何下载。
+镜像首次由人工构建并运行于 2026-10-21，环境是 Windows 上的 Docker Desktop
+29.8.0（linux/amd64），并使用本地的 BEAGLE 4.0.1 源码归档，因此那次构建没有
+执行任何下载。该记录早于第二个 BEAGLE 的加入，属于历史记录，不代表当前配方。
+
+`.github/workflows/container.yml` 会在 `deploy/` 下每次改动时、以及手动触发时
+从零重建镜像并运行以下检查：
 
 ```
-docker build -f deploy/Dockerfile -t beastxpy:0.1.2 .        -> exit 0
-docker run --rm beastxpy:0.1.2 --version                     -> beastxpy 0.1.2
-docker run --rm --entrypoint id beastxpy:0.1.2               -> uid=10001(beastxpy)
-docker run --rm beastxpy:0.1.2 check-environment             -> JDK 17.0.20.1,
-                                                                both jars resolved
-docker run --rm beastxpy:0.1.2 capabilities                  -> 35 rows, exit 0
-docker run --rm -v ...:/data:ro beastxpy:0.1.2 generate \
-    --config /data/config_subst_jc69.yaml --beast-validate    -> Gate 3 OK, exit 0
+docker build -f deploy/Dockerfile -t beastxpy:ci .
+docker run --rm beastxpy:ci --version                  -> beastxpy 0.1.3
+docker run --rm beastxpy:ci --help
+docker run --rm beastxpy:ci capabilities
+docker run --rm --entrypoint id beastxpy:ci            -> uid=10001(beastxpy)
+docker run --rm beastxpy:ci check-environment          -> JDK 17, both jars resolved
+docker run --rm --entrypoint sh beastxpy:ci -c \
+    'test -e /opt/beagle/3.1.2/lib/libhmsbeagle.so && test -e /opt/beagle/4.0.1/lib/libhmsbeagle.so'
 ```
 
-原生 BEAGLE 已在镜像内确认存在：
+该工作流只把镜像加载进 runner 的守护进程，从不推送，因此绿色运行只说明配方
+能构建、能启动，不表示已发布任何 tag。
 
-```
-/usr/local/lib/libhmsbeagle-cpu.so.40.0.0
-lookup_beagle_details("10.5.0") -> {'path': '/usr/local/lib',
-                                    'source': 'env:BEASTX_BEAGLE_10_5_0_LIB'}
-```
-
-**未验证：** Apptainer 构建（构建机上没有安装
-Apptainer），以及镜像内的原生 1.10.4 MCMC（未打包 3.1.0 库）。
-两者都不声称可用。
+**未验证：** Apptainer 构建。开发机上没有安装 Apptainer，而 GitHub 托管 runner
+在不额外配置 user namespace 的情况下无法执行 `apptainer build`，因此
+`apptainer.def` 仍为手工检查。镜像内的原生 BEAST 1.10.4 MCMC 同样未验证：
+3.1.2 库存在，但没有记录过使用它的似然运行。

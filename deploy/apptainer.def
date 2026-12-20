@@ -3,7 +3,7 @@ From: eclipse-temurin:17-jdk-jammy@sha256:73ed442231ec66cfe48cae0b263ce619a75ab9
 
 %labels
     org.opencontainers.image.title BeastXPy
-    org.opencontainers.image.version 0.1.2
+    org.opencontainers.image.version 0.1.3
     org.opencontainers.image.licenses MIT AND LGPL-2.1-only
 
 %files
@@ -84,7 +84,7 @@ From: eclipse-temurin:17-jdk-jammy@sha256:73ed442231ec66cfe48cae0b263ce619a75ab9
     exec beastxpy "$@"
 
 %help
-    BeastXPy 0.1.2 - reproducible BEAST 1 divergence-time estimation.
+    BeastXPy 0.1.3 - reproducible BEAST 1 divergence-time estimation.
 
     The image contains Python, a JDK 17, the BEAST 1.10.4 and BEAST X 10.5.0
     jars that ship with the repository, and native BEAGLE for both ABIs
@@ -92,8 +92,8 @@ From: eclipse-temurin:17-jdk-jammy@sha256:73ed442231ec66cfe48cae0b263ce619a75ab9
     unprivileged user `beastxpy` and its entrypoint is `beastxpy`.
 
     Example:
-        apptainer run beastxpy_0.1.2.sif --help
-        apptainer exec --bind "$PWD:/work" beastxpy_0.1.2.sif \
+        apptainer run beastxpy_0.1.3.sif --help
+        apptainer exec --bind "$PWD:/work" beastxpy_0.1.3.sif \
             beastxpy generate --config /work/config.yaml --output /work/out.xml
 
     `beastxpy check-environment` shows both BEAGLE libraries as FOUND and

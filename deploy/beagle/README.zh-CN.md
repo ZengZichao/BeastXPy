@@ -12,7 +12,7 @@
 ```
 # optional: enable an offline build
 cp /path/to/beagle-lib-4.0.1.tar.gz deploy/beagle/beagle-lib.tar.gz
-docker build -f deploy/Dockerfile -t beastxpy:0.1.2 .
+docker build -f deploy/Dockerfile -t beastxpy:0.1.3 .
 rm deploy/beagle/beagle-lib.tar.gz   # do not commit the tarball
 ```
 

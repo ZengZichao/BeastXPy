@@ -56,3 +56,13 @@ Zenodo 发出首个 DOI 后，把它写进 `CITATION.cff`（添加 `doi:` 字段
 ## 版本编号
 
 版本遵循语义化版本：`MAJOR.MINOR.PATCH`。新增模型或命令时提升 minor，修复问题时提升 patch。切勿手工编辑版本字符串；`tools/bump_version.py` 的存在就是为了让 `pyproject.toml`、包本身、`CITATION.cff`、README、文档与 `tools/build_core_wheel.py` 保持一致，一旦不一致，`tests/test_release_contract.py` 会失败。
+
+## 发布说明
+
+### 0.1.3
+
+- 诊断与校验现在只报告真正算出来的东西：无法得出结论的评估会以非零码退出并说明原因，而不是打印一个结论；生成的 XML 在写出前就被检查，而不是等运行之后。
+- 运行与报告更易用：错误信息更清楚，退出码稳定，报告会写明自身的局限。
+- Windows 构建恢复为通过。有一个测试断言了 Windows 并不具备的 POSIX 权限位；该断言现在只在 POSIX 上执行，同一保证由一条与平台无关的测试在所有平台覆盖。
+- CI 除了守住 XML 规格，也守住属性表，两者都不能再悄悄漂移。
+- `deploy/` 每次改动时，CI 都会构建并冒烟测试容器镜像。镜像同时构建原生 BEAGLE 3.1.2 与 4.0.1，因此一个镜像同时服务 BEAST 1.10.4 与 BEAST X 10.5.0；Apptainer 定义仍为手工检查。
