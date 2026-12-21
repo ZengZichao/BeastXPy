@@ -2,13 +2,14 @@
 
 [English](../en/references.md) | [中文](references.md)
 
-BeastXPy 所用统计量、阈值与模型的一手文献。`beastxpy methods` 命令会把你的分析用到的 `\\citep` 引用键嵌入其 LaTeX 段落。DOI 均经仔细誊录，但定稿送投前请对照出版方核验。
+BeastXPy 所用统计量、阈值与模型的一手文献。`beastxpy methods` 命令会把你的分析用到的 `\\citep` 引用键嵌入其 LaTeX 段落。DOI 均经仔细誊录，但发表前请对照出版方核验。
 
 ## 软件
 
 * **BEAST 1** - Drummond AJ, Rambaut A (2007) BEAST: Bayesian evolutionary analysis by sampling trees. *BMC Evolutionary Biology* 7:214. doi:[10.1186/1471-2148-7-214](https://doi.org/10.1186/1471-2148-7-214)
 * **BEAST 1.7+** - Drummond AJ, Suchard MA, Xie D, Rambaut A (2012) Bayesian phylogenetics with BEAUti and the BEAST 1.7. *Molecular Biology and Evolution* 29(8):1969-1973. doi:[10.1093/molbev/mss075](https://doi.org/10.1093/molbev/mss075)
-* **BEAST X** - BEAST 1 的延续版本；[github.com/beast-dev/beast-mcmc](https://github.com/beast-dev/beast-mcmc)
+* **BEAST 1.10** - Suchard MA, Lemey P, Baele G, Ayres DL, Drummond AJ, Rambaut A (2018) Bayesian phylogenetic and phylodynamic data integration using BEAST 1.10. *Virus Evolution* 4(1):vey016. doi:[10.1093/ve/vey016](https://doi.org/10.1093/ve/vey016)
+* **BEAST X** - Baele G, Ji X, Hassler GW, McCrone JT, Shao Y, Zhang Z, Holbrook AJ, Lemey P, Drummond AJ, Rambaut A, Suchard MA (2025) BEAST X for Bayesian phylogenetic, phylogeographic and phylodynamic inference. *Nature Methods* 22:1653-1656. doi:[10.1038/s41592-025-02751-x](https://doi.org/10.1038/s41592-025-02751-x)；BEAST 1 的延续版本，源码见 [github.com/beast-dev/beast-mcmc](https://github.com/beast-dev/beast-mcmc)
 * **BEAGLE** - Ayres DL, Darling A, Zwickl DJ, Beerli P, Holder MT, Lewis PO, Huelsenbeck JP, Ronquist F, Swofford DL, Cummings MP, Rambaut A, Suchard MA (2012) BEAGLE: an application programming interface and high-performance library for maximum likelihood phylogenetic inference. *Systematic Biology* 61(1):170-173. doi:[10.1093/sysbio/syr100](https://doi.org/10.1093/sysbio/syr100)
 * **Tracer** - Rambaut A, Drummond AJ, Xie D, Baele G, Suchard MA (2018) Posterior summarization in Bayesian phylogenetics using Tracer 1.7. *Systematic Biology* 67(5):901-904. doi:[10.1093/sysbio/syy032](https://doi.org/10.1093/sysbio/syy032)
 * **babette** - Bilderbeek RJC, Etienne RS (2018) babette: BEAUti 2, BEAST 2 and Tracer for R. *Methods in Ecology and Evolution* 9(9):2034-2040. doi:[10.1111/2041-210X.13032](https://doi.org/10.1111/2041-210X.13032)

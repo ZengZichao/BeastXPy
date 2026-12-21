@@ -1,9 +1,11 @@
 # Validation evidence — 2026-12-11 (BeastXPy 0.1.2)
 
 This directory is the replayable evidence package for the Gate 3 matrices and
-the reference case. Every number below was produced on this machine by the
-commands shown; the per-configuration stdout/stderr, the generated XML, the
-jar and library hashes and the exit codes are stored next to each CSV.
+the reference case. The evidence was recorded with BeastXPy 0.1.2; the current
+release is 0.1.3 (see `docs/en/validation.md`). Every number below was produced
+on this machine by the commands shown; the per-configuration stdout/stderr, the
+generated XML, the jar and library hashes and the exit codes are stored next to
+each CSV.
 
 ## Environment
 
@@ -11,7 +13,7 @@ jar and library hashes and the exit codes are stored next to each CSV.
 |---|---|
 | Platform | macOS 27.2.1, arm64 |
 | Python | 3.12.13 |
-| JDK | Temurin/Homebrew OpenJDK 17.0.20 (`JAVA_HOME=/opt/homebrew/opt/openjdk@17`) |
+| JDK | Temurin/Homebrew OpenJDK 17.0.20 (`JAVA_HOME=[home]/opt/homebrew/opt/openjdk@17`) |
 | BEAST 1.10.4 jar | `BEASTv1.10.4/lib/beast.jar`, SHA-256 `0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0` |
 | BEAST X 10.5.0 jar | `BEASTv10.5.0/lib/beast.jar`, SHA-256 `df11dea1d7118ff1570ad687621912b776fb683c5023333f3dbf2bc762ee136d` |
 | BEAGLE 3.1.2 | built from the pinned archive `dd872b484a3a9f0bce369465e60ccf4e4c0cd7bd5ce41499415366019f236275` (autotools, `--disable-sse` on arm64); JNI `libhmsbeagle-jni.jnilib` SHA-256 `728549942ea65f8ec98c6eca01cd31381d607c4bd6cb4d7411b8a205c583cda1` |
@@ -26,7 +28,7 @@ SHA-256 and builds them) or with the commands recorded in its `evidence.json`.
 Commands (run from the repository root):
 
 ```
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17
+export JAVA_HOME=/path/to/jdk-17
 export BEASTX_BEAGLE_1_10_4_LIB=/path/to/beagle-3.1.2/lib
 export BEASTX_BEAGLE_10_5_0_LIB=/path/to/beagle-4.0.1/lib
 
@@ -99,7 +101,7 @@ current evidence.
 ## Path normalisation
 
 Recorded commands, logs and manifests keep the paths they had at run time, with
-one publication edit: absolute paths under the build machine's home directory
-are shown as `[workspace]` / `[home]`, and paths inside this repository are
-relative to the repository root. No hash, version, exit code or numeric result
-was changed.
+one path-normalisation edit: absolute paths under the build machine's home
+directory are shown as `[workspace]` / `[home]`, and paths inside this
+repository are relative to the repository root. No hash, version, exit code or
+numeric result was changed.

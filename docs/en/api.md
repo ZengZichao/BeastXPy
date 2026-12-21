@@ -25,11 +25,11 @@ print(result.documents[0].gate3.status)
 | `run_analysis(...)` | the seed matrix |
 | `analyze_trace(...)` | trace statistics |
 | `annotate_tree(...)`, `combine_logs(...)` | tree and log post-processing |
-| `generate_methods(path)`, `generate_fingerprint(path)` | manuscript artefacts |
+| `generate_methods(path)`, `generate_fingerprint(path)` | generated Methods text and fingerprint files |
 | `generate_pipeline(...)` | Snakemake or Nextflow text |
 | `check_environment()` | probe Java, jars, Python |
 
-## Errors
+## Concurrency and errors
 
 `run_analysis(..., parallel=N)` uses the same concurrent seed execution as `beastxpy run --parallel N`.
 

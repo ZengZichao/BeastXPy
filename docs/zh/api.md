@@ -25,11 +25,11 @@ print(result.documents[0].gate3.status)
 | `run_analysis(...)` | 种子矩阵 |
 | `analyze_trace(...)` | trace 统计 |
 | `annotate_tree(...)`、`combine_logs(...)` | 树与日志后处理 |
-| `generate_methods(path)`、`generate_fingerprint(path)` | 论文用产物 |
+| `generate_methods(path)`、`generate_fingerprint(path)` | 生成的 Methods 文本与指纹文件 |
 | `generate_pipeline(...)` | Snakemake 或 Nextflow 文本 |
 | `check_environment()` | 探测 Java、jar、Python |
 
-## 错误
+## 并发与错误
 
 `run_analysis(..., parallel=N)` 与 `beastxpy run --parallel N` 使用同一套并发种子执行。
 

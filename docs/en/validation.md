@@ -84,7 +84,7 @@ Java validation runs in the strongest mode the machine supports:
 | `java-core` | official parsers + project `TreeLikelihood` shim | legacy Java initial posterior (project shim) | the model graph builds and the shim evaluates an initial Java posterior; the official `treeLikelihood` parser, native BEAGLE likelihood and `branchModel` semantics are not covered |
 | `beagle` | full official parser set | real native hmsbeagle likelihood | full official validation under a real likelihood |
 
-Every "supported" row in `beastxpy capabilities`, every reason string and every README statement refers to `java-core` unless it explicitly says `beagle`. When publication or a release note claims "validated against BEAST X.Y", state the mode and report the matrix actually run: platform × BEAST version × number of example configurations. The command below runs that matrix; it is not a claim until the output for your platform is recorded.
+Every "supported" row in `beastxpy capabilities`, every reason string and every README statement refers to `java-core` unless it explicitly says `beagle`. When a release note, report or web page claims "validated against BEAST X.Y", state the mode and report the matrix actually run: platform × BEAST version × number of example configurations. The command below runs that matrix; it is not a claim until the output for your platform is recorded.
 
 ```
 python tools/official_validate.py --matrix "examples/config_*.yaml" \

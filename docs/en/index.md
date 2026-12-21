@@ -11,10 +11,6 @@ It is a thin, opinionated layer, not a replacement for BEAST:
 * **Honest diagnostics.** `assess` reports ESS, ACT, PSRF and ASDSF, and says `not_computable` rather than inventing a number when the inputs are missing.
 * **Reproducibility artefacts.** Fingerprints, an environment lock, a self-contained HTML report and Snakemake/Nextflow pipelines.
 
-## Author
-
-BeastXPy is developed and maintained by **ZengZichao (曾子超)** (zengzichao@sjtu.edu.cn, ORCID [0000-0001-6553-970X](https://orcid.org/0000-0001-6553-970X)).
-
 ## What BeastXPy does not do
 
 It does not decide whether your model is right for your data, it does not declare convergence, and it does not choose a model for you. `compare` computes marginal likelihoods, but interpreting a Bayes factor is your job. See [limitations](limitations.md).
@@ -71,12 +67,25 @@ Read in this order for the full workflow; the reference pages stand alone.
 | [api](api.md) | the Python facade |
 | [development](development.md) | tests, layout, contribution rules |
 | [release](release.md) | cutting a release: version bump, PyPI, Zenodo |
-| [limitations](limitations.md) | current capability boundaries and roadmap |
+| [limitations](limitations.md) | current capability boundaries and scope |
 | [references](references.md) | primary literature for every statistic, threshold and model |
 | [faq](faq.md) | short answers |
+
+English is the authoritative text; every page has a Chinese mirror, and [CONTRIBUTING.md](../../CONTRIBUTING.md#documentation) records the maintenance rules.
+
+Suggested reading paths by task:
+
+* **New user:** [installation](installation.md) -> [quickstart](quickstart.md) -> [configuration](configuration.md) -> [validation](validation.md).
+* **Interpreting results:** [assessment](assessment.md) -> [reporting](reporting.md) -> [compare](compare.md) -> [reproducibility](reproducibility.md).
+* **Automation:** [cli](cli.md) -> [pipelines](pipelines.md) -> [container](container.md).
+* **Scope and evidence:** [limitations](limitations.md) -> [validation](validation.md) -> [references](references.md).
 
 The command line is the primary interface. Every claim about what works is backed by the capability matrix, which you can print yourself; its `Scope:` line states the model subset shared by BEAST 1.10.4 and BEAST X 10.5.0 plus three BEAST X only features (age statistics, amino-acid mixtures, tree reports):
 
 ```
 beastxpy capabilities
 ```
+
+## Author
+
+BeastXPy is developed and maintained by **ZengZichao (曾子超)** (zengzichao@sjtu.edu.cn, ORCID [0000-0001-6553-970X](https://orcid.org/0000-0001-6553-970X)).

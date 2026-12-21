@@ -84,7 +84,7 @@ Java 校验以本机支持的最强模式运行：
 | `java-core` | 官方解析器 + 项目自带的 `TreeLikelihood` shim | 旧版 Java 初始后验（项目 shim） | 模型图可以构建，shim 会计算一个初始 Java 后验；不覆盖官方 `treeLikelihood` 解析器、原生 BEAGLE 似然与 `branchModel` 语义 |
 | `beagle` | 完整官方解析器集合 | 真实原生 hmsbeagle 似然 | 真实似然下的完整官方校验 |
 
-`beastxpy capabilities` 中的每一行 “supported”、每条 reason 以及 README 中的每条声明，除非明确写出 `beagle`，否则指的都是 `java-core`。论文或发布说明若声称“已用 BEAST X.Y 校验”，必须写明模式，并报告实际运行过的矩阵：平台 × BEAST 版本 × 示例配置数。下面的命令用来运行该矩阵；在记录下你所在平台的输出之前，它本身不是一个声明。
+`beastxpy capabilities` 中的每一行 “supported”、每条 reason 以及 README 中的每条声明，除非明确写出 `beagle`，否则指的都是 `java-core`。发布说明、报告或网页若声称“已用 BEAST X.Y 校验”，必须写明模式，并报告实际运行过的矩阵：平台 × BEAST 版本 × 示例配置数。下面的命令用来运行该矩阵；在记录下你所在平台的输出之前，它本身不是一个声明。
 
 ```
 python tools/official_validate.py --matrix "examples/config_*.yaml" \

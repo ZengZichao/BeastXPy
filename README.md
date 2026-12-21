@@ -12,7 +12,7 @@ Version 0.1.3. Python 3.10+.
 
 ## Install
 
-```
+```bash
 python -m pip install beastxpy
 beastxpy --version
 ```
@@ -21,7 +21,7 @@ Both BEAST jars ship inside the package, so Java validation works without a sepa
 
 ## The six-command workflow
 
-```
+```bash
 beastxpy generate --config examples/config_subst_jc69.yaml --output out.xml --beast-validate
 beastxpy check-data --config examples/config_subst_jc69.yaml
 beastxpy run --config examples/config_subst_jc69.yaml --workdir runs/demo --seeds 1,2
@@ -42,15 +42,20 @@ BeastXPy targets the BEAST 1 lineage (1.10.4) and its maintained continuation BE
 
 ## Documentation
 
-English: [docs/en/index.md](docs/en/index.md) · [中文](README.zh-CN.md) · [docs/zh/index.md](docs/zh/index.md)
+English index: [docs/en/index.md](docs/en/index.md) · Chinese index: [docs/zh/index.md](docs/zh/index.md) · [README.zh-CN.md](README.zh-CN.md)
 
-Installation, quick start, configuration, the full CLI reference, the four validation checks, native BEAGLE, pipelines, assessment, reporting, model comparison, reproducibility, custom XML fragments, containers, troubleshooting, the Python API, development notes, limitations and an FAQ.
+| Area | Pages |
+|---|---|
+| Getting started | [Installation](docs/en/installation.md) · [Quick start](docs/en/quickstart.md) · [Configuration](docs/en/configuration.md) · [Native BEAGLE](docs/en/native-beagle.md) |
+| Reference | [CLI](docs/en/cli.md) · [Validation](docs/en/validation.md) · [Assessment](docs/en/assessment.md) · [Reporting](docs/en/reporting.md) · [Comparison](docs/en/compare.md) · [Reproducibility](docs/en/reproducibility.md) · [Extensions](docs/en/extensions.md) · [Pipelines](docs/en/pipelines.md) |
+| Operations | [Container](docs/en/container.md) · [Troubleshooting](docs/en/troubleshooting.md) · [FAQ](docs/en/faq.md) · [Limitations](docs/en/limitations.md) · [References](docs/en/references.md) |
+| Project | [Python API](docs/en/api.md) · [Development](docs/en/development.md) · [Release](docs/en/release.md) |
 
 ## Verification
 
 The repository carries three reproducible checks:
 
-```
+```bash
 python -m pytest -q
 python tools/official_validate.py --matrix "examples/config_*.yaml" --mode java-core
 python tools/validate_coverage.py
@@ -67,7 +72,7 @@ Validation evidence is layered, and every claim in this README and in `beastxpy 
 
 Only `beagle` combines the full official parser set with a required native likelihood; cite `java-core` rows as object-graph plus legacy initial-posterior evidence, never as native-likelihood validation. Run the all-example matrix on each platform and BEAST version you intend to claim, and report the platform x BEAST version x example count from that run:
 
-```
+```bash
 python tools/official_validate.py --matrix "examples/config_*.yaml" \
     --mode beagle --versions 1.10.4 10.5.0
 ```
@@ -76,7 +81,7 @@ See [docs/en/validation.md](docs/en/validation.md) for the mode details, includi
 
 `pytest -q` intentionally fails the Java-validation tests on a machine without a JDK (fail-not-skip is a locked policy). For the Java-free subset use:
 
-```
+```bash
 python -m pytest -q -m "not java"
 ```
 
@@ -84,7 +89,15 @@ CI runs the full suite (with a JDK and BEAST) on 3 OSes x 3 Python versions (3.1
 
 ## Data availability
 
-The alignments under `examples/` are short published/reference sequences used only to exercise the workflow; no new empirical data were generated for this repository. They are not intended for biological inference. Recorded validation results for the paper are in `docs/en/validation.md`. The end-to-end reference-data case study (config, generated XML, lock, assessment and report) is in `examples/empirical/`; it uses the same shipped tutorial alignment and is explicitly a workflow demonstration, not a biological result.
+The alignments under `examples/` are short published/reference sequences used only to exercise the workflow; no new empirical data were generated for this repository. They are not intended for biological inference. Recorded validation results and the replayable evidence package are described in [docs/en/validation.md](docs/en/validation.md). The end-to-end reference-data case study (config, generated XML, lock, assessment and report) is in `examples/empirical/`; it uses the same shipped tutorial alignment and is explicitly a workflow demonstration, not a biological result.
+
+## Citation
+
+Citation metadata is in [CITATION.cff](CITATION.cff). If you use BeastXPy in your work, cite the software release using that record; a DOI will be added once a release is archived. Cite the BEAST software you ran through BeastXPy separately, as listed in [docs/en/references.md](docs/en/references.md).
+
+## Contributing
+
+Bug reports, documentation improvements and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, test commands and the bilingual documentation rules, and see [docs/en/development.md](docs/en/development.md) for the repository layout.
 
 ## Author
 

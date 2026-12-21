@@ -57,7 +57,7 @@ python -m pytest -q --cov=beastxpy --cov-fail-under=70
 
 ## 文档
 
-英文页与中文页保持一一对应，且英文版是权威版本：两者不一致时以英文为准，修正中文页。所有面向读者的文档都有中英两份——`docs/en/` 与 `docs/zh/`、`README.md` 与 `README.zh-CN.md`，其余辅助文档则以 `<name>.zh-CN.md` 作为其英文文件的同目录兄弟文件（`CONTRACT.md`、`CONTRIBUTING.md`、`deploy/README.md`、`deploy/beagle/README.md`、`examples/empirical/README.md`、`tests/golden/beauti_reference/README.md`）。语言切换链接把英文列在前面。改动默认值、flag、阈值或任何校验主张时，两种语言都要更新，命令参考也要同步；`tests/test_docs.py` 会强制检查配对关系、切换链接、代码块与表格内联 token 的一致性，以及 `docs/<lang>/cli.md` 与参数解析器在每一个已注册 flag、取值集合、必选项和 synopsis 上都保持一致。参考文献的 DOI 在发布前应对照出版社核验。
+英文页与中文页保持一一对应，且英文版是权威版本：两者不一致时以英文为准，修正中文页。所有面向读者的文档都有中英两份——`docs/en/` 与 `docs/zh/`、`README.md` 与 `README.zh-CN.md`，其余辅助文档则以 `<name>.zh-CN.md` 作为其英文文件的同目录兄弟文件（`CONTRACT.md`、`CONTRIBUTING.md`、`deploy/README.md`、`deploy/beagle/README.md`、`examples/empirical/README.md`、`tests/golden/beauti_reference/README.md`）。语言切换链接把英文列在前面。改动默认值、flag、阈值或任何校验主张时，两种语言都要更新，命令参考也要同步；`tests/test_docs.py` 会强制检查配对关系、切换链接、代码块与表格内联 token 的一致性，以及 `docs/<lang>/cli.md` 与参数解析器在每一个已注册 flag、取值集合、必选项和 synopsis 上都保持一致。修改任何面向读者的文档后，请运行 `python -m pytest -q tests/test_docs.py`。参考文献的 DOI 在发布前应对照出版社核验。
 
 ## 发布
 

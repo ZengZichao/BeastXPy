@@ -83,9 +83,7 @@ beastxpy assess runs/demo --burnin 0.1 --ess 200 --psrf 1.01 --html report.html
 
 `tests/golden/reference_diagnostics/` 中两组固定模拟数据把数值行为钉在社区工具上（由 `tests/test_reference_diagnostics.py` 验证）：
 
-* **ArviZ 0.23.4**（`rank` R-hat、`bulk`/`tail` ESS）：在四条固定 AR(1) 链上，秩归一化分半链 R-hat、bulk ESS 与分半链 tail ESS 与 ArviZ 在打印精度内一致（相对差 < 1e-9）。ESS 刻意**不封顶于 `m*n`**：存储的反相关夹具只有 1,000 个抽样，但 BeastXPy 与 ArviZ 都给出 ESS 3,000，因为反相关抽样可以比独立抽样携带更多信息。这是参考实现的行为，不是上界声明。
-对一份真实的 12 列 BEAST 日志，缓存中的 Tracer 对照（`BeastXPy-测试缓存/validation_study/tools/comparison_demo1.json`）给出更大的差异——ESS 最大约 54%、HPD 下界最大约 23%——原因是该脚本没有归一化 Tracer 以状态数计的 ACT，且两者的 HPD 算法不同。应把它视为已知分歧：一致性只在固定夹具、固定定义下声明。
-该夹具通过只含一条输入链的多链估计器计算，这与 ArviZ 的 `ess_bulk` 是同一计算；公开的单链入口刻意返回 `not_computable`，而不是把一条链劈成两半来伪造第二条链，因此读者不应期望 `beastxpy trace` 对单链输出 ESS 3,000。
+* **ArviZ 0.23.4**（`rank` R-hat、`bulk`/`tail` ESS）：在四条固定 AR(1) 链上，秩归一化分半链 R-hat、bulk ESS 与分半链 tail ESS 与 ArviZ 在打印精度内一致（相对差 < 1e-9）。ESS 刻意**不封顶于 `m*n`**：存储的反相关夹具只有 1,000 个抽样，但 BeastXPy 与 ArviZ 都给出 ESS 3,000，因为反相关抽样可以比独立抽样携带更多信息。这是参考实现的行为，不是上界声明。该夹具通过只含一条输入链的多链估计器计算，这与 ArviZ 的 `ess_bulk` 是同一计算；公开的单链入口刻意返回 `not_computable`，而不是把一条链劈成两半来伪造第二条链，因此读者不应期望 `beastxpy trace` 对单链输出 ESS 3,000。另一次针对真实 12 列 BEAST 日志的临时 Tracer 对照（该日志未随仓库提供）给出更大的差异——ESS 最大约 54%、HPD 下界最大约 23%——原因是该脚本没有归一化 Tracer 以状态数计的 ACT，且两者的 HPD 算法不同。应把它视为已知分歧：一致性只在固定夹具、固定定义下声明。
 
 * **Tracer 1.7.2**（固定 BEAST 风格日志）：均值与 95% HPD 端点相对差 < 1e-9，ESS 与 ACT 相对差 < 0.1%，中位数绝对差 < 0.002（Tracer 的中位数插值不同）。ACT 以抽样数计；Tracer 以记录状态数计，比较前需先把 Tracer 的 ACT 除以记录间隔。
 

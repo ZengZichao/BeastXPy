@@ -57,6 +57,14 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" --mode java-
 python tools/validate_coverage.py
 ```
 
+文档另有独立的契约测试：
+
+```
+python -m pytest -q tests/test_docs.py
+```
+
+它检查中英文页面保持配对、相对链接可解析、文档中的命令都已注册，以及 CLI 参考与参数解析器一致；见 [CONTRIBUTING.zh-CN.md](../../CONTRIBUTING.zh-CN.md#文档)。
+
 ## 代码遵循的规则
 
 * [`CONTRACT.md`](../../CONTRACT.md) 中的行为契约是规范性的：检查状态、`assess` 的诚实性规则、数据检查严重程度。

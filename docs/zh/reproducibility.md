@@ -25,7 +25,7 @@ beastxpy fingerprint --config demo.yaml
 * 随仓库保留的 `examples/empirical/results-0.1.0-historical/` 存放 schema 2 之前的产物，仅用于对照，不作为当前证据。
 
 
-`methods` 会写出上文提到的 LaTeX 段落，并为分析用到的每个模型（替换模型、分子钟、树先验、标定密度、MCMC 方案）嵌入 `\citep` 命令，末尾再以一条 LaTeX 注释列出每个引用键的完整文献——见 [references](references.md)。
+`methods` 会生成一段 LaTeX 方法学段落，并为分析用到的每个模型（替换模型、分子钟、树先验、标定密度、MCMC 方案）嵌入 `\citep` 命令，末尾再以一条 LaTeX 注释列出每个引用键的完整文献——见 [references](references.md)。
 
 ## 锁
 
@@ -86,4 +86,4 @@ beastxpy reproduce --lock beastxpy.lock --run --config demo.yaml --workdir runs/
 两个已知边界被显式记录：
 
 * **Java**：只锚定启动器可执行文件的 SHA-256，以及报告的版本、供应商与架构；JRE 的其余部分（模块、共享库、随附的信任库）不参与哈希。一个保留启动器与版本字符串的重新打包 JRE 不会被发现。
-* **BEAGLE**：同时记录期望版本与观测版本，以及 JNI 库的 SHA-256。`expected_version` 是与该 BEAST 版本配套的 **ABI 系列**（1.10.4 对应 `3.1.x`，10.5.0 对应 `4.0.x`），不是某个精确发行版：该系列内任意构建都能加载，`observed_version` 才是 BEAST 运行时打印的精确版本（投稿证据使用 3.1.2 与 4.0.1）。`reproduce --check` 比较观测版本，因此未声明的 BEAGLE 升级即使库哈希未变也会报告为字段不匹配。期望配对按 ABI 系列比较，因此系列标签出现之前写下的锁（例如 `4.0.1`）仍与当前的 `4.0.x` 匹配；实际构建通过 `observed_version` 与库 SHA-256 校验。
+* **BEAGLE**：同时记录期望版本与观测版本，以及 JNI 库的 SHA-256。`expected_version` 是与该 BEAST 版本配套的 **ABI 系列**（1.10.4 对应 `3.1.x`，10.5.0 对应 `4.0.x`），不是某个精确发行版：该系列内任意构建都能加载，`observed_version` 才是 BEAST 运行时打印的精确版本（已记录的校验证据使用 3.1.2 与 4.0.1）。`reproduce --check` 比较观测版本，因此未声明的 BEAGLE 升级即使库哈希未变也会报告为字段不匹配。期望配对按 ABI 系列比较，因此系列标签出现之前写下的锁（例如 `4.0.1`）仍与当前的 `4.0.x` 匹配；实际构建通过 `observed_version` 与库 SHA-256 校验。

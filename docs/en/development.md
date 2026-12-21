@@ -57,6 +57,14 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" --mode java-
 python tools/validate_coverage.py
 ```
 
+Documentation has its own contract suite:
+
+```
+python -m pytest -q tests/test_docs.py
+```
+
+It verifies that English and Chinese pages stay paired, relative links resolve, every documented command exists, and the CLI reference matches the argument parser; see [CONTRIBUTING.md](../../CONTRIBUTING.md#documentation).
+
 ## Rules the code follows
 
 * The behavioural contract in [`CONTRACT.md`](../../CONTRACT.md) is normative: check states, `assess` honesty rules and data-check severities.

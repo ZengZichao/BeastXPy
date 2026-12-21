@@ -11,10 +11,6 @@ BeastXPy 用于生成、校验并诊断 **BEAST 1** 分歧时间分析。它把�
 * **诚实的诊断。** `assess` 报告 ESS、ACT、PSRF 与 ASDSF；输入缺失时写 `not_computable`，绝不编造数值。
 * **可复现产物。** 指纹、环境锁、自包含 HTML 报告，以及 Snakemake/Nextflow 流水线。
 
-## 作者
-
-BeastXPy 由 **曾子超（ZengZichao）** 开发与维护（zengzichao@sjtu.edu.cn，ORCID [0000-0001-6553-970X](https://orcid.org/0000-0001-6553-970X)）。
-
 ## BeastXPy 不做什么
 
 它不判断模型是否适合你的数据，不宣称收敛，也不替你选模型。`compare` 会计算边际似然，但如何解释贝叶斯因子是你的工作。参见 [能力边界](limitations.md)。
@@ -71,12 +67,25 @@ BEAST 2 是新分析的主流平台，但它是另一个程序：不同的 XML �
 | [api](api.md) | Python 门面 |
 | [development](development.md) | 测试、目录结构、贡献规则 |
 | [release](release.md) | 切版与发布：版本升级、PyPI、Zenodo |
-| [limitations](limitations.md) | 当前能力边界与路线图 |
+| [limitations](limitations.md) | 当前能力边界与范围 |
 | [references](references.md) | 每个统计量、阈值与模型的一手文献 |
 | [faq](faq.md) | 简短问答 |
+
+英文版为权威文本；每个页面都有中文镜像，维护规则见 [CONTRIBUTING.zh-CN.md](../../CONTRIBUTING.zh-CN.md#文档)。
+
+按任务推荐的阅读路径：
+
+* **新用户：** [安装](installation.md) -> [快速上手](quickstart.md) -> [配置](configuration.md) -> [校验](validation.md)。
+* **解读结果：** [运行后评估](assessment.md) -> [报告](reporting.md) -> [模型比较](compare.md) -> [可复现性](reproducibility.md)。
+* **自动化：** [CLI](cli.md) -> [流水线](pipelines.md) -> [容器](container.md)。
+* **范围与证据：** [能力边界](limitations.md) -> [校验](validation.md) -> [参考文献](references.md)。
 
 命令行是主要接口。关于“什么能用”的每一条结论都有能力矩阵支撑，你可以自己打印；它的 `Scope:` 一行写明 BEAST 1.10.4 与 BEAST X 10.5.0 共有的模型子集，外加三项 BEAST X 独有功能（年龄统计量、氨基酸混合模型、树报告）：
 
 ```
 beastxpy capabilities
 ```
+
+## 作者
+
+BeastXPy 由 **曾子超（ZengZichao）** 开发与维护（zengzichao@sjtu.edu.cn，ORCID [0000-0001-6553-970X](https://orcid.org/0000-0001-6553-970X)）。

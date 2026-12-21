@@ -39,7 +39,7 @@ A lock pins versions and file digests. It does not pin OS maths libraries or CPU
 
 Windows, Linux and macOS are supported. Nextflow pipelines are not natively supported on Windows.
 
-## Scope and roadmap
+## Scope boundaries
 
 * **Reference-data demonstration, not a new empirical study.** The end-to-end case study in `examples/empirical/` uses the shipped 898 bp tutorial alignment and is a workflow/reproducibility demonstration. It must not be cited as a biological result, and the chain length is chosen for a reproducible demonstration rather than for publication-grade inference.
 * **BEAUti comparison is structural.** The repository compares generated XML with hand-transcribed BEAUti 1.10.4 conventions at element/attribute level and lists every deliberate difference. A posterior-summary comparison against a live BEAUti run is not performed: BEAUti has no supported headless export, and driving its generator API directly (1.10.4 and 10.5.0 builds) produced XML that BEAST itself rejected (`coalescentTree` referenced an object emitted as `coalescentSimulator`). A live comparison therefore needs the GUI and remains open.
