@@ -102,7 +102,7 @@ The following matrix was run from this checkout on 2026-10-22 (Linux x86_64, Tem
 | 1.10.4 | `beagle` | 3.1.2 (built from source, SHA-256 `dd872b48...`) | 16/16 |
 | 10.5.0 | `beagle` | 4.0.1 (built from source, SHA-256 `9d258cd9...`) | 16/16 |
 
-The matrices were rerun on 2026-12-11 with BeastXPy v0.1.2, macOS arm64, JDK 17.0.20 and BEAGLE 3.1.2 / 4.0.1 built from the same pinned archives. The complete evidence package (per-configuration stdout/stderr, generated XML, jar and library SHA-256, exact JVM commands, exit codes and CSVs) is shipped under `validation_evidence/`: java-core 32/32 examples, native-beagle 16/16 for each BEAST version, and 12/12 (1.10.4) plus 15/15 (10.5.0) coverage fixtures. Both beagle rows are full-parser, real-likelihood validation. The same checkout also passed every version-applicable coverage fixture in `examples/coverage/` (12/12 for BEAST 1.10.4 and 15/15 for BEAST X 10.5.0; three fixtures apply only to 10.5.0). The `beagle` rows are replayable: `tools/run_beagle_evidence.py` downloads the pinned BEAGLE archive, verifies its SHA-256, builds it (BEAGLE 4.0.1 with CMake, BEAGLE 3.1.2 with autotools), runs the matrix and writes `evidence.json` with commands, hashes and pass counts. The CI job `beagle-evidence` runs that script once per BEAST version on every push and uploads both artifacts. Building automatically requires a JDK; on a non-ASCII checkout path, build BEAGLE 3.1.2 from an ASCII directory (its autotools `javac` probe runs under `LC_ALL=C`).
+The matrices were rerun on 2026-12-21 with BeastXPy v0.1.3, Linux x86_64, Python 3.11.0, JDK 17.0.20.1 and BEAGLE 3.1.2 / 4.0.1 built from the same pinned archives. The complete evidence package (per-configuration stdout/stderr, generated XML, jar and library SHA-256, exact JVM commands, exit codes and CSVs) is shipped under `validation_evidence/`: java-core 32/32 examples, native-beagle 16/16 for each BEAST version, and 12/12 (1.10.4) plus 15/15 (10.5.0) coverage fixtures. Both beagle rows are full-parser, real-likelihood validation. The same checkout also passed every version-applicable coverage fixture in `examples/coverage/` (12/12 for BEAST 1.10.4 and 15/15 for BEAST X 10.5.0; three fixtures apply only to 10.5.0). The `beagle` rows are replayable: `tools/run_beagle_evidence.py` downloads the pinned BEAGLE archive, verifies its SHA-256, builds it (BEAGLE 4.0.1 with CMake, BEAGLE 3.1.2 with autotools), runs the matrix and writes `evidence.json` with commands, hashes and pass counts. The CI job `beagle-evidence` runs that script once per BEAST version on every push and uploads both artifacts. Building automatically requires a JDK; on a non-ASCII checkout path, build BEAGLE 3.1.2 from an ASCII directory (its autotools `javac` probe runs under `LC_ALL=C`).
 
 A `java-core`-only run remains the fallback when native BEAGLE is unavailable. It instantiates the official object graph and evaluates a legacy pure-Java initial posterior through the project shim; as the *Evidence strength* table shows, it is weaker evidence than a `beagle` row and does not cover the official `treeLikelihood` parser or `branchModel` semantics.
 
@@ -123,23 +123,23 @@ python tools/run_reference_case.py \
     --beast-version 10.5.0 --seeds 1,2,3,4 --parallel 4
 ```
 
-The current run (BeastXPy v0.1.2, BEAST X 10.5.0, BEAGLE 4.0.1, JDK 17.0.20, macOS arm64, 2026-12-11; seeds 1--4 recorded in the lock from the run metadata, raw logs under `examples/empirical/results/raw/`):
+The current run (BeastXPy v0.1.3, BEAST X 10.5.0, BEAGLE 4.0.1, JDK 17.0.20.1, Python 3.11.0, Linux x86_64, 2026-12-21; seeds 1--4 recorded in the lock from the run metadata, raw logs under `examples/empirical/results/raw/`):
 
 | Metric | Result |
 |---|---|
 | `assess` verdict | `pass` (ESS 200, PSRF 1.01 thresholds) |
 | chains / samples | 4 chains x 2,001 samples, 10% burn-in (1,801 retained) |
-| minimum ESS per chain | 716.9 / 733.1 / 618.9 / 708.8 |
-| max classic split R-hat | 1.00101 (all parameters); 0.99984 on the posterior |
-| max rank-normalized split R-hat | 1.00126 (all parameters); 0.99981 on the posterior |
-| ASDSF | 0.0000796 |
-| root height (seed 1) | median 49.97, 95% HPD [41.88, 58.62] |
-| Catarrhini tmrca (seed 1) | median 26.13, 95% HPD [25.21, 27.80] |
-| Homininae tmrca (seed 1) | median 7.56, 95% HPD [7.19, 8.06] |
-| MCMC wall time | 70.25 s (four seeds in parallel) |
-| total workflow time | 74.6 s |
+| minimum ESS per chain | 645.4 / 611.2 / 431.4 / 730.9 |
+| max classic split R-hat | 1.00192 (all parameters); 1.00033 on the posterior |
+| max rank-normalized split R-hat | 1.00196 (all parameters); 1.00036 on the posterior |
+| ASDSF | 0.000130 |
+| root height (seed 1) | median 49.90, 95% HPD [41.58, 58.95] |
+| Catarrhini tmrca (seed 1) | median 26.10, 95% HPD [25.25, 27.80] |
+| Homininae tmrca (seed 1) | median 7.56, 95% HPD [7.20, 8.07] |
+| MCMC wall time | 81.38 s (four seeds in parallel) |
+| total workflow time | 91.0 s |
 
-The 0.1.0 historical table (minimum ESS 698.7, max rank R-hat 1.00266, lock seed 1 only) is preserved in `examples/empirical/results-0.1.0-historical/` and is not the current evidence.
+The 0.1.0 historical table (minimum ESS 698.7, max rank R-hat 1.00266, lock seed 1 only) is preserved in `examples/empirical/results-0.1.0-historical/` and is not the current evidence. The earlier 0.1.2 evidence remains available at git tag `v0.1.2`.
 
 The posterior summaries are in tree units as configured (calibration offsets are in Ma); they are a demonstration, not a dating result. The artefacts (config, generated XML, lock, assessment JSON, HTML/JSON report and the summary with commands/timings) are in `examples/empirical/results/`. A posterior comparison against a live BEAUti run is not claimed; the structural comparison is the BEAUti section above.
 
@@ -152,14 +152,14 @@ python tools/simulate_end_to_end.py --out validation_runs/simulated_e2e \
     --beagle-lib /path/to/libhmsbeagle
 ```
 
-The run recorded from this checkout (2,000 sites, 500,000 steps, BEAST X 10.5.0 with native BEAGLE 4.0.1, evidence in `validation_evidence/2026-12-11-simulation-strict/`) gave:
+The run recorded from this checkout (2,000 sites, 500,000 steps, BEAST X 10.5.0 with native BEAGLE 4.0.1, evidence in `validation_evidence/2026-12-21-simulation-strict/`) gave:
 
 | seed | root-height 95% HPD | median | contains 0.10 |
 |---|---|---|---|
-| 1 | [0.0870, 0.1032] | 0.0950 | yes |
-| 2 | [0.0854, 0.1044] | 0.0951 | yes |
+| 1 | [0.0853, 0.1023] | 0.0949 | yes |
+| 2 | [0.0848, 0.1025] | 0.0944 | yes |
 
-The `assess` verdict for that short run was `pass` under the 200 ESS threshold (per-chain ESS 435.7 and 393.1); the script's own pass criterion is only HPD coverage of the known truth, not convergence. Inference uses JC69+Gamma(4) under a strict clock on data simulated under JC69 without gamma heterogeneity, so this study is a connectivity and bias probe under mild model misspecification, not a coverage study of the generating model.
+The `assess` verdict for that short run was `fail` under the 200 ESS threshold: seed 2 had ESS 184.5 for `prior` and 199.2 for `siteModel.alpha` (minimum per-chain ESS 226.5 and 184.5). The script's own pass criterion is only HPD coverage of the known truth, not convergence. Inference uses JC69+Gamma(4) under a strict clock on data simulated under JC69 without gamma heterogeneity, so this study is a connectivity and bias probe under mild model misspecification, not a coverage study of the generating model.
 
 ### Parameter-recovery study (`--study recovery`)
 
@@ -172,14 +172,14 @@ python tools/simulate_end_to_end.py --study recovery \
     --beagle-lib /path/to/libhmsbeagle
 ```
 
-The run recorded from this checkout (BEAST X 10.5.0, native BEAGLE 4.0.1, two replicates x four seeds per row, `validation_evidence/2026-12-11-simulation-recovery/`) gave:
+The run recorded from this checkout (BEAST X 10.5.0, native BEAGLE 4.0.1, two replicates x four seeds per row, `validation_evidence/2026-12-21-simulation-recovery/`) gave:
 
 | true ucld.stdev | root-age HPD covers 1.0 | ucld.stdev HPD covers truth | median relative error of ucld.stdev | minimum ESS (any chain) | minimum true-clade support |
 |---|---|---|---|---|---|
-| 0.30 | 8/8 | 6/8 (3/4 in each replicate) | 0.437 | 5.3 | 0.749 |
-| 0.15 | 8/8 | 8/8 (4/4 in each replicate) | 0.371 | 59.9 | 1.000 |
+| 0.30 | 8/8 | 6/8 (3/4 in each replicate) | 0.207 | 9.2 | 0.966 |
+| 0.15 | 8/8 | 8/8 (4/4 in each replicate) | 0.295 | 51.5 | 0.996 |
 
-These are complete, per-replicate results from `recovery_summary.json`, not a selected subset; ASDSF was not aggregated across replicates. Calibration coverage is 16/16 chains. Five of the six true clades receive within-chain posterior support at or above 0.998 in every recorded chain; the sixth (`E|F|G|H` in the first 0.30 replicate) falls to 0.749, which is one reason a clade-support number is not a topology-recovery frequency (no alternative topology was compared, and the frequency across independent simulations was not estimated). Every `ucld.stdev` estimate is below the 200 ESS screening threshold in at least one chain of its cell, and the 0.30 cell is upward-biased with one seed far above the truth, so the `assess` verdict is `fail` and these rows remain a design demonstration rather than a recovery table. Longer chains, more replicates and a pre-specified diagnostic threshold are required before coverage or bias can be interpreted; the script reports ESS rather than hiding this limitation.
+These are complete, per-replicate results from `recovery_summary.json`, not a selected subset; ASDSF was not aggregated across replicates. Calibration coverage is 16/16 chains. Three of the six true clades (`A|B`, `C|D`, `G|H`) receive within-chain posterior support at or above 0.998 in every recorded chain; the minima for `E|F`, `A|B|C|D` and `E|F|G|H` are 0.982, 0.996 and 0.966, all in the 0.30 replicates, which is one reason a clade-support number is not a topology-recovery frequency (no alternative topology was compared, and the frequency across independent simulations was not estimated). Every replicate contains `ucld.stdev` ESS values below the 200 screening threshold (cell minima 9.2 and 51.5), and the 0.30 cell is upward-biased with one seed far above the truth (0.892), so all `assess` verdicts are `fail` and these rows remain a design demonstration rather than a recovery table. Longer chains, more replicates and a pre-specified diagnostic threshold are required before coverage or bias can be interpreted; the script reports ESS rather than hiding this limitation.
 
 ## `--allow-unvalidated`
 

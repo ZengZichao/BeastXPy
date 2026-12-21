@@ -61,9 +61,9 @@ The script refuses to invent diagnostics: if a statistic is not computable,
 the assessment JSON records `not_computable` with a reason, and the summary
 copies that value.
 
-## Recorded result (2026-12-11)
+## Recorded result (2026-12-21)
 
-BeastXPy v0.1.2, BEAST X 10.5.0, BEAGLE 4.0.1, JDK 17.0.20, macOS arm64; four seeds
+BeastXPy v0.1.3, BEAST X 10.5.0, BEAGLE 4.0.1, JDK 17.0.20.1, Python 3.11.0, Linux x86_64; four seeds
 in parallel, 2,000,000 steps, two partitions (HKY+G), strict clock, Yule prior
 and two demonstration calibrations.
 
@@ -71,14 +71,14 @@ and two demonstration calibrations.
 |---|---|
 | `assess` verdict | `pass` (ESS 200, PSRF 1.01 thresholds) |
 | samples / burn-in | 2,001 recorded per chain; 200 discarded (10%); 1,801 retained |
-| minimum ESS per chain | 716.9 / 733.1 / 618.9 / 708.8 |
-| max classic split R-hat | 1.00101 (all parameters) |
-| max rank-normalized split R-hat | 1.00126 (all parameters) |
-| ASDSF | 0.0000796 |
-| root height (seed 1) | median 49.97, 95% HPD [41.88, 58.62] |
-| Catarrhini tmrca (seed 1) | median 26.13, 95% HPD [25.21, 27.80] |
-| Homininae tmrca (seed 1) | median 7.56, 95% HPD [7.19, 8.06] |
-| MCMC wall time / total | 70.25 s / 74.6 s |
+| minimum ESS per chain | 645.4 / 611.2 / 431.4 / 730.9 |
+| max classic split R-hat | 1.00192 (all parameters); 1.00033 on the posterior |
+| max rank-normalized split R-hat | 1.00196 (all parameters); 1.00036 on the posterior |
+| ASDSF | 0.000130 |
+| root height (seed 1) | median 49.90, 95% HPD [41.58, 58.95] |
+| Catarrhini tmrca (seed 1) | median 26.10, 95% HPD [25.25, 27.80] |
+| Homininae tmrca (seed 1) | median 7.56, 95% HPD [7.20, 8.07] |
+| MCMC wall time / total | 81.38 s / 91.0 s |
 
 The numbers come from `results/assessment.json` and
 `results/case_study_summary.json`; the four chains were run with seeds 1--4 and

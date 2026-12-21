@@ -38,22 +38,22 @@ python tools/run_reference_case.py \
 
 该脚本拒绝编造诊断：若某个统计量无法计算，运行后评估 JSON 会记录 `not_computable` 并给出原因，摘要照抄该值。
 
-## 记录结果（2026-12-11）
+## 记录结果（2026-12-21）
 
-BeastXPy v0.1.2、BEAST X 10.5.0、BEAGLE 4.0.1、JDK 17.0.20、macOS arm64；四个种子并行，2,000,000 步，两个分区（各为 HKY+G）、严格钟、Yule 先验与两个演示标定。
+BeastXPy v0.1.3、BEAST X 10.5.0、BEAGLE 4.0.1、JDK 17.0.20.1、Python 3.11.0、Linux x86_64；四个种子并行，2,000,000 步，两个分区（各为 HKY+G）、严格钟、Yule 先验与两个演示标定。
 
 | 指标 | 结果 |
 |---|---|
 | `assess` 判定 | `pass`（ESS 200、PSRF 1.01 阈值） |
 | 抽样 / 烧入 | 每条链记录 2,001 个；烧入 200 个（10%）；保留 1,801 个 |
-| 每条链最小 ESS | 716.9 / 733.1 / 618.9 / 708.8 |
-| 最大经典 split R-hat | 1.00101（全部参数） |
-| 最大秩归一化 split R-hat | 1.00126（全部参数） |
-| ASDSF | 0.0000796 |
-| 根高（seed 1） | 中位数 49.97，95% HPD [41.88, 58.62] |
-| Catarrhini tmrca（seed 1） | 中位数 26.13，95% HPD [25.21, 27.80] |
-| Homininae tmrca（seed 1） | 中位数 7.56，95% HPD [7.19, 8.06] |
-| MCMC 墙钟时间 / 总计 | 70.25 s / 74.6 s |
+| 每条链最小 ESS | 645.4 / 611.2 / 431.4 / 730.9 |
+| 最大经典 split R-hat | 1.00192（全部参数）；posterior 为 1.00033 |
+| 最大秩归一化 split R-hat | 1.00196（全部参数）；posterior 为 1.00036 |
+| ASDSF | 0.000130 |
+| 根高（seed 1） | 中位数 49.90，95% HPD [41.58, 58.95] |
+| Catarrhini tmrca（seed 1） | 中位数 26.10，95% HPD [25.25, 27.80] |
+| Homininae tmrca（seed 1） | 中位数 7.56，95% HPD [7.20, 8.07] |
+| MCMC 墙钟时间 / 总计 | 81.38 s / 91.0 s |
 
 数字来自 `results/assessment.json` 与 `results/case_study_summary.json`；四条链使用种子 1--4，lock 从每个种子的 `run_meta.json` 读取并记录该种子集合。
 

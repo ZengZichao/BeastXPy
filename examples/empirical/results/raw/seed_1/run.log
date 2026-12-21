@@ -46,7 +46,7 @@ Loading additional development parsers from development_parsers.properties, whic
 
 Parsing XML file: primates_reference.xml
   File encoding: UTF8
-Looking for plugins in validation_runs/primates_reference_012/run/1/plugins
+Looking for plugins in validation_runs/primates_reference/run/1/plugins
 
 Taxon list 'taxa' created with 12 taxa.
     most recent taxon date = null
@@ -98,7 +98,7 @@ Using strict molecular clock model.
 
 Using BEAGLE TreeLikelihood
   Branch rate model used: strictClockBranchRates
-  Using BEAGLE resource 0: CPU (arm64)
+  Using BEAGLE resource 0: CPU (x86_64)
     with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL
   Ignoring ambiguities in tree likelihood.
   With 227 unique site patterns.
@@ -106,7 +106,7 @@ Using BEAGLE TreeLikelihood
 
 Using BEAGLE TreeLikelihood
   Branch rate model used: strictClockBranchRates
-  Using BEAGLE resource 0: CPU (arm64)
+  Using BEAGLE resource 0: CPU (x86_64)
     with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL
   Ignoring ambiguities in tree likelihood.
   With 231 unique site patterns.
@@ -143,129 +143,129 @@ Discrete gamma-distributed rate heterogeneity model:
 
 
 # BEAST v10.5.0
-# Generated Fri Dec 11 20:36:09 CST 2026 [seed=1]
-# -seed 1 -overwrite -prefix seed_1_ validation_runs/primates_reference_012/run/1/primates_reference.xml
+# Generated Mon Dec 21 14:47:44 CST 2026 [seed=1]
+# -seed 1 -overwrite -prefix seed_1_ validation_runs/primates_reference/run/1/primates_reference.xml
 state	Posterior   	Prior       	Likelihood  	rootHeight  	clock.rate  
 0	-10864.7543 	-96.3685    	-10768.3858 	27.3000     	1E-2        	-
-20000	-5781.2650  	-56.3468    	-5724.9183  	46.8550     	1.05776E-2  	0.89 minutes/million states
-40000	-5776.6330  	-58.1126    	-5718.5204  	52.3340     	1.13707E-2  	0.78 minutes/million states
-60000	-5783.6637  	-58.0483    	-5725.6154  	47.3897     	1.22053E-2  	0.72 minutes/million states
-80000	-5782.7757  	-57.9246    	-5724.8511  	59.9598     	1.13008E-2  	0.69 minutes/million states
-100000	-5781.7285  	-60.9955    	-5720.7329  	49.8463     	1.10152E-2  	0.67 minutes/million states
-120000	-5786.7268  	-59.0792    	-5727.6475  	52.5994     	1.27922E-2  	0.66 minutes/million states
-140000	-5780.0111  	-58.0525    	-5721.9585  	53.7537     	1.06664E-2  	0.65 minutes/million states
-160000	-5781.3792  	-63.2474    	-5718.1318  	51.4252     	1.10347E-2  	0.64 minutes/million states
-180000	-5781.9940  	-59.4174    	-5722.5766  	47.0273     	1.15024E-2  	0.63 minutes/million states
-200000	-5783.5055  	-60.1172    	-5723.3883  	46.0655     	1.4098E-2   	0.62 minutes/million states
-220000	-5779.5797  	-60.4837    	-5719.0960  	53.7022     	1.20042E-2  	0.62 minutes/million states
-240000	-5789.4008  	-59.9845    	-5729.4163  	45.6710     	1.3193E-2   	0.62 minutes/million states
-260000	-5779.1666  	-59.1930    	-5719.9735  	58.7934     	1.30867E-2  	0.62 minutes/million states
-280000	-5783.9235  	-60.3525    	-5723.5710  	57.3846     	1.18912E-2  	0.62 minutes/million states
-300000	-5780.6472  	-56.0795    	-5724.5677  	44.9670     	1.16142E-2  	0.61 minutes/million states
-320000	-5781.5578  	-58.3648    	-5723.1930  	55.5164     	1.14793E-2  	0.61 minutes/million states
-340000	-5783.1614  	-56.6637    	-5726.4977  	50.8637     	1.08455E-2  	0.61 minutes/million states
-360000	-5781.6632  	-60.2608    	-5721.4024  	51.7853     	1.01155E-2  	0.6 minutes/million states
-380000	-5778.8828  	-57.9100    	-5720.9727  	51.1790     	1.1575E-2   	0.6 minutes/million states
-400000	-5785.6137  	-57.1942    	-5728.4195  	47.6141     	1.10204E-2  	0.6 minutes/million states
-420000	-5780.8126  	-58.0842    	-5722.7284  	52.2992     	1.24297E-2  	0.6 minutes/million states
-440000	-5783.1112  	-58.6958    	-5724.4154  	44.5678     	1.17511E-2  	0.6 minutes/million states
-460000	-5784.9502  	-56.1705    	-5728.7796  	50.5407     	1.13283E-2  	0.6 minutes/million states
-480000	-5776.5249  	-56.8841    	-5719.6408  	50.9149     	1.05669E-2  	0.59 minutes/million states
-500000	-5778.1970  	-58.1213    	-5720.0756  	53.8681     	1.10289E-2  	0.59 minutes/million states
-520000	-5781.2967  	-61.5853    	-5719.7114  	55.2836     	1.16458E-2  	0.59 minutes/million states
-540000	-5786.7231  	-57.4791    	-5729.2440  	46.3001     	1.09542E-2  	0.59 minutes/million states
-560000	-5778.5401  	-56.9428    	-5721.5973  	44.2032     	1.11103E-2  	0.59 minutes/million states
-580000	-5775.8339  	-55.2078    	-5720.6260  	42.5407     	1.13608E-2  	0.59 minutes/million states
-600000	-5779.9893  	-58.5072    	-5721.4820  	53.8341     	1.09816E-2  	0.59 minutes/million states
-620000	-5792.3145  	-61.8189    	-5730.4956  	48.9858     	1.14068E-2  	0.59 minutes/million states
-640000	-5779.5182  	-59.1880    	-5720.3302  	50.6711     	1.44306E-2  	0.59 minutes/million states
-660000	-5781.2827  	-57.2484    	-5724.0344  	46.6815     	1.0392E-2   	0.59 minutes/million states
-680000	-5777.7940  	-56.5460    	-5721.2480  	42.9176     	1.31253E-2  	0.58 minutes/million states
-700000	-5782.3114  	-58.5150    	-5723.7965  	43.5843     	1.39743E-2  	0.58 minutes/million states
-720000	-5776.9235  	-55.7757    	-5721.1479  	47.8408     	1.10404E-2  	0.58 minutes/million states
-740000	-5788.3219  	-62.5218    	-5725.8000  	53.8465     	1.35734E-2  	0.58 minutes/million states
-760000	-5781.7532  	-59.7802    	-5721.9730  	54.5003     	1.24427E-2  	0.58 minutes/million states
-780000	-5786.5408  	-60.0696    	-5726.4712  	56.8234     	1.28926E-2  	0.58 minutes/million states
-800000	-5783.5765  	-59.7913    	-5723.7852  	50.7329     	1.23244E-2  	0.58 minutes/million states
-820000	-5784.8310  	-58.9499    	-5725.8811  	47.0408     	1.28911E-2  	0.58 minutes/million states
-840000	-5780.6458  	-60.9569    	-5719.6889  	58.8256     	1.22568E-2  	0.58 minutes/million states
-860000	-5783.9707  	-62.8290    	-5721.1417  	46.3674     	1.21981E-2  	0.58 minutes/million states
-880000	-5778.5745  	-62.4345    	-5716.1400  	55.4125     	1.16079E-2  	0.58 minutes/million states
-900000	-5786.8714  	-58.0431    	-5728.8283  	49.1983     	1.24442E-2  	0.58 minutes/million states
-920000	-5781.0137  	-58.1319    	-5722.8818  	51.7202     	1.246E-2    	0.58 minutes/million states
-940000	-5785.7749  	-62.2547    	-5723.5202  	50.6400     	1.22927E-2  	0.58 minutes/million states
-960000	-5785.4004  	-63.2465    	-5722.1539  	46.0358     	1.29423E-2  	0.58 minutes/million states
-980000	-5782.0738  	-63.1014    	-5718.9724  	58.1943     	1.12316E-2  	0.58 minutes/million states
-1000000	-5782.4291  	-58.9565    	-5723.4726  	45.3913     	1.30758E-2  	0.58 minutes/million states
-1020000	-5779.5086  	-57.7701    	-5721.7385  	57.2532     	1.11327E-2  	0.58 minutes/million states
-1040000	-5781.2347  	-57.6063    	-5723.6285  	45.3020     	1.30098E-2  	0.58 minutes/million states
-1060000	-5778.8754  	-59.4260    	-5719.4494  	47.7470     	1.16776E-2  	0.58 minutes/million states
-1080000	-5781.3652  	-60.9989    	-5720.3662  	50.8405     	1.27276E-2  	0.58 minutes/million states
-1100000	-5782.8164  	-56.9594    	-5725.8570  	52.8018     	1.14447E-2  	0.58 minutes/million states
-1120000	-5784.6245  	-57.4238    	-5727.2007  	52.6024     	1.21349E-2  	0.58 minutes/million states
-1140000	-5783.1570  	-61.5014    	-5721.6555  	48.9519     	1.09853E-2  	0.58 minutes/million states
-1160000	-5776.2883  	-56.2751    	-5720.0132  	46.5732     	1.15983E-2  	0.58 minutes/million states
-1180000	-5782.8229  	-60.6466    	-5722.1762  	50.2949     	1.34149E-2  	0.58 minutes/million states
-1200000	-5784.4938  	-62.1121    	-5722.3817  	53.0960     	1.03404E-2  	0.58 minutes/million states
-1220000	-5783.2789  	-62.0517    	-5721.2272  	57.4671     	1.22065E-2  	0.58 minutes/million states
-1240000	-5778.3074  	-56.2351    	-5722.0723  	48.5794     	1.11102E-2  	0.58 minutes/million states
-1260000	-5779.0428  	-57.5622    	-5721.4806  	55.0072     	1.09375E-2  	0.58 minutes/million states
-1280000	-5786.7859  	-63.8614    	-5722.9245  	55.0358     	1.11621E-2  	0.58 minutes/million states
-1300000	-5781.8463  	-55.2020    	-5726.6443  	43.2359     	1.26719E-2  	0.58 minutes/million states
-1320000	-5777.9717  	-59.3924    	-5718.5793  	55.6568     	1.20832E-2  	0.58 minutes/million states
-1340000	-5783.4045  	-58.1963    	-5725.2082  	49.0681     	1.05024E-2  	0.58 minutes/million states
-1360000	-5781.5437  	-57.2859    	-5724.2578  	49.8128     	1.4501E-2   	0.58 minutes/million states
-1380000	-5782.0850  	-60.9145    	-5721.1704  	52.8988     	1.30239E-2  	0.58 minutes/million states
-1400000	-5775.7594  	-57.0045    	-5718.7550  	48.0987     	1.24374E-2  	0.58 minutes/million states
-1420000	-5791.9777  	-56.2614    	-5735.7164  	53.4263     	1.37126E-2  	0.58 minutes/million states
-1440000	-5783.3567  	-58.1158    	-5725.2409  	52.1647     	1.18614E-2  	0.57 minutes/million states
-1460000	-5781.2820  	-56.9063    	-5724.3757  	47.5383     	1.02885E-2  	0.58 minutes/million states
-1480000	-5779.9781  	-57.3531    	-5722.6250  	48.9779     	1.08475E-2  	0.58 minutes/million states
-1500000	-5780.6090  	-57.0419    	-5723.5672  	44.9940     	1.21624E-2  	0.58 minutes/million states
-1520000	-5779.2156  	-57.3533    	-5721.8623  	49.6896     	1.2383E-2   	0.58 minutes/million states
-1540000	-5779.9968  	-56.9757    	-5723.0211  	48.8630     	1.19805E-2  	0.58 minutes/million states
-1560000	-5774.1888  	-56.3395    	-5717.8493  	48.5718     	1.26682E-2  	0.58 minutes/million states
-1580000	-5783.9697  	-58.2671    	-5725.7026  	54.6592     	1.06095E-2  	0.58 minutes/million states
-1600000	-5778.7143  	-56.1208    	-5722.5935  	46.1963     	1.13349E-2  	0.58 minutes/million states
-1620000	-5781.2125  	-60.6308    	-5720.5817  	49.1503     	1.15876E-2  	0.58 minutes/million states
-1640000	-5774.2731  	-57.2807    	-5716.9924  	47.0569     	1.17718E-2  	0.58 minutes/million states
-1660000	-5787.5068  	-61.0965    	-5726.4103  	63.1588     	1.15996E-2  	0.58 minutes/million states
-1680000	-5785.4958  	-58.3603    	-5727.1355  	58.5996     	1.13242E-2  	0.58 minutes/million states
-1700000	-5779.9734  	-60.6212    	-5719.3522  	50.3068     	1.15695E-2  	0.58 minutes/million states
-1720000	-5781.2154  	-57.6857    	-5723.5298  	47.8241     	1.18034E-2  	0.58 minutes/million states
-1740000	-5787.0779  	-59.4841    	-5727.5938  	54.0305     	1.16202E-2  	0.58 minutes/million states
-1760000	-5780.5831  	-59.0226    	-5721.5605  	56.9259     	1.1219E-2   	0.58 minutes/million states
-1780000	-5779.4691  	-56.4981    	-5722.9710  	46.2472     	1.07478E-2  	0.58 minutes/million states
-1800000	-5776.4813  	-57.6381    	-5718.8432  	55.8186     	1.13316E-2  	0.58 minutes/million states
-1820000	-5779.8347  	-56.6944    	-5723.1403  	43.5253     	1.21428E-2  	0.58 minutes/million states
-1840000	-5777.1043  	-55.8250    	-5721.2794  	44.7547     	1.11267E-2  	0.58 minutes/million states
-1860000	-5785.1771  	-59.6793    	-5725.4978  	53.1276     	1.03354E-2  	0.58 minutes/million states
-1880000	-5782.9269  	-61.5081    	-5721.4188  	50.5477     	1.10685E-2  	0.58 minutes/million states
-1900000	-5779.6276  	-56.7207    	-5722.9070  	48.6986     	1.16253E-2  	0.58 minutes/million states
-1920000	-5782.2450  	-58.2182    	-5724.0267  	50.8177     	1.15257E-2  	0.58 minutes/million states
-1940000	-5782.0861  	-57.9944    	-5724.0917  	50.9937     	1.34075E-2  	0.58 minutes/million states
-1960000	-5785.4926  	-59.6975    	-5725.7951  	48.2702     	1.11177E-2  	0.58 minutes/million states
-1980000	-5785.6265  	-59.1792    	-5726.4473  	58.1114     	1.17247E-2  	0.58 minutes/million states
-2000000	-5779.3353  	-57.9613    	-5721.3740  	49.3771     	1.30185E-2  	0.57 minutes/million states
+20000	-5781.2650  	-56.3468    	-5724.9183  	46.8550     	1.05776E-2  	0.92 minutes/million states
+40000	-5776.6328  	-58.1124    	-5718.5204  	52.3336     	1.13707E-2  	0.8 minutes/million states
+60000	-5782.6267  	-56.2771    	-5726.3495  	42.9661     	1.35472E-2  	0.71 minutes/million states
+80000	-5779.7715  	-59.4748    	-5720.2967  	56.1566     	1.08765E-2  	0.7 minutes/million states
+100000	-5775.4944  	-57.9797    	-5717.5147  	50.0563     	1.28112E-2  	0.8 minutes/million states
+120000	-5780.6036  	-55.3745    	-5725.2291  	44.8691     	1.16186E-2  	0.8 minutes/million states
+140000	-5782.7740  	-59.0877    	-5723.6862  	57.5602     	9.33989E-3  	0.76 minutes/million states
+160000	-5782.2885  	-59.4969    	-5722.7916  	55.5902     	1.27585E-2  	0.77 minutes/million states
+180000	-5778.8940  	-57.3733    	-5721.5207  	51.1811     	1.20243E-2  	0.81 minutes/million states
+200000	-5785.5653  	-62.6489    	-5722.9164  	53.1484     	1.34244E-2  	0.78 minutes/million states
+220000	-5781.5725  	-56.5833    	-5724.9892  	49.0252     	1.0413E-2   	0.76 minutes/million states
+240000	-5780.3514  	-58.1203    	-5722.2311  	46.2165     	1.2441E-2   	0.74 minutes/million states
+260000	-5785.5193  	-63.5295    	-5721.9899  	54.7588     	1.3202E-2   	0.74 minutes/million states
+280000	-5785.7191  	-60.6129    	-5725.1062  	52.5767     	1.2491E-2   	0.76 minutes/million states
+300000	-5784.7467  	-55.2335    	-5729.5132  	42.8069     	1.35747E-2  	0.77 minutes/million states
+320000	-5783.1231  	-57.2991    	-5725.8240  	48.4421     	1.20044E-2  	0.76 minutes/million states
+340000	-5777.1816  	-58.3018    	-5718.8798  	50.2616     	1.29817E-2  	0.75 minutes/million states
+360000	-5777.4045  	-57.9189    	-5719.4856  	54.3618     	1.02873E-2  	0.74 minutes/million states
+380000	-5778.7282  	-56.1167    	-5722.6115  	47.6400     	1.11243E-2  	0.74 minutes/million states
+400000	-5777.8834  	-59.9956    	-5717.8878  	53.6042     	1.24476E-2  	0.75 minutes/million states
+420000	-5785.8476  	-57.4179    	-5728.4297  	50.8847     	1.19816E-2  	0.75 minutes/million states
+440000	-5783.2367  	-57.2874    	-5725.9493  	53.1782     	9.35094E-3  	0.74 minutes/million states
+460000	-5780.3499  	-58.4220    	-5721.9278  	45.4201     	1.26105E-2  	0.73 minutes/million states
+480000	-5783.2640  	-66.0069    	-5717.2571  	58.3043     	9.99661E-3  	0.73 minutes/million states
+500000	-5778.2407  	-57.2084    	-5721.0324  	50.5343     	1.18239E-2  	0.73 minutes/million states
+520000	-5782.6585  	-59.2420    	-5723.4165  	54.0145     	1.22563E-2  	0.73 minutes/million states
+540000	-5781.2306  	-58.0352    	-5723.1954  	49.2870     	1.1472E-2   	0.72 minutes/million states
+560000	-5782.1386  	-57.1079    	-5725.0307  	46.3316     	1.19031E-2  	0.72 minutes/million states
+580000	-5779.2025  	-58.5436    	-5720.6589  	53.2386     	1.36319E-2  	0.71 minutes/million states
+600000	-5783.1396  	-58.2648    	-5724.8748  	57.2584     	1.15952E-2  	0.71 minutes/million states
+620000	-5776.8284  	-57.5545    	-5719.2739  	49.3240     	1.13003E-2  	0.7 minutes/million states
+640000	-5777.7019  	-57.1261    	-5720.5758  	48.5635     	1.27188E-2  	0.7 minutes/million states
+660000	-5778.4795  	-57.0977    	-5721.3818  	49.3089     	1.29012E-2  	0.7 minutes/million states
+680000	-5785.6931  	-54.8543    	-5730.8389  	42.8420     	1.1495E-2   	0.7 minutes/million states
+700000	-5779.7864  	-57.2652    	-5722.5211  	42.6870     	1.26126E-2  	0.69 minutes/million states
+720000	-5775.7847  	-56.7221    	-5719.0626  	46.5205     	1.17718E-2  	0.69 minutes/million states
+740000	-5786.0285  	-57.9598    	-5728.0688  	43.0724     	1.34767E-2  	0.68 minutes/million states
+760000	-5787.6015  	-62.1917    	-5725.4098  	54.5920     	1.17017E-2  	0.67 minutes/million states
+780000	-5783.0759  	-60.1831    	-5722.8928  	63.4386     	1.37407E-2  	0.67 minutes/million states
+800000	-5781.9020  	-56.6019    	-5725.3001  	47.7574     	1.28204E-2  	0.67 minutes/million states
+820000	-5783.3258  	-60.1325    	-5723.1933  	51.5485     	1.0098E-2   	0.67 minutes/million states
+840000	-5780.0591  	-57.1930    	-5722.8662  	47.7595     	1.2916E-2   	0.66 minutes/million states
+860000	-5782.7261  	-60.2537    	-5722.4725  	60.3782     	1.14835E-2  	0.66 minutes/million states
+880000	-5783.3250  	-57.1957    	-5726.1293  	45.0965     	1.21377E-2  	0.66 minutes/million states
+900000	-5781.1300  	-58.0798    	-5723.0502  	52.1073     	1.22636E-2  	0.65 minutes/million states
+920000	-5788.4831  	-64.3237    	-5724.1594  	54.1512     	1.46717E-2  	0.66 minutes/million states
+940000	-5786.8688  	-56.5681    	-5730.3007  	43.0291     	1.35205E-2  	0.65 minutes/million states
+960000	-5785.8595  	-59.3223    	-5726.5372  	52.1604     	1.0839E-2   	0.65 minutes/million states
+980000	-5784.8417  	-59.9423    	-5724.8995  	50.7448     	9.73785E-3  	0.65 minutes/million states
+1000000	-5780.9342  	-56.3993    	-5724.5349  	48.6205     	1.16089E-2  	0.65 minutes/million states
+1020000	-5783.9675  	-57.0143    	-5726.9532  	45.9623     	1.18527E-2  	0.65 minutes/million states
+1040000	-5785.2928  	-56.9902    	-5728.3026  	43.8217     	1.33665E-2  	0.64 minutes/million states
+1060000	-5785.3383  	-59.2429    	-5726.0954  	45.3593     	1.31912E-2  	0.64 minutes/million states
+1080000	-5774.6508  	-56.9339    	-5717.7168  	45.7123     	1.13836E-2  	0.64 minutes/million states
+1100000	-5777.8128  	-57.0488    	-5720.7640  	52.5173     	1.14155E-2  	0.63 minutes/million states
+1120000	-5783.4420  	-57.8960    	-5725.5460  	53.2762     	1.02501E-2  	0.63 minutes/million states
+1140000	-5782.6155  	-60.2165    	-5722.3990  	52.8986     	1.24452E-2  	0.63 minutes/million states
+1160000	-5785.3639  	-59.5410    	-5725.8229  	53.1568     	1.05626E-2  	0.63 minutes/million states
+1180000	-5778.1733  	-57.5004    	-5720.6729  	52.8582     	1.18803E-2  	0.63 minutes/million states
+1200000	-5778.9195  	-54.9250    	-5723.9945  	41.6316     	1.29282E-2  	0.62 minutes/million states
+1220000	-5783.1801  	-58.3873    	-5724.7928  	48.1177     	1.19859E-2  	0.62 minutes/million states
+1240000	-5782.1339  	-60.4760    	-5721.6580  	50.7144     	1.10674E-2  	0.62 minutes/million states
+1260000	-5780.1786  	-60.7383    	-5719.4402  	47.3854     	1.17682E-2  	0.62 minutes/million states
+1280000	-5781.7072  	-60.4385    	-5721.2687  	49.2068     	1.08765E-2  	0.62 minutes/million states
+1300000	-5782.0265  	-57.3998    	-5724.6267  	49.4278     	1.12453E-2  	0.61 minutes/million states
+1320000	-5785.5709  	-58.1190    	-5727.4520  	51.8971     	1.26713E-2  	0.61 minutes/million states
+1340000	-5782.2244  	-58.6658    	-5723.5586  	58.7027     	1.08215E-2  	0.61 minutes/million states
+1360000	-5784.2832  	-56.1833    	-5728.0999  	45.7774     	1.24125E-2  	0.61 minutes/million states
+1380000	-5789.6142  	-61.9768    	-5727.6374  	58.4466     	1.52312E-2  	0.61 minutes/million states
+1400000	-5783.0086  	-58.3507    	-5724.6578  	51.5711     	1.14904E-2  	0.61 minutes/million states
+1420000	-5785.3246  	-56.0255    	-5729.2991  	55.4088     	1.21252E-2  	0.6 minutes/million states
+1440000	-5784.4808  	-57.8176    	-5726.6632  	49.5962     	1.28733E-2  	0.6 minutes/million states
+1460000	-5777.4505  	-56.6130    	-5720.8375  	50.4048     	1.00587E-2  	0.6 minutes/million states
+1480000	-5783.8580  	-55.6667    	-5728.1914  	43.3387     	1.14633E-2  	0.6 minutes/million states
+1500000	-5782.8095  	-58.2396    	-5724.5699  	45.4778     	1.28E-2     	0.6 minutes/million states
+1520000	-5779.8826  	-58.9153    	-5720.9673  	50.6724     	1.11567E-2  	0.6 minutes/million states
+1540000	-5778.4007  	-57.6691    	-5720.7315  	49.9707     	1.18397E-2  	0.6 minutes/million states
+1560000	-5781.0467  	-55.7026    	-5725.3441  	42.5414     	1.20066E-2  	0.6 minutes/million states
+1580000	-5778.5379  	-58.0808    	-5720.4571  	51.6233     	1.1065E-2   	0.6 minutes/million states
+1600000	-5782.8250  	-57.2120    	-5725.6130  	46.6993     	1.17017E-2  	0.6 minutes/million states
+1620000	-5781.4303  	-58.0569    	-5723.3733  	47.4937     	1.14002E-2  	0.6 minutes/million states
+1640000	-5776.5906  	-57.3549    	-5719.2356  	49.9002     	1.1995E-2   	0.6 minutes/million states
+1660000	-5780.0028  	-59.6532    	-5720.3496  	53.9396     	1.08612E-2  	0.6 minutes/million states
+1680000	-5788.2471  	-65.4647    	-5722.7824  	58.7363     	1.2474E-2   	0.6 minutes/million states
+1700000	-5779.4537  	-57.6233    	-5721.8304  	49.0280     	1.11065E-2  	0.6 minutes/million states
+1720000	-5784.6191  	-58.7578    	-5725.8613  	56.5875     	1.06295E-2  	0.6 minutes/million states
+1740000	-5790.0863  	-60.9131    	-5729.1733  	50.3427     	1.21936E-2  	0.6 minutes/million states
+1760000	-5784.0318  	-59.0565    	-5724.9753  	53.6224     	1.16935E-2  	0.6 minutes/million states
+1780000	-5777.4498  	-56.1643    	-5721.2855  	47.1733     	1.17987E-2  	0.6 minutes/million states
+1800000	-5780.1389  	-57.9079    	-5722.2310  	50.9887     	1.28723E-2  	0.59 minutes/million states
+1820000	-5788.2256  	-55.7337    	-5732.4919  	45.6413     	1.21691E-2  	0.59 minutes/million states
+1840000	-5781.3978  	-57.6698    	-5723.7280  	51.1587     	1.24012E-2  	0.59 minutes/million states
+1860000	-5779.3334  	-56.6838    	-5722.6496  	50.4560     	1.0502E-2   	0.59 minutes/million states
+1880000	-5777.6915  	-61.2265    	-5716.4650  	49.6502     	1.2775E-2   	0.6 minutes/million states
+1900000	-5783.3966  	-59.7860    	-5723.6105  	55.2124     	1.21818E-2  	0.6 minutes/million states
+1920000	-5781.4340  	-57.4601    	-5723.9739  	51.2477     	1.20657E-2  	0.6 minutes/million states
+1940000	-5779.0389  	-57.2818    	-5721.7570  	50.2008     	1.23855E-2  	0.6 minutes/million states
+1960000	-5778.6954  	-56.4215    	-5722.2739  	44.5845     	1.34389E-2  	0.6 minutes/million states
+1980000	-5781.8399  	-56.1534    	-5725.6866  	48.3998     	1.32181E-2  	0.6 minutes/million states
+2000000	-5789.3078  	-58.3183    	-5730.9895  	48.1535     	1.1016E-2   	0.6 minutes/million states
 
 Operator analysis
 Operator                                          Tuning   Count      Time     Time/Op  Pr(accept) Smoothed_Pr(accept)
-scale(yule.birthRate)                             0.254   24772      484      0.02     0.235       0.19        
-deltaExchange(frequencies)                        0.084   24713      945      0.04     0.2315      0.28        
-randomWalkOperator(kappa)                         7.921   24857      999      0.04     0.2335      0.25        
-scale(siteModel.alpha)                            0.54    24907      961      0.04     0.2334      0.24        
-deltaExchange(gene2..frequencies)                 0.065   24788      1058     0.04     0.235       0.23        
-randomWalkOperator(gene2..kappa)                  6.914   24737      1041     0.04     0.2333      0.25        
-scale(gene2..siteModel.alpha)                     0.523   24767      1034     0.04     0.234       0.21        
-scale(clock.rate)                                 0.581   24920      1286     0.05     0.2338      0.24        
-subtreeSlide(treeModel)                           5.481   370667     11218    0.03     0.2344      0.19        
-Narrow Exchange(treeModel)                                370894     9232     0.02     0.0005      0.0         
-Wide Exchange(treeModel)                                  74439      490      0.01     0.0         0.0         
-wilsonBalding(treeModel)                                  74107      794      0.01     0.0         0.0         
-scale(treeModel.rootHeight)                       0.166   73776      2542     0.03     0.2341      0.3         
-uniform(nodeHeights(treeModel))                           743635     28157    0.04     0.2099      0.17        
-up:clock.rate down:nodeHeights(treeModel)         0.859   74021      2513     0.03     0.2343      0.25        
+scale(yule.birthRate)                             0.323   24748      413      0.02     0.2341      0.14        
+deltaExchange(frequencies)                        0.09    24663      1149     0.05     0.2319      0.27        
+randomWalkOperator(kappa)                         8.373   24913      1140     0.05     0.2336      0.26        
+scale(siteModel.alpha)                            0.513   24948      1252     0.05     0.2347      0.22        
+deltaExchange(gene2..frequencies)                 0.066   24604      1285     0.05     0.2343      0.3         
+randomWalkOperator(gene2..kappa)                  5.676   24807      1286     0.05     0.2338      0.21        
+scale(gene2..siteModel.alpha)                     0.541   24746      1189     0.05     0.2358      0.21        
+scale(clock.rate)                                 0.592   24809      1359     0.05     0.2354      0.27        
+subtreeSlide(treeModel)                           5.714   370978     10651    0.03     0.2345      0.24        
+Narrow Exchange(treeModel)                                371117     8864     0.02     0.0005      0.0         
+Wide Exchange(treeModel)                                  74475      540      0.01     0.0         0.0         
+wilsonBalding(treeModel)                                  73981      835      0.01     0.0         0.0         
+scale(treeModel.rootHeight)                       0.199   74257      2303     0.03     0.2337      0.29        
+uniform(nodeHeights(treeModel))                           742963     26610    0.04     0.2095      0.14        
+up:clock.rate down:nodeHeights(treeModel)         0.885   73991      2782     0.04     0.2338      0.21        
 
-1.15625 minutes
+1.2101666666666666 minutes
 
 WARNING: Likelihood component, branchRates, created but not used in the MCMC

@@ -1,0 +1,124 @@
+# analysis: config_dollo
+# version: 10.5.0
+# mode: beagle
+# status: executed-pass
+# exit_code: 0
+# beagle: native
+# beagle_version: 4.0.1 (PRE-RELEASE)
+# command: -Djava.library.path=[home]/开发依赖/beagle-4.0.1/lib -Dfile.encoding=UTF-8 -cp beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar BeastXValidator validation_evidence/2026-12-21-beagle-10.5.0-coverage/xml/config_dollo_10.5.0.xml --beagle --require-beagle
+
+## stdout
+BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=4.0.1 (PRE-RELEASE)|mode=beagle|strict=true|tree_likelihood_rule_source=official
+
+
+
+Loading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...
+
+
+BXP-VALIDATE|result|parse|pass|
+BXP-VALIDATE|result|instantiate|pass||initial_score=-29.587341142617312|actual_chain_length=20000
+BXP-VALIDATE|result|posterior|pass||initial_score=-29.587341142617312
+BXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-10.5.0-coverage/xml/config_dollo_10.5.0.xml|validated by BEAST v10.5.0 (beagle)
+
+
+## stderr
+Dec 21, 2026 2:53:52 PM dr.evoxml.TaxaParser parseXMLObject
+INFO: 
+Taxon list 'taxa' created with 5 taxa.
+Dec 21, 2026 2:53:52 PM dr.evoxml.TaxaParser parseXMLObject
+INFO:     most recent taxon date = null
+Dec 21, 2026 2:53:52 PM dr.evoxml.MutationDeathTypeParser parseXMLObject
+INFO: 
+Creating an extended data type.
+Dec 21, 2026 2:53:52 PM dr.evoxml.MutationDeathTypeParser parseXMLObject
+INFO: 	If you publish results using this model, please reference Alekseyenko, Lee and Suchard (in submision).
+
+Dec 21, 2026 2:53:52 PM dr.evoxml.MutationDeathTypeParser parseXMLObject
+INFO: 	Non-existent code: 0
+Dec 21, 2026 2:53:52 PM dr.evoxml.MutationDeathTypeParser parseXMLObject
+INFO: 	Extant code: 1
+Dec 21, 2026 2:53:52 PM dr.evoxml.MutationDeathTypeParser parseXMLObject
+INFO: 	Ambiguity code: U
+Dec 21, 2026 2:53:52 PM dr.evoxml.AlignmentParser parseXMLObject
+INFO: 
+Read alignment: nuc
+  Sequences = 5
+      Sites = 5
+   Datatype = binary
+Dec 21, 2026 2:53:52 PM dr.evoxml.SitePatternsParser parseXMLObject
+INFO: 
+Site patterns 'dolloPatterns.all' created from positions 1-5 of alignment 'nuc'
+Dec 21, 2026 2:53:52 PM dr.evoxml.SitePatternsParser parseXMLObject
+INFO:   compressed to unique site patterns
+Dec 21, 2026 2:53:52 PM dr.evoxml.SitePatternsParser parseXMLObject
+INFO:   pattern count = 4
+Dec 21, 2026 2:53:52 PM dr.evoxml.AscertainedSitePatternsParser parseXMLObject
+INFO: Creating ascertained site patterns 'dolloPatterns' from positions 1-5 of alignment 'nuc'
+Dec 21, 2026 2:53:52 PM dr.evoxml.AscertainedSitePatternsParser parseXMLObject
+INFO: 	There are 4 patterns in total.
+Dec 21, 2026 2:53:52 PM dr.evoxml.AscertainedSitePatternsParser parseXMLObject
+INFO: 	Please cite:
+		Alekseyenko AV, Lee C, Suchard MA (2008) Wagner and Dollo: a stochastic duet by composing two parsimonious solos. Systematic Biology. 57, 772-784
+
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO: 
+Creating the tree model, 'treeModel'
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:              taxon count = 5
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:              tree height = 0.9047113105465452
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:           min tip height = 0.0
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:           max tip height = 0.0
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject
+INFO: 
+Using Yule prior on tree
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject
+INFO: 
+Creating state frequencies model 'frequencies': Initial frequencies = {0.16667, 0.20303, 0.29697, 0.33333}
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject
+INFO: 
+Creating HKY substitution model. Initial kappa = 2.0
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject
+INFO: 
+Using strict molecular clock model.
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.substmodel.MutationDeathModelParser parseXMLObject
+INFO: Creating MutationDeath substitution model.
+	Initial death rate is 1.0
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.substmodel.MutationDeathModelParser parseXMLObject
+INFO: 	SubstitutionModel not provided assuming pure death/survival model.
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.substmodel.MutationDeathModelParser parseXMLObject
+INFO: 	Initial mutation rate is 1.0
+Dec 21, 2026 2:53:52 PM dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject
+INFO: 
+Creating site rate model: 
+  with initial substitution rate = 1.0
+Dec 21, 2026 2:53:52 PM dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject
+INFO: 
+Creating operator scheduler
+Dec 21, 2026 2:53:52 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO: 
+Using BEAGLE TreeLikelihood
+Dec 21, 2026 2:53:52 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   Branch rate model used: strictClockBranchRates
+Dec 21, 2026 2:53:52 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   Using BEAGLE resource 0: CPU (x86_64)
+    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_COMPLEX SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_CPP PROCESSOR_CPU FRAMEWORK_CPU PREORDER_TRANSPOSE_MANUAL
+Dec 21, 2026 2:53:52 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   Using ambiguities in tree likelihood.
+Dec 21, 2026 2:53:52 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   With 4 unique site patterns.
+Dec 21, 2026 2:53:52 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)
+Dec 21, 2026 2:53:52 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject
+INFO: 
+Likelihood computation is using an auto sizing thread pool.
+Dec 21, 2026 2:53:52 PM dr.inferencexml.MCMCParser parseMCMC
+INFO: 
+Creating the MCMC chain:
+  chain length = 20000
+  operator adaption = true
+  adaptation delayed for 200 steps
+WARNING: Likelihood component, dolloModel, created but not used in the MCMC
+WARNING: Likelihood component, branchRates, created but not used in the MCMC

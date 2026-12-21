@@ -1,0 +1,1458 @@
+[
+ {
+  "example": "config_aa_jtt",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_aa_jtt_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-1716.0153611522028",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-1716.0153611522028"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:22 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 10",
+    "      Sites = 234",
+    "   Datatype = amino acid",
+    "Dec 21, 2026 2:53:22 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-234 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:22 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 86",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 10",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 18.604195919882",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject",
+    "INFO:",
+    "Using Yule prior on tree"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-1716.0153611522028|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-1716.0153611522028\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_aa_jtt_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:22 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 10\n      Sites = 234\n   Datatype = amino acid\nDec 21, 2026 2:53:22 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-234 of alignment 'alignment1'\nDec 21, 2026 2:53:22 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 86\nDec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 10\nDec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 18.604195919882\nDec 21, 2026 2:53:22 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject\nINFO: \nUsing Yule prior on tree\nDec 21, 2026 2:53:22 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  initial proportion of invariant sites = 0.1\nDec 21, 2026 2:53:22 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\nINFO: \nUsing strict molecular clock model.\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: strictClockBranchRates\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 86 unique site patterns.\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:22 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:22 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_aa_wag",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_aa_wag_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-1782.9191883220815",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-1782.9191883220815"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:22 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 10",
+    "      Sites = 234",
+    "   Datatype = amino acid",
+    "Dec 21, 2026 2:53:22 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-234 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:22 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 86",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 10",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject",
+    "INFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press",
+    "Dec 21, 2026 2:53:22 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-1782.9191883220815|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-1782.9191883220815\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_aa_wag_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:22 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 10\n      Sites = 234\n   Datatype = amino acid\nDec 21, 2026 2:53:22 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-234 of alignment 'alignment1'\nDec 21, 2026 2:53:22 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 86\nDec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 10\nDec 21, 2026 2:53:22 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:22 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\nINFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\nDec 21, 2026 2:53:22 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:22 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO: \nUsing discretized relaxed clock model.\nDec 21, 2026 2:53:22 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   over sampling = 1\nDec 21, 2026 2:53:22 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   parametric model = logNormalDistributionModel\nDec 21, 2026 2:53:22 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:    rate categories = 18\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 86 unique site patterns.\nDec 21, 2026 2:53:22 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:22 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:22 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_advanced",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_advanced_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-10562.951828822526",
+     "actual_chain_length": "2000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-10562.951828822526"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:23 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns.gene1' created from positions 1-449 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 227",
+    "Dec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns.gene2' created from positions 450-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 231",
+    "Dec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-10562.951828822526|actual_chain_length=2000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-10562.951828822526\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_advanced_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:23 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns.gene1' created from positions 1-449 of alignment 'alignment1'\nDec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 227\nDec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns.gene2' created from positions 450-898 of alignment 'alignment1'\nDec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 231\nDec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:23 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\nINFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\nDec 21, 2026 2:53:23 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:23 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\n  initial proportion of invariant sites = 0.1\nDec 21, 2026 2:53:23 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'gene2..frequencies': Initial frequencies = {0.35106, 0.27062, 0.1062, 0.27212}\nDec 21, 2026 2:53:23 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 2.0\nDec 21, 2026 2:53:23 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:23 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO: \nUsing discretized relaxed clock model.\nDec 21, 2026 2:53:23 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   over sampling = 1\nDec 21, 2026 2:53:23 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   parametric model = logNormalDistributionModel\nDec 21, 2026 2:53:23 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:    rate categories = 22\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 227 unique site patterns.\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 231 unique site patterns.\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:23 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:23 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 2000000\n  operator adaption = true\n  adaptation delayed for 20000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_basic",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_basic_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-10976.68732772916",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-10976.68732772916"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:23 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 23.854195919882",
+    "Dec 21, 2026 2:53:23 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject",
+    "INFO:",
+    "Using Yule prior on tree"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-10976.68732772916|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-10976.68732772916\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_basic_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:23 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:23 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:23 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 23.854195919882\nDec 21, 2026 2:53:23 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject\nINFO: \nUsing Yule prior on tree\nDec 21, 2026 2:53:23 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:23 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 2.0\nDec 21, 2026 2:53:23 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:23 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\nINFO: \nUsing strict molecular clock model.\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: strictClockBranchRates\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:23 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:23 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:23 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_calibrated_yule",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_calibrated_yule_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-8244.959321494915",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-8244.959321494915"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:24 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:24 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:24 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:24 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject",
+    "INFO:",
+    "Using Yule prior on tree"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-8244.959321494915|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-8244.959321494915\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_calibrated_yule_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:24 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:24 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:24 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:24 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject\nINFO: \nUsing Yule prior on tree\nDec 21, 2026 2:53:24 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:24 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 2.0\nDec 21, 2026 2:53:24 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:24 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\nINFO: \nUsing strict molecular clock model.\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: strictClockBranchRates\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:24 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:24 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_coalescent_exponential",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_coalescent_exponential_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11617.13456140161",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11617.13456140161"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:24 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:24 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:24 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:24 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject",
+    "INFO:",
+    "Creating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-11617.13456140161|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-11617.13456140161\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_coalescent_exponential_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:24 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:24 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:24 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:24 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:24 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:24 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 2.0\nDec 21, 2026 2:53:24 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:24 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\nINFO: \nUsing strict molecular clock model.\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: strictClockBranchRates\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:24 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:24 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:24 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_ebsp",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_ebsp_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11115.770908127915",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11115.770908127915"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:25 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:25 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:25 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:25 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:25 PM dr.evomodelxml.coalescent.VariableDemographicModelParser parseXMLObject",
+    "INFO: Variable demographic: linear control points",
+    "INFO: resetting length of parameter demographic.popSize(size 10) in variable demographic model to 12"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-11115.770908127915|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-11115.770908127915\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_ebsp_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:25 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:25 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:25 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:25 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:25 PM dr.evomodelxml.coalescent.VariableDemographicModelParser parseXMLObject\nINFO: Variable demographic: linear control points\nINFO: resetting length of parameter demographic.popSize(size 10) in variable demographic model to 12\nINFO: resetting length of parameter demographic.indicators in variable demographic model to 11\nDec 21, 2026 2:53:25 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:25 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 2.0\nDec 21, 2026 2:53:25 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:25 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\nINFO: \nUsing strict molecular clock model.\nDec 21, 2026 2:53:25 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:25 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: strictClockBranchRates\nDec 21, 2026 2:53:25 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:25 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:25 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:25 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:25 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:25 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_multi_partition",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_multi_partition_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-13305.447994408101",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-13305.447994408101"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:25 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns.gene1' created from positions 1-449 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 227",
+    "Dec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns.gene2' created from positions 450-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 231",
+    "Dec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-13305.447994408101|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-13305.447994408101\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_multi_partition_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:25 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns.gene1' created from positions 1-449 of alignment 'alignment1'\nDec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 227\nDec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns.gene2' created from positions 450-898 of alignment 'alignment1'\nDec 21, 2026 2:53:25 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 231\nDec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:26 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\nINFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\nDec 21, 2026 2:53:26 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:26 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 2.0\nDec 21, 2026 2:53:26 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:26 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'gene2..frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:26 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:26 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO: \nUsing discretized relaxed clock model.\nDec 21, 2026 2:53:26 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   over sampling = 1\nDec 21, 2026 2:53:26 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   parametric model = logNormalDistributionModel\nDec 21, 2026 2:53:26 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:    rate categories = 22\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 227 unique site patterns.\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 231 unique site patterns.\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:26 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:26 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_relaxed_clock",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_relaxed_clock_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-10804.312214456057",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-10804.312214456057"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:26 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:26 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:26 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:26 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject",
+    "INFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press",
+    "Dec 21, 2026 2:53:26 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-10804.312214456057|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-10804.312214456057\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_relaxed_clock_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:26 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:26 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:26 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:26 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:26 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\nINFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\nDec 21, 2026 2:53:26 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:26 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:26 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO: \nUsing discretized relaxed clock model.\nDec 21, 2026 2:53:26 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   over sampling = 1\nDec 21, 2026 2:53:26 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   parametric model = logNormalDistributionModel\nDec 21, 2026 2:53:26 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:    rate categories = 22\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:26 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:26 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:26 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_relaxed_exponential",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_relaxed_exponential_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-8750.594419996516",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-8750.594419996516"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:27 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:27 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:27 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:27 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject",
+    "INFO:",
+    "Using Yule prior on tree"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-8750.594419996516|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-8750.594419996516\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_relaxed_exponential_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:27 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:27 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:27 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:27 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject\nINFO: \nUsing Yule prior on tree\nDec 21, 2026 2:53:27 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:27 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:27 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO: \nUsing discretized relaxed clock model.\nDec 21, 2026 2:53:27 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   over sampling = 1\nDec 21, 2026 2:53:27 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   parametric model = exponentialDistributionModel\nDec 21, 2026 2:53:27 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:    rate categories = 22\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:27 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:27 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_rlc",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_rlc_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11940.129480042566",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11940.129480042566"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:27 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:27 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:27 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:27 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject",
+    "INFO:",
+    "Using Yule prior on tree"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-11940.129480042566|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-11940.129480042566\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_rlc_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:27 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:27 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:27 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:27 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:27 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject\nINFO: \nUsing Yule prior on tree\nDec 21, 2026 2:53:27 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:27 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 2.0\nDec 21, 2026 2:53:27 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:27 PM dr.evomodelxml.branchratemodel.RandomLocalClockModelParser parseXMLObject\nINFO: \nUsing random local clock (RLC) model.\nDec 21, 2026 2:53:27 PM dr.evomodelxml.branchratemodel.RandomLocalClockModelParser parseXMLObject\nINFO:   rates at change points are parameterized to be independent of parent rates.\nDec 21, 2026 2:53:27 PM dr.evomodel.branchratemodel.RandomLocalClockModel <init>\nINFO:   indicator parameter name is 'rlc.indicators' with threshold = NaN\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: randomLocalClockModel\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:27 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:27 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:27 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_skyline",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_skyline_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11482.235418033708",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-11482.235418033708"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:28 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:28 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:28 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.coalescent.BayesianSkylineLikelihoodParser parseXMLObject",
+    "INFO: Bayesian skyline plot: 5 stepwise control points",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-11482.235418033708|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-11482.235418033708\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_skyline_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:28 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:28 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:28 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:28 PM dr.evomodelxml.coalescent.BayesianSkylineLikelihoodParser parseXMLObject\nINFO: Bayesian skyline plot: 5 stepwise control points\nDec 21, 2026 2:53:28 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:28 PM dr.evomodelxml.substmodel.TN93Parser parseXMLObject\nINFO: \nCreating TN93 substitution model. Initial kappa = 2.0,3.0\nDec 21, 2026 2:53:28 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:28 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\nINFO: \nUsing strict molecular clock model.\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: strictClockBranchRates\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:28 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:28 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_subst_gtr",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_subst_gtr_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12833.40945798082",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12833.40945798082"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:28 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:28 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:28 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject",
+    "INFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press",
+    "Dec 21, 2026 2:53:28 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-12833.40945798082|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-12833.40945798082\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_subst_gtr_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:28 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:28 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:28 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:28 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:28 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\nINFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\nDec 21, 2026 2:53:28 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:28 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:28 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO: \nUsing discretized relaxed clock model.\nDec 21, 2026 2:53:28 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   over sampling = 1\nDec 21, 2026 2:53:28 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   parametric model = logNormalDistributionModel\nDec 21, 2026 2:53:28 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:    rate categories = 22\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:28 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:28 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:28 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_subst_jc69",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_subst_jc69_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-13286.558924052637",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-13286.558924052637"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:29 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:29 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:29 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 62.71828182845905",
+    "Dec 21, 2026 2:53:29 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject",
+    "INFO:",
+    "Using Yule prior on tree"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-13286.558924052637|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-13286.558924052637\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_subst_jc69_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:29 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:29 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:29 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 62.71828182845905\nDec 21, 2026 2:53:29 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject\nINFO: \nUsing Yule prior on tree\nDec 21, 2026 2:53:29 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:29 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 1.0\nDec 21, 2026 2:53:29 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:29 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\nINFO: \nUsing strict molecular clock model.\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: strictClockBranchRates\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:29 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:29 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_subst_tn93",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_subst_tn93_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12174.04740609618",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12174.04740609618"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:29 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:29 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:29 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 29.104195919882",
+    "Dec 21, 2026 2:53:29 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject",
+    "INFO:",
+    "Using Yule prior on tree"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-12174.04740609618|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-12174.04740609618\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_subst_tn93_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:29 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:29 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:29 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:29 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 29.104195919882\nDec 21, 2026 2:53:29 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject\nINFO: \nUsing Yule prior on tree\nDec 21, 2026 2:53:29 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:29 PM dr.evomodelxml.substmodel.TN93Parser parseXMLObject\nINFO: \nCreating TN93 substitution model. Initial kappa = 2.0,3.0\nDec 21, 2026 2:53:29 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:29 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject\nINFO: \nUsing strict molecular clock model.\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: strictClockBranchRates\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:29 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:29 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:29 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ },
+ {
+  "example": "config_tip_dates",
+  "version": "1.10.4",
+  "result": {
+   "ok": true,
+   "version": "1.10.4",
+   "status": "executed-pass",
+   "reason": "",
+   "mode": "beagle",
+   "exit_code": 0,
+   "executed": true,
+   "skipped": false,
+   "environment_error": false,
+   "java_path": "[home]/开发依赖/jdk-17.0.20.1+1/bin/java",
+   "java_version": "17.0.20.1",
+   "jar_path": "[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+   "jar_sha256": "0f6eb4fdf7832c511aa8a1a99c233b88bec844698ae9322dabf8e74b156ae3b0",
+   "beagle": "native",
+   "beagle_version": "3.1.2",
+   "tree_likelihood_rule_source": "official",
+   "chain_length_seen": null,
+   "command": [
+    "-Djava.library.path=[home]/开发依赖/beagle-3.1.2/lib",
+    "-Dfile.encoding=UTF-8",
+    "-cp",
+    "beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar",
+    "BeastXValidator",
+    "validation_evidence/2026-12-21-beagle-1.10.4/xml/config_tip_dates_1.10.4.xml",
+    "--beagle",
+    "--require-beagle"
+   ],
+   "findings": [],
+   "stages": [
+    {
+     "stage": "environment",
+     "status": "pass",
+     "reason": "",
+     "java_version": "17.0.20.1",
+     "java_vendor": "Eclipse Adoptium",
+     "java_arch": "amd64",
+     "beagle": "native",
+     "beagle_version": "3.1.2",
+     "mode": "beagle",
+     "strict": "true",
+     "tree_likelihood_rule_source": "official"
+    },
+    {
+     "stage": "parse",
+     "status": "pass",
+     "reason": ""
+    },
+    {
+     "stage": "instantiate",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12742.518531507709",
+     "actual_chain_length": "1000000"
+    },
+    {
+     "stage": "posterior",
+     "status": "pass",
+     "reason": "",
+     "initial_score": "-12742.518531507709"
+    }
+   ],
+   "stderr_head": [
+    "Dec 21, 2026 2:53:30 PM dr.evoxml.AlignmentParser parseXMLObject",
+    "INFO:",
+    "Read alignment: alignment1",
+    "  Sequences = 12",
+    "      Sites = 898",
+    "   Datatype = nucleotide",
+    "Dec 21, 2026 2:53:30 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'",
+    "Dec 21, 2026 2:53:30 PM dr.evoxml.SitePatternsParser parseXMLObject",
+    "INFO:   unique pattern count = 413",
+    "Dec 21, 2026 2:53:30 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:",
+    "Creating the tree model, 'treeModel'",
+    "Dec 21, 2026 2:53:30 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   taxon count = 12",
+    "Dec 21, 2026 2:53:30 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject",
+    "INFO:   tree height = 11.555226069671699",
+    "Dec 21, 2026 2:53:30 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject",
+    "INFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press",
+    "Dec 21, 2026 2:53:30 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject"
+   ]
+  },
+  "stdout": "BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=native|beagle_version=3.1.2|mode=beagle|strict=true|tree_likelihood_rule_source=official\n\n\nLoading additional development parsers from development_parsers.properties, which is additional set of parsers only available for development version ...\nCreating swap operator for parameter branchRates.categories (weight=10.0)\nBXP-VALIDATE|result|parse|pass|\nBXP-VALIDATE|result|instantiate|pass||initial_score=-12742.518531507709|actual_chain_length=1000000\nBXP-VALIDATE|result|posterior|pass||initial_score=-12742.518531507709\nBXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-beagle-1.10.4/xml/config_tip_dates_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (beagle)\n",
+  "stderr": "Dec 21, 2026 2:53:30 PM dr.evoxml.AlignmentParser parseXMLObject\nINFO: \nRead alignment: alignment1\n  Sequences = 12\n      Sites = 898\n   Datatype = nucleotide\nDec 21, 2026 2:53:30 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO: Site patterns 'patterns' created from positions 1-898 of alignment 'alignment1'\nDec 21, 2026 2:53:30 PM dr.evoxml.SitePatternsParser parseXMLObject\nINFO:   unique pattern count = 413\nDec 21, 2026 2:53:30 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO: \nCreating the tree model, 'treeModel'\nDec 21, 2026 2:53:30 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   taxon count = 12\nDec 21, 2026 2:53:30 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject\nINFO:   tree height = 11.555226069671699\nDec 21, 2026 2:53:30 PM dr.evomodelxml.speciation.BirthDeathModelParser parseXMLObject\nINFO: Using birth-death model on tree: Gernhard T (2008) J Theor Biol, Volume 253, Issue 4, Pages 769-778 In press\nDec 21, 2026 2:53:30 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject\nINFO: \nCreating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}\nDec 21, 2026 2:53:30 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject\nINFO: \nCreating HKY substitution model. Initial kappa = 2.0\nDec 21, 2026 2:53:30 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject\nINFO: \nCreating site rate model: \n  4 category discrete gamma with initial shape = 0.5\nDec 21, 2026 2:53:30 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO: \nUsing discretized relaxed clock model.\nDec 21, 2026 2:53:30 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   over sampling = 1\nDec 21, 2026 2:53:30 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:   parametric model = logNormalDistributionModel\nDec 21, 2026 2:53:30 PM dr.evomodelxml.branchratemodel.DiscretizedBranchRatesParser parseXMLObject\nINFO:    rate categories = 22\nDec 21, 2026 2:53:30 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO: \nUsing BEAGLE TreeLikelihood\nDec 21, 2026 2:53:30 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Branch rate model used: discretizedBranchRates\nDec 21, 2026 2:53:30 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using BEAGLE resource 0: CPU\n    with instance flags:  PRECISION_DOUBLE COMPUTATION_SYNCH EIGEN_REAL SCALING_MANUAL SCALERS_RAW VECTOR_SSE THREADING_NONE PROCESSOR_CPU FRAMEWORK_CPU\nDec 21, 2026 2:53:30 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Ignoring ambiguities in tree likelihood.\nDec 21, 2026 2:53:30 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   With 413 unique site patterns.\nDec 21, 2026 2:53:30 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>\nINFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)\nDec 21, 2026 2:53:30 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject\nINFO: \nLikelihood computation is using an auto sizing thread pool.\nDec 21, 2026 2:53:30 PM dr.inferencexml.MCMCParser parseMCMC\nINFO: \nCreating the MCMC chain:\n  chain length = 1000000\n  operator adaption = true\n  adaptation delayed for 10000 steps\nWARNING: Likelihood component, branchRates, created but not used in the MCMC\n"
+ }
+]

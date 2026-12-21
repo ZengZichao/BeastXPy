@@ -1,0 +1,108 @@
+# analysis: config_srd06
+# version: 10.5.0
+# mode: java-core
+# status: executed-pass
+# exit_code: 0
+# beagle: unavailable
+# beagle_version: 
+# command: -Dfile.encoding=UTF-8 -Dparsers=bxpshim -cp beastxpy/tools/classes/10.5.0:beastxpy/tools/parsers/10.5.0:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv10.5.0/lib/beast.jar BeastXValidator validation_evidence/2026-12-21-java-core-coverage/xml/config_srd06_10.5.0.xml --java-core
+
+## stdout
+BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=unavailable|beagle_version=|mode=java-core|strict=true|tree_likelihood_rule_source=shim
+
+
+
+BXP-VALIDATE|result|parse|pass|
+BXP-VALIDATE|result|instantiate|pass||initial_score=-152.506036489719|actual_chain_length=200000
+BXP-VALIDATE|result|posterior|pass||initial_score=-152.506036489719
+BXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-java-core-coverage/xml/config_srd06_10.5.0.xml|validated by BEAST v10.5.0 (java-core)
+
+
+## stderr
+Dec 21, 2026 2:53:19 PM dr.evoxml.TaxaParser parseXMLObject
+INFO: 
+Taxon list 'taxa' created with 5 taxa.
+Dec 21, 2026 2:53:19 PM dr.evoxml.TaxaParser parseXMLObject
+INFO:     most recent taxon date = null
+Dec 21, 2026 2:53:19 PM dr.evoxml.AlignmentParser parseXMLObject
+INFO: 
+Read alignment: alignment1
+  Sequences = 5
+      Sites = 66
+   Datatype = nucleotide
+Dec 21, 2026 2:53:19 PM dr.evoxml.MergePatternsParser parseXMLObject
+INFO: Site patterns 'CP1+2.patterns' created by merging 2 pattern lists
+Dec 21, 2026 2:53:19 PM dr.evoxml.MergePatternsParser parseXMLObject
+INFO:   pattern count = 5
+Dec 21, 2026 2:53:19 PM dr.evoxml.MergePatternsParser parseXMLObject
+INFO: Site patterns 'CP3.patterns' created by merging 1 pattern lists
+Dec 21, 2026 2:53:19 PM dr.evoxml.MergePatternsParser parseXMLObject
+INFO:   pattern count = 7
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO: 
+Creating the tree model, 'treeModel'
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:              taxon count = 5
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:              tree height = 2.7482629666946483
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:           min tip height = 0.0
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:           max tip height = 0.0
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject
+INFO: 
+Using Yule prior on tree
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject
+INFO: 
+Creating state frequencies model 'frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject
+INFO: 
+Creating HKY substitution model. Initial kappa = 2.0
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject
+INFO: 
+Creating site rate model.
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject
+INFO: 
+Creating state frequencies model 'CP3.frequencies': Initial frequencies = {0.25, 0.25, 0.25, 0.25}
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject
+INFO: 
+Creating HKY substitution model. Initial kappa = 2.0
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.siteratemodel.OldGammaSiteModelParser parseXMLObject
+INFO: 
+Creating site rate model.
+Dec 21, 2026 2:53:19 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject
+INFO: 
+Using strict molecular clock model.
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO: TreeLikelihood(treeModel) using Java nucleotide likelihood core
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   Ignoring ambiguities in tree likelihood.
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   With 7 unique site patterns.
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO: Branch rate model used: strictClockBranchRates
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   Forcing use of partials rescaling.
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO: TreeLikelihood(treeModel) using Java nucleotide likelihood core
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   Ignoring ambiguities in tree likelihood.
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   With 5 unique site patterns.
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO: Branch rate model used: strictClockBranchRates
+Dec 21, 2026 2:53:19 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   Forcing use of partials rescaling.
+Dec 21, 2026 2:53:19 PM dr.inferencexml.operators.SimpleOperatorScheduleParser parseXMLObject
+INFO: 
+Creating operator scheduler
+Dec 21, 2026 2:53:19 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject
+INFO: 
+Likelihood computation is using an auto sizing thread pool.
+Dec 21, 2026 2:53:19 PM dr.inferencexml.MCMCParser parseMCMC
+INFO: 
+Creating the MCMC chain:
+  chain length = 200000
+  operator adaption = true
+  adaptation delayed for 2000 steps
+WARNING: Likelihood component, branchRates, created but not used in the MCMC

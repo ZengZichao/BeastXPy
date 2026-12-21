@@ -1,0 +1,89 @@
+# analysis: config_ancestral
+# version: 1.10.4
+# mode: java-core
+# status: executed-pass
+# exit_code: 0
+# beagle: unavailable
+# beagle_version: 
+# command: -Dfile.encoding=UTF-8 -Dparsers=bxpshim -cp beastxpy/tools/classes/1.10.4:beastxpy/tools/parsers/1.10.4:beastxpy/tools/parsers:[workspace]/BeastXPy-参考软件/BEASTv1.10.4/lib/beast.jar BeastXValidator validation_evidence/2026-12-21-java-core-coverage/xml/config_ancestral_1.10.4.xml --java-core
+
+## stdout
+BXP-VALIDATE|result|environment|pass||java_version=17.0.20.1|java_vendor=Eclipse Adoptium|java_arch=amd64|beagle=unavailable|beagle_version=|mode=java-core|strict=true|tree_likelihood_rule_source=shim
+
+
+BXP-VALIDATE|result|parse|pass|
+BXP-VALIDATE|result|instantiate|pass||initial_score=-206.37007110899407|actual_chain_length=40000
+BXP-VALIDATE|result|posterior|pass||initial_score=-206.37007110899407
+BXP-VALIDATE|info|PASS|validation_evidence/2026-12-21-java-core-coverage/xml/config_ancestral_1.10.4.xml|validated by BEAST v1.10.4 Prerelease #bc6cbd9 (java-core)
+
+
+## stderr
+Dec 21, 2026 2:53:08 PM dr.evoxml.AlignmentParser parseXMLObject
+INFO: 
+Read alignment: nuc
+  Sequences = 5
+      Sites = 66
+   Datatype = nucleotide
+Dec 21, 2026 2:53:08 PM dr.evoxml.SitePatternsParser parseXMLObject
+INFO: Site patterns 'patterns' created from positions 1-66 of alignment 'nuc'
+Dec 21, 2026 2:53:08 PM dr.evoxml.SitePatternsParser parseXMLObject
+INFO:   pattern count = 66
+Dec 21, 2026 2:53:08 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO: 
+Creating the tree model, 'treeModel'
+Dec 21, 2026 2:53:08 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:   taxon count = 5
+Dec 21, 2026 2:53:08 PM dr.evomodelxml.tree.TreeModelParser parseXMLObject
+INFO:   tree height = 0.7145108977006158
+Dec 21, 2026 2:53:08 PM dr.evomodelxml.speciation.YuleModelParser parseXMLObject
+INFO: 
+Using Yule prior on tree
+Dec 21, 2026 2:53:08 PM dr.evomodelxml.substmodel.FrequencyModelParser parseXMLObject
+INFO: 
+Creating state frequencies model 'frequencies': Initial frequencies = {0.16667, 0.20303, 0.29697, 0.33333}
+Dec 21, 2026 2:53:08 PM dr.evomodelxml.substmodel.HKYParser parseXMLObject
+INFO: 
+Creating HKY substitution model. Initial kappa = 2.0
+Dec 21, 2026 2:53:08 PM dr.evomodelxml.siteratemodel.GammaSiteModelParser parseXMLObject
+INFO: 
+Creating site rate model.
+Dec 21, 2026 2:53:08 PM dr.evomodelxml.branchratemodel.StrictClockBranchRatesParser parseXMLObject
+INFO: 
+Using strict molecular clock model.
+Dec 21, 2026 2:53:08 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO: TreeLikelihood(treeModel) using Java nucleotide likelihood core
+Dec 21, 2026 2:53:08 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   Ignoring ambiguities in tree likelihood.
+Dec 21, 2026 2:53:08 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   With 66 unique site patterns.
+Dec 21, 2026 2:53:08 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO: Branch rate model used: strictClockBranchRates
+Dec 21, 2026 2:53:08 PM dr.oldevomodel.treelikelihood.TreeLikelihood <init>
+INFO:   Forcing use of partials rescaling.
+Dec 21, 2026 2:53:08 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO: 
+Using BEAGLE TreeLikelihood
+Dec 21, 2026 2:53:08 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   Branch rate model used: strictClockBranchRates
+Failed to load BEAGLE library: no hmsbeagle-jni in java.library.path: /usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib
+Failed to load BEAGLE library: no hmsbeagle-jni in java.library.path: /usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib
+Dec 21, 2026 2:53:08 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   Error retrieving BEAGLE resource for instance:  PRECISION_DOUBLE
+Failed to load BEAGLE library: no hmsbeagle-jni in java.library.path: /usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib
+Dec 21, 2026 2:53:08 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   Ignoring ambiguities in tree likelihood.
+Dec 21, 2026 2:53:08 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   With 66 unique site patterns.
+Dec 21, 2026 2:53:08 PM dr.evomodel.treelikelihood.BeagleTreeLikelihood <init>
+INFO:   Using rescaling scheme : dynamic (rescaling every 100 evaluations, delay rescaling until first overflow)
+Dec 21, 2026 2:53:08 PM dr.inferencexml.model.CompoundLikelihoodParser parseXMLObject
+INFO: 
+Likelihood computation is using an auto sizing thread pool.
+Dec 21, 2026 2:53:08 PM dr.inferencexml.MCMCParser parseMCMC
+INFO: 
+Creating the MCMC chain:
+  chain length = 40000
+  operator adaption = true
+  adaptation delayed for 400 steps
+WARNING: Likelihood component, branchRates, created but not used in the MCMC
+WARNING: Likelihood component, ancestralLikelihood, created but not used in the MCMC

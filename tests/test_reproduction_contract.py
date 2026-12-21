@@ -212,7 +212,7 @@ def test_abi_series_matches_its_point_release():
 
 
 def test_check_lock_accepts_a_legacy_expected_version(monkeypatch):
-    """The shipped 0.1.2 evidence lock records ``4.0.1``, not ``4.0.x``."""
+    """A lock may record the legacy literal ``4.0.1`` rather than ``4.0.x``."""
     document = L.build_lock(CONFIG, seeds=[1], beast_version="10.5.0")
     document["beagle"]["expected_version"] = "4.0.1"
     if document.get("beagle", {}).get("expected_version") is None:

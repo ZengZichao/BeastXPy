@@ -102,7 +102,7 @@ python tools/official_validate.py --matrix "examples/config_*.yaml" \
 | 1.10.4 | `beagle` | 3.1.2（源码构建，SHA-256 `dd872b48...`） | 16/16 |
 | 10.5.0 | `beagle` | 4.0.1（源码构建，SHA-256 `9d258cd9...`） | 16/16 |
 
-2026-12-11 用 BeastXPy v0.1.2、macOS arm64、JDK 17.0.20 以及由同一固定归档构建的 BEAGLE 3.1.2 / 4.0.1 重跑了这些矩阵。完整证据包（逐配置 stdout/stderr、生成的 XML、jar 与库的 SHA-256、实际 JVM 命令、退出码与 CSV）随仓库提供于 `validation_evidence/`：java-core 32/32 示例、每个 BEAST 版本的 native-beagle 16/16，以及 1.10.4 的 12/12 和 10.5.0 的 15/15 coverage 夹具。两行都是完整解析器 + 真实似然的校验。同一检出还通过了 `examples/coverage/` 中所有适用于该版本的覆盖夹具（BEAST 1.10.4 为 12/12，BEAST X 10.5.0 为 15/15；其中三个夹具仅适用于 10.5.0）。两行 `beagle` 记录均可重放：`tools/run_beagle_evidence.py` 下载固定版本的 BEAGLE 归档、校验 SHA-256、构建（4.0.1 用 CMake，3.1.2 用 autotools）、运行矩阵，并写出 `evidence.json`（命令、哈希、通过数）。CI 的 `beagle-evidence` job 在每次 push 时按 BEAST 版本各运行该脚本一次，并上传两个产物。自动构建需要 JDK；若检出路径含非 ASCII 字符，请在 ASCII 目录构建 3.1.2（其 autotools 的 `javac` 探测在 `LC_ALL=C` 下运行）。
+2026-12-21 用 BeastXPy v0.1.3、Linux x86_64、Python 3.11.0、JDK 17.0.20.1 以及由同一固定归档构建的 BEAGLE 3.1.2 / 4.0.1 重跑了这些矩阵。完整证据包（逐配置 stdout/stderr、生成的 XML、jar 与库的 SHA-256、实际 JVM 命令、退出码与 CSV）随仓库提供于 `validation_evidence/`：java-core 32/32 示例、每个 BEAST 版本的 native-beagle 16/16，以及 1.10.4 的 12/12 和 10.5.0 的 15/15 coverage 夹具。两行都是完整解析器 + 真实似然的校验。同一检出还通过了 `examples/coverage/` 中所有适用于该版本的覆盖夹具（BEAST 1.10.4 为 12/12，BEAST X 10.5.0 为 15/15；其中三个夹具仅适用于 10.5.0）。两行 `beagle` 记录均可重放：`tools/run_beagle_evidence.py` 下载固定版本的 BEAGLE 归档、校验 SHA-256、构建（4.0.1 用 CMake，3.1.2 用 autotools）、运行矩阵，并写出 `evidence.json`（命令、哈希、通过数）。CI 的 `beagle-evidence` job 在每次 push 时按 BEAST 版本各运行该脚本一次，并上传两个产物。自动构建需要 JDK；若检出路径含非 ASCII 字符，请在 ASCII 目录构建 3.1.2（其 autotools 的 `javac` 探测在 `LC_ALL=C` 下运行）。
 
 仅 `java-core` 的运行是原生 BEAGLE 不可用时的回退：它实例化官方对象图，并通过项目 shim 计算一个旧版纯 Java 初始后验；如*证据强度*表所示，其证据弱于 `beagle` 行，且不覆盖官方 `treeLikelihood` 解析器或 `branchModel` 语义。
 
@@ -123,23 +123,23 @@ python tools/run_reference_case.py \
     --beast-version 10.5.0 --seeds 1,2,3,4 --parallel 4
 ```
 
-当前运行（BeastXPy v0.1.2、BEAST X 10.5.0、BEAGLE 4.0.1、JDK 17.0.20、macOS arm64，2026-12-11；锁从运行元数据记录种子 1--4，原始日志见 `examples/empirical/results/raw/`）：
+当前运行（BeastXPy v0.1.3、BEAST X 10.5.0、BEAGLE 4.0.1、JDK 17.0.20.1、Python 3.11.0、Linux x86_64，2026-12-21；锁从运行元数据记录种子 1--4，原始日志见 `examples/empirical/results/raw/`）：
 
 | 指标 | 结果 |
 |---|---|
 | `assess` 判定 | `pass`（ESS 200、PSRF 1.01 阈值） |
 | 链数 / 样本数 | 4 条链 × 2,001 个样本，10% burn-in（保留 1,801） |
-| 每条链最小 ESS | 716.9 / 733.1 / 618.9 / 708.8 |
-| 最大经典 split R-hat | 1.00101（全部参数）；posterior 为 0.99984 |
-| 最大秩归一化 split R-hat | 1.00126（全部参数）；posterior 为 0.99981 |
-| ASDSF | 0.0000796 |
-| 根高（种子 1） | 中位数 49.97，95% HPD [41.88, 58.62] |
-| Catarrhini tmrca（种子 1） | 中位数 26.13，95% HPD [25.21, 27.80] |
-| Homininae tmrca（种子 1） | 中位数 7.56，95% HPD [7.19, 8.06] |
-| MCMC 墙钟时间 | 70.25 秒（四个种子并行） |
-| 全流程时间 | 74.6 秒 |
+| 每条链最小 ESS | 645.4 / 611.2 / 431.4 / 730.9 |
+| 最大经典 split R-hat | 1.00192（全部参数）；posterior 为 1.00033 |
+| 最大秩归一化 split R-hat | 1.00196（全部参数）；posterior 为 1.00036 |
+| ASDSF | 0.000130 |
+| 根高（种子 1） | 中位数 49.90，95% HPD [41.58, 58.95] |
+| Catarrhini tmrca（种子 1） | 中位数 26.10，95% HPD [25.25, 27.80] |
+| Homininae tmrca（种子 1） | 中位数 7.56，95% HPD [7.20, 8.07] |
+| MCMC 墙钟时间 | 81.38 秒（四个种子并行） |
+| 全流程时间 | 91.0 秒 |
 
-后验摘要使用配置的树单位（标定偏移以 Ma 计）；它们只是演示，不是定年结论。产物（配置、生成 XML、锁、评估 JSON、HTML/JSON 报告、含命令/耗时的摘要，以及四个种子的原始 trace/tree/run 日志）在 `examples/empirical/results/`。这里不声称与实时 BEAUti 运行的后验对照；结构对照见上面的 BEAUti 一节。
+后验摘要使用配置的树单位（标定偏移以 Ma 计）；它们只是演示，不是定年结论。0.1.0 历史表（最小 ESS 698.7、最大秩归一化 R-hat 1.00266、锁仅含种子 1）保留在 `examples/empirical/results-0.1.0-historical/`，不属于当前证据。先前的 0.1.2 证据可在 git 标签 `v0.1.2` 查看。产物（配置、生成 XML、锁、评估 JSON、HTML/JSON 报告、含命令/耗时的摘要，以及四个种子的原始 trace/tree/run 日志）在 `examples/empirical/results/`。这里不声称与实时 BEAUti 运行的后验对照；结构对照见上面的 BEAUti 一节。
 
 ### 模拟数据的端到端恢复
 
@@ -150,14 +150,14 @@ python tools/simulate_end_to_end.py --out validation_runs/simulated_e2e \
     --beagle-lib /path/to/libhmsbeagle
 ```
 
-本检出上记录的一次运行（2,000 位点、500,000 步、BEAST X 10.5.0 + 原生 BEAGLE 4.0.1，证据见 `validation_evidence/2026-12-11-simulation-strict/`）得到：
+本检出上记录的一次运行（2,000 位点、500,000 步、BEAST X 10.5.0 + 原生 BEAGLE 4.0.1，证据见 `validation_evidence/2026-12-21-simulation-strict/`）得到：
 
 | 种子 | 根高 95% HPD | 中位数 | 是否包含 0.10 |
 |---|---|---|---|
-| 1 | [0.0870, 0.1032] | 0.0950 | 是 |
-| 2 | [0.0854, 0.1044] | 0.0951 | 是 |
+| 1 | [0.0853, 0.1023] | 0.0949 | 是 |
+| 2 | [0.0848, 0.1025] | 0.0944 | 是 |
 
-这次较短的运行在 `assess` 中以 200 的 ESS 阈值得出 `pass`（每链 ESS 分别为 435.7 与 393.1）；脚本自身的通过标准只是 HPD 覆盖已知真值，不是收敛。推断使用 JC69+Gamma(4) 严格钟，而数据按无 gamma 位点异质性的 JC69 模拟，因此该研究是轻度模型错设下的连通性与偏差探测，不是生成模型下的覆盖率研究。
+这次较短的运行在 `assess` 中以 200 的 ESS 阈值得出 `fail`：种子 2 的 `prior` ESS 为 184.5、`siteModel.alpha` 为 199.2（每条链最小 ESS 分别为 226.5 与 184.5）。脚本自身的通过标准只是 HPD 覆盖已知真值，不是收敛。推断使用 JC69+Gamma(4) 严格钟，而数据按无 gamma 位点异质性的 JC69 模拟，因此该研究是轻度模型错设下的连通性与偏差探测，不是生成模型下的覆盖率研究。
 
 ### 参数恢复研究（`--study recovery`）
 
@@ -170,14 +170,14 @@ python tools/simulate_end_to_end.py --study recovery \
     --beagle-lib /path/to/libhmsbeagle
 ```
 
-本检出上记录的结果（BEAST X 10.5.0、原生 BEAGLE 4.0.1，每行 2 份独立模拟 × 4 个 MCMC 种子，证据见 `validation_evidence/2026-12-11-simulation-recovery/`）：
+本检出上记录的结果（BEAST X 10.5.0、原生 BEAGLE 4.0.1，每行 2 份独立模拟 × 4 个 MCMC 种子，证据见 `validation_evidence/2026-12-21-simulation-recovery/`）：
 
 | ucld.stdev 真值 | 根年龄 HPD 覆盖 1.0 | ucld.stdev HPD 覆盖真值 | ucld.stdev 相对误差中位数 | 最小 ESS（任一链） | 真实 clade 支持度（最小） |
 |---|---|---|---|---|---|
-| 0.30 | 8/8 | 6/8（每个重复 3/4） | 0.437 | 5.3 | 0.749 |
-| 0.15 | 8/8 | 8/8（每个重复 4/4） | 0.371 | 59.9 | 1.000 |
+| 0.30 | 8/8 | 6/8（每个重复 3/4） | 0.207 | 9.2 | 0.966 |
+| 0.15 | 8/8 | 8/8（每个重复 4/4） | 0.295 | 51.5 | 0.996 |
 
-这些是 `recovery_summary.json` 的完整逐重复结果，不是挑选后的子集；ASDSF 未跨重复汇总。标定覆盖率合计 16/16 条链。六个真实 clade 中有五个在每条记录链中的后验支持度均 ≥ 0.998；第六个（第一个 0.30 重复中的 `E|F|G|H`）降到 0.749，这也说明 clade 支持度不等于拓扑恢复频率（未比较替代拓扑，也未估计跨独立模拟的频率）。每个 `ucld.stdev` 估计在其所属格子的至少一条链中低于 200 的 ESS 筛查阈值，0.30 格子还存在向上偏差（一个种子的后验远高于真值），因此 `assess` 判定为 `fail`，这些行仍属设计演示而非恢复表。要解释覆盖率或偏差，需要更长的链、更多重复并预先规定诊断阈值；脚本如实报告 ESS，而不是隐藏这一限制。
+这些是 `recovery_summary.json` 的完整逐重复结果，不是挑选后的子集；ASDSF 未跨重复汇总。标定覆盖率合计 16/16 条链。六个真实 clade 中有三个（`A|B`、`C|D`、`G|H`）在每条记录链中的后验支持度均 ≥ 0.998；`E|F`、`A|B|C|D` 与 `E|F|G|H` 的最小值分别为 0.982、0.996 和 0.966，均出现在 0.30 重复中。这也说明 clade 支持度不等于拓扑恢复频率（未比较替代拓扑，也未估计跨独立模拟的频率）。每个重复都含低于 200 ESS 筛查阈值的 `ucld.stdev` 估计（格子最小值 9.2 与 51.5），0.30 格子还存在向上偏差（一个种子的后验远高于真值，为 0.892），因此所有 `assess` 判定为 `fail`，这些行仍属设计演示而非恢复表。要解释覆盖率或偏差，需要更长的链、更多重复并预先规定诊断阈值；脚本如实报告 ESS，而不是隐藏这一限制。
 
 ## `--allow-unvalidated`
 
